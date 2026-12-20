@@ -1,8 +1,8 @@
 # VSTREAK (legacy web app, archived)
 
-This repo holds the original Flask version of VSTREAK: a gamified daily-task tracker with XP, levels, streaks and an AI coach. It is kept as a reference only.
+This folder holds the original Flask version of VSTREAK: a gamified daily-task tracker with XP, levels, streaks and an AI coach. It is kept as a reference only.
 
-The new cross-platform mobile app is a separate project in the sibling folder `../vstreak-mobile` (Expo, TypeScript, Supabase). Do not add features here and do not port code from here. Only the product rules were carried over (XP values, level names and thresholds, task categories).
+The new cross-platform mobile app is in the sibling folder `../vstreak-mobile` (Expo, TypeScript, Supabase). Do not add features here and do not port code from here. Only the product rules were carried over (XP values, level names and thresholds, task categories).
 
 ## Stack
 
@@ -36,6 +36,6 @@ flask run   # or: python app.py
 
 ## Conventions
 
-- The repo remote is https://github.com/Akio168/VSTREAK.git.
+- The monorepo remote is https://github.com/Akio168/VSTREAK.git.
 - Commits are authored by the repo owner only: no co-author trailers and no tool attribution lines. Markdown files describe the project only, never the tools used to write it.
 - Do not commit secrets (API keys, `.env`, `*.db`, `flask_session/`).
