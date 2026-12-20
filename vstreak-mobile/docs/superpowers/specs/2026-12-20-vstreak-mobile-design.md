@@ -12,7 +12,7 @@ VSTREAK Mobile is a new app. It does not reuse code from the old Flask version, 
 3. Dashboard and muscle map.
 4. Finance module.
 5. Tasks / XP / streaks module.
-6. AI coach.
+6. Assistant (coach and agent), in the four phases listed in section 8.
 
 This spec covers the architecture shared by all of them and the detailed design of the gym module, dashboard and muscle map. Finance, tasks and the coach are specified at the level needed to keep the architecture honest and get their own detailed specs later.
 
@@ -131,31 +131,57 @@ Not in version 1: rearrangeable widgets, phone home-screen widgets, notification
 - In-app account deletion.
 - Health and finance data are sensitive: no analytics or third-party sharing without explicit opt-in.
 
-## 8. AI coach and agent
+## 8. Assistant (coach and agent in one)
+
+A single Jarvis-style assistant. It answers questions as a coach and takes actions in the app as an agent, from one conversation. It is built in phases, but the architecture below supports all of them from the start.
 
 ### Provider-agnostic model access
 
-- All model calls go through one Supabase Edge Function. The model provider key lives in function secrets and never ships in the app.
-- The function talks to any OpenAI-compatible chat API, with base URL, model name and key set as configuration. This lets the owner start on a cheap provider (DeepSeek's API is OpenAI-compatible and supports tool calls, and its model names change over time, so the name is configuration, not code) and swap later without touching the app. Gemini or another provider can be added behind the same interface.
-- The function runs with the caller's login token, so row-level security applies to everything the model can read.
+- All model calls go through one Supabase Edge Function. The provider key lives in function secrets and never ships in the app.
+- The function talks to any OpenAI-compatible chat API, with base URL, model name and key as configuration. The owner can start on a cheap provider (DeepSeek's API is OpenAI-compatible and supports tool calls; its model names change, so the name is configuration, not code) and swap later without touching the app.
+- The function runs with the caller's login token, so row-level security applies to everything the model can read or write.
 
-### Coach (version 1 of the AI feature)
+### Always available
 
-Context injection: recent gym sets and PRs, XP and level, and a spending summary go into the system prompt. Each module can be switched off as coach context in settings.
+A floating entry point on every screen opens the assistant as a sheet. The app passes a small screen context (current module, and the exercise, expense or task being viewed) so commands like "log this as a PR" or "move that to tomorrow" resolve without extra explanation.
 
-### Agent (later sub-project)
+### Tools
 
-An agent loop runs inside the Edge Function. The model may call a fixed set of tools, each a typed function with a schema:
+The model may call a fixed set of typed tools. Each module registers its own tools through its manifest, so new trackers become assistant-capable without changing the agent core.
 
-- **Read tools:** `get_recent_prs`, `get_weekly_summary`, `get_spending_summary`, `get_muscle_scores`, `get_tasks`. They only read the caller's own rows.
-- **Write tools:** `log_expense`, `log_set`, `create_task`. These never execute directly. The agent returns a proposed action, the app shows it for confirmation, and only a confirmed action is written. Writes use the same idempotent upsert path as manual entry.
-- Hard limits: a maximum number of tool-call steps per request, a token cap, and a per-user daily rate limit, so a runaway loop cannot run up cost.
-- Tool results are data, not instructions. User-entered text (task names, notes) is passed to the model as quoted data and can never add or widen tools.
-- Each module registers its own tools through its manifest, so new trackers become available to the agent without changing the agent core.
+- **Read tools:** `get_recent_prs`, `get_weekly_summary`, `get_spending_summary`, `get_muscle_scores`, `get_tasks`. They read only the caller's own rows.
+- **Write tools:** `log_set`, `log_expense`, `create_task`, `complete_task`, and similar.
+
+### Acting without asking, with risk tiers
+
+- **Low risk (run immediately, with Undo):** adding a record, such as a set, an expense or a task. The assistant reports what it did and shows an Undo control. Writes use the same idempotent upsert path as manual entry.
+- **High risk (ask first):** deleting data, editing records from earlier dates, bulk changes, changing profile or body stats, and anything involving account or settings. These return a proposed action that the user confirms.
+- Every assistant write is recorded with its source, so it can be reviewed and reversed.
+
+### Voice
+
+Speech in and out, with a push-to-talk control in the assistant sheet. Spoken replies are optional and off by default. The choice between on-device speech and a paid speech service is made in the voice sub-project, weighing cost, quality and offline use. The app asks for microphone permission only when voice is first used.
+
+### Proactive nudges
+
+Scheduled jobs on the backend look for events worth mentioning (a weekly review, a streak at risk, a spending spike, a PR milestone) and send a push notification. Tapping it opens the assistant with that context. Users can switch each nudge type off, and a quiet-hours setting applies. Notifications use the platform's push service, and the setup is verified against current docs in that sub-project.
+
+### Safety and cost limits
+
+- A maximum number of tool-call steps per request, a token cap, and a daily per-user rate limit, so a runaway loop cannot run up cost.
+- Tool results and user-entered text (task names, notes) are data, never instructions. They are passed to the model as quoted data and cannot add or widen tools.
+- Voice transcripts are treated as untrusted text. Because misheard commands are a risk, the Undo control stays visible after every action.
 
 ### Privacy
 
-Settings state plainly that data is sent to the chosen model provider. Errors return a friendly message without raw provider text.
+Settings state plainly that data is sent to the chosen model provider, and to a speech service if one is used. Each module can be switched off as assistant context. Errors return a friendly message without raw provider text.
+
+### Phasing
+
+1. Text assistant with read tools and the always-available sheet.
+2. Write tools with the risk tiers and Undo.
+3. Voice in and out.
+4. Proactive nudges.
 
 ## 9. Error handling
 

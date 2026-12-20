@@ -10,7 +10,7 @@ A cross-platform (iOS and Android) personal life-tracking app. It is a new proje
 - **Finance**: log and categorize expenses, with spending summaries.
 - **Tasks / XP / streaks**: daily tasks, an XP ledger, levels and real consecutive-day streaks.
 - **Dashboard**: widgets contributed by each module (PRs of the week, calories burned, muscle map preview, spending, XP and streak).
-- **AI coach and agent**: a server-side function that reads recent data, answers as a coach, and later proposes actions (such as logging an expense) that the user confirms.
+- **Assistant**: one Jarvis-style assistant that is both coach and agent. Always available from any screen, reads and writes through module-registered tools (low-risk writes run with Undo, risky ones ask first), and later adds voice and proactive nudges.
 - More trackers will be added by the owner. Keep every tracker a self-contained module.
 
 ## Stack
