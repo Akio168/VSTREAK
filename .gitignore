@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+*.local
+
+# python (old-vstreak)
+__pycache__/
+*.pyc
+*.db
+flask_session/
+.venv/
+
+# node / expo (vstreak-mobile)
+node_modules/
+.expo/
+dist/
+supabase/.temp/
+
+# misc
+*.log
+.DS_Store
