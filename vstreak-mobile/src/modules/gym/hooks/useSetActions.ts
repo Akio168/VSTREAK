@@ -21,7 +21,7 @@ export function useSetActions(options?: { now?: () => Date }) {
       if (!userId) return;
       const updated: GymSet = { ...set, ...changes };
       queryClient.setQueryData<GymSet[]>(gymKeys.history(userId), (current) =>
-        (current ?? []).map((s) => (s.id === set.id ? updated : s)),
+        current && current.map((s) => (s.id === set.id ? updated : s)),
       );
       write.mutate({ table: 'gym_sets', row: setToRow(updated, userId) });
     },
@@ -32,7 +32,7 @@ export function useSetActions(options?: { now?: () => Date }) {
     (set: GymSet) => {
       if (!userId) return;
       queryClient.setQueryData<GymSet[]>(gymKeys.history(userId), (current) =>
-        (current ?? []).filter((s) => s.id !== set.id),
+        current && current.filter((s) => s.id !== set.id),
       );
       write.mutate({ table: 'gym_sets', row: setToDeleteRow(set, userId, clock().toISOString()) });
     },

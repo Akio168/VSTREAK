@@ -67,7 +67,7 @@ export function useLogSet(options?: { now?: () => Date }): (input: LogSetInput) 
         createdAt: nowIso,
       };
       write.mutate({ table: 'gym_sets', row: setToRow(set, userId) });
-      queryClient.setQueryData<GymSet[]>(gymKeys.history(userId), [...(history ?? []), set]);
+      queryClient.setQueryData<GymSet[]>(gymKeys.history(userId), (cur) => cur && [...cur, set]);
 
       const analysis =
         history === undefined

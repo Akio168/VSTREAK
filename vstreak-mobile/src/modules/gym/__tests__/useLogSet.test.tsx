@@ -174,3 +174,25 @@ test('while offline the writes wait and nothing is lost', async () => {
   await waitFor(() => expect(upsert).toHaveBeenCalledTimes(2));
   expect(from.mock.calls.map((c) => c[0])).toEqual(['workout_sessions', 'gym_sets']);
 });
+
+test('logging twice before the history has loaded keeps the analysis null and the history cache untouched', async () => {
+  const { wrapper, client } = setup(undefined);
+  const { result } = await renderHook(() => useLogSet({ now: () => NOW }), { wrapper });
+  const results: Array<ReturnType<typeof result.current>> = [];
+  await act(async () => {
+    results.push(result.current({ exercise: bench, weightKg: 100, reps: 5, isWarmup: false }));
+    await flush();
+  });
+  await act(async () => {
+    results.push(result.current({ exercise: bench, weightKg: 105, reps: 5, isWarmup: false }));
+    await flush();
+  });
+  expect(results[0]).toMatchObject({ ok: true, analysis: null });
+  expect(results[1]).toMatchObject({ ok: true, analysis: null });
+  expect(client.getQueryData(gymKeys.history('u1'))).toBeUndefined();
+  await waitFor(() => expect(upsert).toHaveBeenCalledTimes(4));
+  // The second log joins the first log's auto session, which is re-written (end extended) before its set.
+  expect(from.mock.calls.map((c) => c[0])).toEqual(['workout_sessions', 'gym_sets', 'workout_sessions', 'gym_sets']);
+  expect(upsert.mock.calls[2][0].id).toBe(upsert.mock.calls[0][0].id);
+  expect(upsert.mock.calls[3][0].session_id).toBe(upsert.mock.calls[1][0].session_id);
+});

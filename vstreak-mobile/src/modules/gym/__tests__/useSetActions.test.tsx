@@ -66,3 +66,19 @@ test('deleteSet removes the set from the cache and upserts it with deleted_at', 
   expect(upsert.mock.calls[0][0]).toMatchObject({ id: 's1', user_id: 'u1', deleted_at: '2026-12-23T00:00:00.000Z' });
   expect(client.getQueryData<GymSet[]>(gymKeys.history('u1'))).toEqual([]);
 });
+
+test('edit and delete leave an unloaded history cache untouched but still write', async () => {
+  const client = new QueryClient({ defaultOptions: { mutations: { retry: false, gcTime: Infinity }, queries: { gcTime: Infinity } } });
+  registerWriteDefaults(client);
+  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const { result } = await renderHook(() => useSetActions({ now: () => new Date('2026-12-23T00:00:00Z') }), { wrapper });
+  await act(async () => {
+    result.current.editSet(existing, { weightKg: 102.5, reps: 4, isWarmup: true });
+    result.current.deleteSet(existing);
+    await flush();
+  });
+  await waitFor(() => expect(upsert).toHaveBeenCalledTimes(2));
+  expect(upsert.mock.calls[0][0]).toMatchObject({ id: 's1', weight_kg: 102.5 });
+  expect(upsert.mock.calls[1][0]).toMatchObject({ id: 's1', deleted_at: '2026-12-23T00:00:00.000Z' });
+  expect(client.getQueryData(gymKeys.history('u1'))).toBeUndefined();
+});
