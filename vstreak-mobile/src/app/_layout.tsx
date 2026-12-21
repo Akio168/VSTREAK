@@ -1,39 +1,38 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useQueryClient } from '@tanstack/react-query';
+import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
 import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
 import { theme } from '@/ui/theme';
 
+// Keep the splash screen up until the stored session has been read.
+void SplashScreen.preventAutoHideAsync();
+
 function Gate() {
   const { status } = useAuth();
   const queryClient = useQueryClient();
+  const isRestoring = useIsRestoring();
 
-  // Wipe cached data and queued writes whenever nobody is signed in.
   useEffect(() => {
-    if (status === 'signedOut') void clearUserData(queryClient, persister);
-  }, [status, queryClient]);
+    if (status !== 'loading') SplashScreen.hide();
+  }, [status]);
 
-  if (status === 'loading') {
-    return (
-      <View style={{ flex: 1, backgroundColor: theme.colors.background, justifyContent: 'center' }}>
-        <ActivityIndicator color={theme.colors.accent} />
-      </View>
-    );
-  }
+  // Wipe cached data and queued writes whenever nobody is signed in, but only after persisted
+  // mutations have been restored, so a clear can never run before they hydrate.
+  useEffect(() => {
+    if (status === 'signedOut' && !isRestoring) clearUserData(queryClient, persister).catch(() => {});
+  }, [status, isRestoring, queryClient]);
 
-  const signedIn = status === 'signedIn';
   return (
     <>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }}>
-        <Stack.Protected guard={signedIn}>
+        <Stack.Protected guard={status === 'signedIn'}>
           <Stack.Screen name="(tabs)" />
         </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
