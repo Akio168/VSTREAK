@@ -19,3 +19,7 @@ supabase/.temp/
 # misc
 *.log
 .DS_Store
+
+# local tooling
+.worktrees/
+.superpowers/
