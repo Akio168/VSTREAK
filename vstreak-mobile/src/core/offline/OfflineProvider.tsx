@@ -4,6 +4,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, onlineManager } from '@tanstack/react-query';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { isOnline, serializePersistedClient, shouldPersistMutation } from '@/core/offline/persistOptions';
 import { registerWriteDefaults } from '@/core/offline/writes';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -21,20 +22,26 @@ export function createAppQueryClient(): QueryClient {
 }
 
 export const queryClient = createAppQueryClient();
-export const persister = createAsyncStoragePersister({ storage: AsyncStorage });
+export const persister = createAsyncStoragePersister({ storage: AsyncStorage, serialize: serializePersistedClient });
 
 // Tell TanStack Query about real connectivity so paused writes resume on reconnect.
 onlineManager.setEventListener((setOnline) =>
-  NetInfo.addEventListener((state) => setOnline(!!state.isConnected)),
+  NetInfo.addEventListener((state) => setOnline(isOnline(state))),
 );
 
 export function OfflineProvider({ children }: { children: ReactNode }) {
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={{ persister, maxAge: WEEK_MS, buster: '1' }}
+      persistOptions={{
+        persister,
+        maxAge: WEEK_MS,
+        buster: '1',
+        dehydrateOptions: { shouldDehydrateMutation: shouldPersistMutation },
+      }}
       onSuccess={() => {
-        void queryClient.resumePausedMutations();
+        // Refetch once the queued writes have replayed, so queries show the server's state.
+        void queryClient.resumePausedMutations().then(() => queryClient.invalidateQueries());
       }}
     >
       {children}
