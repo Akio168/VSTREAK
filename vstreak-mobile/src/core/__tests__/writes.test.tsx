@@ -1,7 +1,15 @@
 import type { ReactNode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
-import { registerWriteDefaults, upsertRecord, useWriteRecord } from '@/core/offline/writes';
+import { MutationObserver, QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import {
+  PostgrestWriteError,
+  type WriteRequest,
+  WRITE_KEY,
+  hasPostgresCode,
+  registerWriteDefaults,
+  upsertRecord,
+  useWriteRecord,
+} from '@/core/offline/writes';
 import { useSyncStatus } from '@/core/offline/syncStatus';
 import { supabase } from '@/core/supabase/client';
 
@@ -109,5 +117,42 @@ test('queued writes replay one at a time, in order', async () => {
   await act(async () => {
     releases[1]();
     await flush();
+  });
+});
+
+test('upsertRecord keeps the PostgREST error code on the thrown error', async () => {
+  upsert.mockResolvedValue({ error: { message: 'denied', code: '42501' } });
+  const error = await upsertRecord({ table: 't', row: { id: '1' } }).catch((e: unknown) => e);
+  expect(error).toBeInstanceOf(PostgrestWriteError);
+  expect((error as PostgrestWriteError).code).toBe('42501');
+  expect(hasPostgresCode(error)).toBe(true);
+  expect(hasPostgresCode(new Error('Failed to fetch'))).toBe(false);
+});
+
+describe('retry policy', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  function runWrite() {
+    const client = new QueryClient({ defaultOptions: { mutations: { gcTime: Infinity }, queries: { gcTime: Infinity } } });
+    registerWriteDefaults(client);
+    void new MutationObserver<void, Error, WriteRequest>(client, { mutationKey: WRITE_KEY }).mutate({ table: 't', row: { id: 'r' } }).catch(() => undefined);
+  }
+
+  test('a coded Postgres error stops after the retry limit', async () => {
+    upsert.mockResolvedValue({ error: { message: 'denied', code: '42501' } });
+    runWrite();
+    await jest.advanceTimersByTimeAsync(5 * 60_000);
+    expect(upsert).toHaveBeenCalledTimes(4);
+  });
+
+  test('a codeless network error keeps retrying past the limit', async () => {
+    upsert.mockResolvedValue({ error: { message: 'Failed to fetch' } });
+    runWrite();
+    await jest.advanceTimersByTimeAsync(5 * 60_000);
+    expect(upsert.mock.calls.length).toBeGreaterThan(4);
   });
 });
