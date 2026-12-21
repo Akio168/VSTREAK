@@ -7,6 +7,7 @@ export type ExerciseRow = {
   name: string;
   equipment: Exercise['equipment'];
   kind: Exercise['kind'];
+  deleted_at?: string | null;
 };
 
 export type SetRow = {
@@ -38,6 +39,7 @@ export const rowToExercise = (r: ExerciseRow): Exercise => ({
   name: r.name,
   equipment: r.equipment,
   kind: r.kind,
+  archived: r.deleted_at != null,
 });
 
 export const rowToSet = (r: SetRow): GymSet => ({
@@ -89,4 +91,16 @@ export const sessionToRow = (s: GymSession, userId: string) => ({
   started_at: s.startedAt,
   ended_at: s.endedAt,
   mode: s.mode,
+});
+
+export const sessionToDeleteRow = (s: GymSession, userId: string, deletedAt: string) => ({
+  ...sessionToRow(s, userId),
+  deleted_at: deletedAt,
+});
+
+/** The session row plus both calorie columns (set together or cleared together). */
+export const sessionWithCaloriesToRow = (s: GymSession, userId: string) => ({
+  ...sessionToRow(s, userId),
+  calories_kcal: s.caloriesKcal,
+  calories_source: s.caloriesSource,
 });

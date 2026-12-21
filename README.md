@@ -26,7 +26,7 @@ VSTREAK started as a Flask web app. It is being rebuilt from scratch as a cross-
 | Piece | Status |
 |---|---|
 | Foundation: app shell, auth, encrypted session, offline write queue, module registry, dashboard shell | Built. Database tests and the on-device check are still to be run. |
-| Gym module | Plan A built (schema, PR rules, quick-log, history, exercise page). Database tests and the on-device check are still to be run. |
+| Gym module | Core, body stats, custom exercises, calories and workout mode built. Charts to come. Database tests and the on-device check are still to be run. |
 | Dashboard widgets and muscle map | Not started |
 | Finance module | Not started |
 | Tasks, XP and streaks | Not started |

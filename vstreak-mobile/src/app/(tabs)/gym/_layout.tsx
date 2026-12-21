@@ -14,7 +14,9 @@ export default function GymLayout() {
       <Stack.Screen name="log" options={{ title: 'Log a set' }} />
       <Stack.Screen name="library" options={{ title: 'Exercises' }} />
       <Stack.Screen name="history" options={{ title: 'History' }} />
+      <Stack.Screen name="exercise/new" options={{ title: 'Exercise' }} />
       <Stack.Screen name="exercise/[id]" options={{ title: 'Exercise' }} />
+      <Stack.Screen name="workout/[id]" options={{ title: 'Workout' }} />
     </Stack>
   );
 }

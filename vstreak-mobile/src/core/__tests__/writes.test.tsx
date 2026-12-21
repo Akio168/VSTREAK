@@ -156,3 +156,20 @@ describe('retry policy', () => {
     expect(upsert.mock.calls.length).toBeGreaterThan(4);
   });
 });
+
+test('upsertRecord uses the default conflict key id', async () => {
+  await upsertRecord({ table: 'gym_sets', row: { id: 'a', reps: 5 } });
+  expect(upsert).toHaveBeenLastCalledWith({ id: 'a', reps: 5 }, { onConflict: 'id' });
+});
+
+test('upsertRecord uses a custom conflict key for tables without an id column', async () => {
+  await upsertRecord({
+    table: 'exercise_regions',
+    row: { exercise_id: 'e1', region: 'chest', weight: 1 },
+    onConflict: 'exercise_id,region',
+  });
+  expect(upsert).toHaveBeenLastCalledWith(
+    { exercise_id: 'e1', region: 'chest', weight: 1 },
+    { onConflict: 'exercise_id,region' },
+  );
+});

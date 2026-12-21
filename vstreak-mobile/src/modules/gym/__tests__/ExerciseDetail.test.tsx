@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ExerciseDetail } from '@/modules/gym/screens/ExerciseDetail';
 import type { Exercise, GymSet } from '@/modules/gym/types';
@@ -6,9 +7,11 @@ const mockPush = jest.fn();
 const mockParams = jest.fn();
 const mockHistory = jest.fn();
 const mockExercises = jest.fn();
+const mockReplace = jest.fn();
+const mockArchive = jest.fn();
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: mockReplace }),
   useLocalSearchParams: () => mockParams(),
 }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -16,6 +19,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 jest.mock('@/modules/gym/hooks/useGymHistory', () => ({ useGymHistory: () => mockHistory() }));
 jest.mock('@/modules/gym/hooks/useExercises', () => ({ useExercises: () => mockExercises() }));
+jest.mock('@/modules/gym/hooks/useCustomExercise', () => ({ useCustomExercise: () => ({ archive: mockArchive }) }));
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { weight_unit: 'kg' } }) }));
 
 const bench: Exercise = { id: 'bench', userId: null, slug: 'bench', name: 'Bench press', equipment: 'free_weight', kind: 'weighted' };
@@ -87,4 +91,40 @@ test('says so when the exercise does not exist', async () => {
   mockHistory.mockReturnValue({ data: [] });
   await render(<ExerciseDetail />);
   expect(screen.getByText('Exercise not found.')).toBeTruthy();
+});
+
+test('a custom exercise offers Edit and Archive; Archive asks first', async () => {
+  const mine: Exercise = { id: 'mine', userId: 'u1', slug: null, name: 'Cable pullover', equipment: 'cable', kind: 'weighted', archived: false };
+  mockExercises.mockReturnValue({ data: [mine] });
+  mockParams.mockReturnValue({ id: 'mine' });
+  mockHistory.mockReturnValue({ data: [] });
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  try {
+    await render(<ExerciseDetail />);
+    await fireEvent.press(screen.getByText('Edit exercise'));
+    expect(mockPush).toHaveBeenCalledWith('/gym/exercise/new?exerciseId=mine');
+    await fireEvent.press(screen.getByText('Archive exercise'));
+    expect(mockArchive).not.toHaveBeenCalled();
+    const buttons = alert.mock.calls[0][2] as { style?: string; onPress?: () => void }[];
+    buttons.find((b) => b.style === 'destructive')?.onPress?.();
+    expect(mockArchive).toHaveBeenCalledWith('mine');
+    expect(mockReplace).toHaveBeenCalledWith('/gym/library');
+  } finally {
+    alert.mockRestore();
+  }
+});
+
+test('built-in exercises have no Edit or Archive, and an archived one is labelled', async () => {
+  mockParams.mockReturnValue({ id: 'bench' });
+  mockHistory.mockReturnValue({ data: [] });
+  await render(<ExerciseDetail />);
+  expect(screen.queryByText('Edit exercise')).toBeNull();
+  expect(screen.queryByText('Archive exercise')).toBeNull();
+  const archived: Exercise = { id: 'old', userId: 'u1', slug: null, name: 'Old', equipment: 'cable', kind: 'weighted', archived: true };
+  mockExercises.mockReturnValue({ data: [archived] });
+  mockParams.mockReturnValue({ id: 'old' });
+  screen.unmount();
+  await render(<ExerciseDetail />);
+  expect(screen.getByText('Archived')).toBeTruthy();
+  expect(screen.queryByText('Archive exercise')).toBeNull();
 });

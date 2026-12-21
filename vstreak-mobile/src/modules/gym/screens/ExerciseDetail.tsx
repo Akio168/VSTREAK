@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
+import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useProfile } from '@/core/profile/profile';
 import { equipmentLabel } from '@/modules/gym/exercises';
+import { useCustomExercise } from '@/modules/gym/hooks/useCustomExercise';
 import { useExercises } from '@/modules/gym/hooks/useExercises';
 import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
 import { href } from '@/modules/gym/href';
@@ -18,6 +20,7 @@ export function ExerciseDetail() {
   const { data: exercises } = useExercises();
   const { data: history } = useGymHistory();
   const { data: profile } = useProfile();
+  const { archive } = useCustomExercise();
   const unit = profile?.weight_unit ?? 'kg';
   const exercise = exercises?.find((e) => e.id === id);
 
@@ -41,6 +44,11 @@ export function ExerciseDetail() {
       <Text variant="caption" tone="muted">
         {equipmentLabel(exercise.equipment)}
       </Text>
+      {exercise.archived ? (
+        <Text variant="caption" tone="muted">
+          Archived
+        </Text>
+      ) : null}
 
       {sets.length === 0 ? (
         <Text tone="muted">No sets logged for this exercise yet.</Text>
@@ -65,6 +73,28 @@ export function ExerciseDetail() {
       )}
 
       <Button title="Log a set" onPress={() => router.push(href(`/gym/log?exerciseId=${exercise.id}`))} />
+      {exercise.userId !== null && !exercise.archived ? (
+        <>
+          <Button title="Edit exercise" variant="ghost" onPress={() => router.push(href(`/gym/exercise/new?exerciseId=${exercise.id}`))} />
+          <Button
+            title="Archive exercise"
+            variant="danger"
+            onPress={() =>
+              Alert.alert('Archive exercise?', 'It will disappear from the exercise list. Your history keeps it.', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Archive',
+                  style: 'destructive',
+                  onPress: () => {
+                    archive(exercise.id);
+                    router.replace(href('/gym/library'));
+                  },
+                },
+              ])
+            }
+          />
+        </>
+      ) : null}
     </Screen>
   );
 }

@@ -2,7 +2,9 @@ import {
   rowToExercise,
   rowToSession,
   rowToSet,
+  sessionToDeleteRow,
   sessionToRow,
+  sessionWithCaloriesToRow,
   setToDeleteRow,
   setToRow,
 } from '@/modules/gym/mappers';
@@ -23,7 +25,14 @@ const set: GymSet = {
 test('rowToExercise maps snake_case to camelCase', () => {
   expect(
     rowToExercise({ id: 'e', user_id: null, slug: 'bench', name: 'Bench', equipment: 'free_weight', kind: 'weighted' }),
-  ).toEqual({ id: 'e', userId: null, slug: 'bench', name: 'Bench', equipment: 'free_weight', kind: 'weighted' });
+  ).toEqual({ id: 'e', userId: null, slug: 'bench', name: 'Bench', equipment: 'free_weight', kind: 'weighted', archived: false });
+});
+
+test('rowToExercise marks an exercise with deleted_at as archived', () => {
+  const base = { id: 'e', user_id: 'u1', slug: null, name: 'Mine', equipment: 'cable' as const, kind: 'weighted' as const };
+  expect(rowToExercise({ ...base, deleted_at: '2026-12-23T00:00:00.000Z' }).archived).toBe(true);
+  expect(rowToExercise({ ...base, deleted_at: null }).archived).toBe(false);
+  expect(rowToExercise(base).archived).toBe(false);
 });
 
 test('rowToSet converts numeric strings and keeps a null weight null', () => {
@@ -101,4 +110,20 @@ test('sessionToRow leaves the calorie columns out so an update never clobbers th
     mode: 'auto',
   });
   expect('calories_kcal' in row).toBe(false);
+});
+
+test('sessionToDeleteRow is the session row plus deleted_at', () => {
+  expect(sessionToDeleteRow(session, 'u1', '2026-12-23T00:00:00.000Z')).toEqual({
+    ...sessionToRow(session, 'u1'),
+    deleted_at: '2026-12-23T00:00:00.000Z',
+  });
+});
+
+test('sessionWithCaloriesToRow adds both calorie columns', () => {
+  expect(sessionWithCaloriesToRow({ ...session, caloriesKcal: 450, caloriesSource: 'manual' }, 'u1')).toEqual({
+    ...sessionToRow(session, 'u1'),
+    calories_kcal: 450,
+    calories_source: 'manual',
+  });
+  expect(sessionWithCaloriesToRow(session, 'u1')).toMatchObject({ calories_kcal: null, calories_source: null });
 });

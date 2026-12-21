@@ -5,11 +5,13 @@ import { useProfile } from '@/core/profile/profile';
 import { describePr } from '@/modules/gym/describe';
 import { equipmentLabel, lastSetFor } from '@/modules/gym/exercises';
 import { useExercises } from '@/modules/gym/hooks/useExercises';
+import { WorkoutBanner } from '@/modules/gym/components/WorkoutBanner';
 import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
 import { useGymSessions } from '@/modules/gym/hooks/useGymSessions';
 import { useLogSet, type LogSetResult } from '@/modules/gym/hooks/useLogSet';
 import { useSetActions } from '@/modules/gym/hooks/useSetActions';
 import { href } from '@/modules/gym/href';
+import { activeWorkout } from '@/modules/gym/workout';
 import { formatInputWeight, parseWeightInput } from '@/modules/gym/units';
 import { validateSetInput } from '@/modules/gym/validation';
 import { Button } from '@/ui/Button';
@@ -24,15 +26,18 @@ export function QuickLog() {
   const router = useRouter();
   const { data: exercises = [] } = useExercises();
   const { data: history } = useGymHistory();
-  // Loaded so the session picker sees sessions started on other devices.
-  useGymSessions();
+  // Also loads sessions started on other devices, for the session picker.
+  const { data: sessions } = useGymSessions();
+  const active = useMemo(() => activeWorkout(sessions ?? []), [sessions]);
   const { data: profile } = useProfile();
   const unit = profile?.weight_unit ?? 'kg';
   const logSet = useLogSet();
   const { editSet } = useSetActions();
 
   const editing = useMemo(() => (setId ? (history?.find((s) => s.id === setId) ?? null) : null), [history, setId]);
-  const exercise = exercises.find((e) => e.id === (editing?.exerciseId ?? exerciseId));
+  const found = exercises.find((e) => e.id === (editing?.exerciseId ?? exerciseId));
+  // An archived exercise cannot take new sets, but an existing set of it can still be edited.
+  const exercise = found?.archived && !setId ? undefined : found;
 
   const [weight, setWeight] = useState('');
   const [reps, setReps] = useState('');
@@ -109,6 +114,7 @@ export function QuickLog() {
   return (
     <Screen>
       <Stack.Screen options={{ title: editing ? 'Edit set' : 'Log a set' }} />
+      {active && !setId ? <WorkoutBanner session={active} /> : null}
       <Card>
         <Text variant="label">{exercise.name}</Text>
         <Text variant="caption" tone="muted">

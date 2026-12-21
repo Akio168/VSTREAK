@@ -1,11 +1,16 @@
+import { Alert } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GymHome } from '@/modules/gym/screens/GymHome';
-import type { Exercise, GymSet } from '@/modules/gym/types';
+import type { Exercise, GymSession, GymSet } from '@/modules/gym/types';
 
 const mockPush = jest.fn();
 const mockHistory = jest.fn();
 const mockExercises = jest.fn();
 const mockWeekly = jest.fn();
+const mockSessions = jest.fn();
+const mockStart = jest.fn();
+const mockFinish = jest.fn();
+const mockCloseStale = jest.fn();
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }) }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -14,6 +19,11 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('@/modules/gym/hooks/useGymHistory', () => ({ useGymHistory: () => mockHistory() }));
 jest.mock('@/modules/gym/hooks/useExercises', () => ({ useExercises: () => mockExercises() }));
 jest.mock('@/modules/gym/hooks/useWeeklyPrs', () => ({ useWeeklyPrs: () => mockWeekly() }));
+jest.mock('@/modules/gym/hooks/useGymSessions', () => ({ useGymSessions: () => mockSessions() }));
+jest.mock('@/modules/gym/hooks/useWorkout', () => ({
+  useWorkout: () => ({ start: mockStart, finish: mockFinish, setCalories: jest.fn(), closeStale: mockCloseStale }),
+}));
+jest.mock('@/modules/gym/hooks/useNow', () => ({ useNow: () => new Date('2026-12-21T11:05:07.000Z') }));
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezone: 'UTC', weight_unit: 'kg' } }) }));
 
 const bench: Exercise = { id: 'bench', userId: null, slug: 'bench', name: 'Bench press', equipment: 'free_weight', kind: 'weighted' };
@@ -31,6 +41,16 @@ const aSet = (id: string, exerciseId: string, localDate: string): GymSet => ({
   createdAt: `${localDate}T10:00:00.000Z`,
 });
 
+const openWorkout: GymSession = {
+  id: 'w1',
+  localDate: '2026-12-21',
+  startedAt: '2026-12-21T10:00:00.000Z',
+  endedAt: null,
+  mode: 'manual',
+  caloriesKcal: null,
+  caloriesSource: null,
+};
+
 const today = new Date().toISOString().slice(0, 10);
 
 beforeEach(() => {
@@ -38,6 +58,7 @@ beforeEach(() => {
   mockExercises.mockReturnValue({ data: [bench, squat] });
   mockHistory.mockReturnValue({ data: [] });
   mockWeekly.mockReturnValue({ prs: [], ready: true });
+  mockSessions.mockReturnValue({ data: [] });
 });
 
 test('shows an empty state for today and for PRs', async () => {
@@ -89,4 +110,80 @@ test('Details on a recent exercise opens its detail page and the name still open
   expect(mockPush).toHaveBeenCalledWith('/gym/exercise/squat');
   await fireEvent.press(screen.getByText('Back squat'));
   expect(mockPush).toHaveBeenCalledWith('/gym/log?exerciseId=squat');
+});
+
+test('with no workout in progress, Start workout starts one', async () => {
+  mockSessions.mockReturnValue({ data: [] });
+  await render(<GymHome />);
+  await fireEvent.press(screen.getByText('Start workout'));
+  expect(mockStart).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Workout in progress')).toBeNull();
+});
+
+test('with a workout in progress the card replaces the Start button', async () => {
+  mockSessions.mockReturnValue({ data: [openWorkout] });
+  mockHistory.mockReturnValue({ data: [aSet('a', 'bench', today)] });
+  await render(<GymHome />);
+  expect(screen.getByText('Workout in progress')).toBeTruthy();
+  expect(screen.queryByText('Start workout')).toBeNull();
+});
+
+test('Finish with sets finishes and opens the summary', async () => {
+  mockSessions.mockReturnValue({ data: [openWorkout] });
+  mockHistory.mockReturnValue({ data: [{ ...aSet('a', 'bench', today), sessionId: 'w1' }] });
+  mockFinish.mockReturnValue({ ok: true, outcome: 'finished', session: openWorkout });
+  await render(<GymHome />);
+  await fireEvent.press(screen.getByText('Finish workout'));
+  expect(mockFinish).toHaveBeenCalledWith('w1');
+  expect(mockPush).toHaveBeenCalledWith('/gym/workout/w1');
+});
+
+test('Finish with no sets asks before discarding', async () => {
+  mockSessions.mockReturnValue({ data: [openWorkout] });
+  mockHistory.mockReturnValue({ data: [] });
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  try {
+    await render(<GymHome />);
+    await fireEvent.press(screen.getByText('Finish workout'));
+    expect(mockFinish).not.toHaveBeenCalled();
+    expect(alert.mock.calls[0][0]).toBe('Discard workout?');
+    const buttons = alert.mock.calls[0][2] as { style?: string; onPress?: () => void }[];
+    buttons.find((b) => b.style === 'destructive')?.onPress?.();
+    expect(mockFinish).toHaveBeenCalledWith('w1');
+  } finally {
+    alert.mockRestore();
+  }
+});
+
+test('Body stats opens the shared screen', async () => {
+  await render(<GymHome />);
+  await fireEvent.press(screen.getByText('Body stats'));
+  expect(mockPush).toHaveBeenCalledWith('/body-stats');
+});
+
+test('closes forgotten workouts once the data has loaded', async () => {
+  mockSessions.mockReturnValue({ data: [] });
+  mockHistory.mockReturnValue({ data: [] });
+  await render(<GymHome />);
+  expect(mockCloseStale).toHaveBeenCalledTimes(1);
+});
+
+test('the recents list omits an archived exercise', async () => {
+  mockExercises.mockReturnValue({ data: [bench, { ...squat, archived: true }] });
+  mockHistory.mockReturnValue({ data: [aSet('a', 'bench', '2026-12-20'), aSet('b', 'squat', '2026-12-21')] });
+  await render(<GymHome />);
+  expect(screen.getByText('Bench press')).toBeTruthy();
+  expect(screen.queryByText('Back squat')).toBeNull();
+});
+
+test('archived exercises do not use up the five recent slots', async () => {
+  const mk = (id: string, archived = false): Exercise => ({ ...bench, id, name: `Ex ${id}`, slug: id, archived });
+  mockExercises.mockReturnValue({ data: [mk('1', true), mk('2'), mk('3'), mk('4'), mk('5'), mk('6'), mk('7')] });
+  mockHistory.mockReturnValue({
+    data: ['1', '2', '3', '4', '5', '6', '7'].map((id, i) => ({ ...aSet(`s${id}`, id, '2026-12-20'), performedAt: `2026-12-20T1${7 - i}:00:00.000Z` })),
+  });
+  await render(<GymHome />);
+  for (const n of ['2', '3', '4', '5', '6']) expect(screen.getByText(`Ex ${n}`)).toBeTruthy();
+  expect(screen.queryByText('Ex 1')).toBeNull();
+  expect(screen.queryByText('Ex 7')).toBeNull();
 });

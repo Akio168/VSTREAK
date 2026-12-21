@@ -3,9 +3,10 @@ import { Library } from '@/modules/gym/screens/Library';
 import type { Exercise } from '@/modules/gym/types';
 
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 const mockExercises = jest.fn();
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, push: jest.fn(), back: jest.fn() }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, push: mockPush, back: jest.fn() }) }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -55,4 +56,17 @@ test('shows a loading line until exercises arrive', async () => {
   mockExercises.mockReturnValue({ data: undefined });
   await render(<Library />);
   expect(screen.getByText('Loading exercises…')).toBeTruthy();
+});
+
+test('an archived exercise is not listed', async () => {
+  mockExercises.mockReturnValue({ data: [ex('1', 'Back squat'), { ...ex('2', 'Old curl'), archived: true }] });
+  await render(<Library />);
+  expect(screen.getAllByTestId('exercise-name').map((n) => n.props.children)).toEqual(['Back squat']);
+  expect(screen.queryByText('Old curl')).toBeNull();
+});
+
+test('Add custom exercise opens the new exercise screen', async () => {
+  await render(<Library />);
+  await fireEvent.press(screen.getByText('Add custom exercise'));
+  expect(mockPush).toHaveBeenCalledWith('/gym/exercise/new');
 });

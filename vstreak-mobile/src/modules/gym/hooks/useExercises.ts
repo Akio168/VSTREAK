@@ -17,8 +17,8 @@ export function useExercises() {
       const rows = await fetchAll<ExerciseRow>((from, to) =>
         supabase
           .from('exercises')
-          .select('id,user_id,slug,name,equipment,kind')
-          .is('deleted_at', null)
+          // Archived exercises are returned and flagged, so old sets still resolve their names; pickers filter them out.
+          .select('id,user_id,slug,name,equipment,kind,deleted_at')
           .order('name')
           .order('id')
           .range(from, to),

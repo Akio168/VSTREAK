@@ -38,7 +38,12 @@ export function History() {
       ) : (
         entries.map(({ session, groups }) => (
           <Card key={session.id}>
-            <Text variant="label">{session.localDate}</Text>
+            <Pressable accessibilityRole="button" onPress={() => router.push(href(`/gym/workout/${session.id}`))}>
+              <Text variant="label">{session.localDate}</Text>
+              <Text variant="caption" tone="accent">
+                Summary
+              </Text>
+            </Pressable>
             {groups.map((group) => (
               <View key={group.exerciseId} style={styles.group}>
                 <Pressable accessibilityRole="button" onPress={() => router.push(href(`/gym/exercise/${group.exerciseId}`))}>
