@@ -1,6 +1,6 @@
 # VSTREAK Mobile Foundation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For implementers:** Work through the tasks in order. Steps use checkbox (`- [ ]`) syntax for tracking, and every task ends with a commit.
 
 **Goal:** Build the app foundation: an Expo app shell with email/password auth, a Supabase client with secure session storage, a dark theme with shared UI components, a module registry that drives tabs and the dashboard, and an offline-safe write queue, so the Gym module can be added next as one self-contained folder.
 
