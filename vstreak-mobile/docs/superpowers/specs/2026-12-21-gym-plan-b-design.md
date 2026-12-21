@@ -1,7 +1,7 @@
 # VSTREAK Mobile: Gym Plan B Design
 
 Date: 2026-12-21
-Status: draft for owner review
+Status: B1 implemented, B2 (charts) pending
 Builds on: `2026-12-21-gym-module-design.md` (the gym design) and the gym core (Plan A) as merged to `main`. Where this document differs from sections 2, 4, 5 and 6 of the gym design for the Plan B features, this document wins. The differences are listed in section 11.
 
 ## 1. Scope and decomposition
