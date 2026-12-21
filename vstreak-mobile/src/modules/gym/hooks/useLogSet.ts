@@ -38,7 +38,9 @@ export function useLogSet(options?: { now?: () => Date }): (input: LogSetInput) 
       const localDate = localDateString(now, resolveTimeZone(profile?.timezone));
 
       const history = queryClient.getQueryData<GymSet[]>(gymKeys.history(userId));
-      const sessions = queryClient.getQueryData<GymSession[]>(gymKeys.sessions(userId)) ?? [];
+      const cachedSessions = queryClient.getQueryData<GymSession[]>(gymKeys.sessions(userId));
+      const sessionsCached = cachedSessions !== undefined;
+      const sessions = cachedSessions ?? [];
 
       // Pick or create the session, and write it before the set so the set's policy check can see it.
       const picked = pickSession(sessions, lastSetTimes(history ?? []), now);
@@ -53,6 +55,9 @@ export function useLogSet(options?: { now?: () => Date }): (input: LogSetInput) 
         nextSessions = [...sessions, target];
         write.mutate({ table: 'workout_sessions', row: sessionToRow(target, userId) });
       }
+      // Cancel before writing so an in-flight fetch cannot overwrite the optimistic update. Only when cached:
+      // cancelling an initial load would abort it.
+      if (sessionsCached) void queryClient.cancelQueries({ queryKey: gymKeys.sessions(userId) });
       queryClient.setQueryData(gymKeys.sessions(userId), nextSessions);
 
       const set: GymSet = {
@@ -67,6 +72,7 @@ export function useLogSet(options?: { now?: () => Date }): (input: LogSetInput) 
         createdAt: nowIso,
       };
       write.mutate({ table: 'gym_sets', row: setToRow(set, userId) });
+      if (history !== undefined) void queryClient.cancelQueries({ queryKey: gymKeys.history(userId) });
       queryClient.setQueryData<GymSet[]>(gymKeys.history(userId), (cur) => cur && [...cur, set]);
 
       const analysis =

@@ -82,3 +82,47 @@ test('edit and delete leave an unloaded history cache untouched but still write'
   expect(upsert.mock.calls[1][0]).toMatchObject({ id: 's1', deleted_at: '2026-12-23T00:00:00.000Z' });
   expect(client.getQueryData(gymKeys.history('u1'))).toBeUndefined();
 });
+
+function pendingHistoryFetch(client: QueryClient) {
+  let resolveFetch: (rows: GymSet[]) => void = () => undefined;
+  const pending = client
+    .fetchQuery({
+      queryKey: gymKeys.history('u1'),
+      queryFn: () => new Promise<GymSet[]>((resolve) => (resolveFetch = resolve)),
+      staleTime: 0,
+    })
+    .catch(() => undefined);
+  return { pending, resolve: (rows: GymSet[]) => resolveFetch(rows) };
+}
+
+test('a history fetch that resolves after an edit does not overwrite the edit', async () => {
+  const { client, wrapper } = setup();
+  const fetch = pendingHistoryFetch(client);
+  const { result } = await renderHook(() => useSetActions(), { wrapper });
+  await act(async () => {
+    result.current.editSet(existing, { weightKg: 110, reps: 5, isWarmup: false });
+    await flush();
+  });
+  await act(async () => {
+    fetch.resolve([existing]);
+    await fetch.pending;
+    await flush();
+  });
+  expect(client.getQueryData<GymSet[]>(gymKeys.history('u1'))![0].weightKg).toBe(110);
+});
+
+test('a history fetch that resolves after a delete does not bring the set back', async () => {
+  const { client, wrapper } = setup();
+  const fetch = pendingHistoryFetch(client);
+  const { result } = await renderHook(() => useSetActions(), { wrapper });
+  await act(async () => {
+    result.current.deleteSet(existing);
+    await flush();
+  });
+  await act(async () => {
+    fetch.resolve([existing]);
+    await fetch.pending;
+    await flush();
+  });
+  expect(client.getQueryData<GymSet[]>(gymKeys.history('u1'))).toEqual([]);
+});

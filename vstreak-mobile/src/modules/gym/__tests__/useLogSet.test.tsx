@@ -196,3 +196,43 @@ test('logging twice before the history has loaded keeps the analysis null and th
   expect(upsert.mock.calls[2][0].id).toBe(upsert.mock.calls[0][0].id);
   expect(upsert.mock.calls[3][0].session_id).toBe(upsert.mock.calls[1][0].session_id);
 });
+
+test('a history fetch that resolves after a log does not overwrite the optimistic set', async () => {
+  const old = aSet({});
+  const { wrapper, client } = setup([old]);
+  let resolveFetch: (rows: GymSet[]) => void = () => undefined;
+  const pending = client
+    .fetchQuery({
+      queryKey: gymKeys.history('u1'),
+      queryFn: () => new Promise<GymSet[]>((resolve) => (resolveFetch = resolve)),
+      staleTime: 0,
+    })
+    .catch(() => undefined);
+  const { result } = await renderHook(() => useLogSet({ now: () => NOW }), { wrapper });
+  await act(async () => {
+    result.current({ exercise: bench, weightKg: 100, reps: 5, isWarmup: false });
+    await flush();
+  });
+  expect(client.getQueryData<GymSet[]>(gymKeys.history('u1'))).toHaveLength(2);
+  await act(async () => {
+    resolveFetch([old]);
+    await pending;
+    await flush();
+  });
+  expect(client.getQueryData<GymSet[]>(gymKeys.history('u1'))).toHaveLength(2);
+});
+
+test('the cached set belongs to the cached session and keeps the warm-up flag through to the row', async () => {
+  const { wrapper, client } = setup([]);
+  const { result } = await renderHook(() => useLogSet({ now: () => NOW }), { wrapper });
+  await act(async () => {
+    result.current({ exercise: bench, weightKg: 60, reps: 8, isWarmup: true });
+    await flush();
+  });
+  await waitFor(() => expect(upsert).toHaveBeenCalledTimes(2));
+  const cachedSet = client.getQueryData<GymSet[]>(gymKeys.history('u1'))![0];
+  const cachedSession = client.getQueryData<GymSession[]>(gymKeys.sessions('u1'))![0];
+  expect(cachedSet.sessionId).toBe(cachedSession.id);
+  expect(cachedSet.isWarmup).toBe(true);
+  expect(upsert.mock.calls[1][0]).toMatchObject({ is_warmup: true });
+});
