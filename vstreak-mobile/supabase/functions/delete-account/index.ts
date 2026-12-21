@@ -22,7 +22,9 @@ function getServiceKey(): string | undefined {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
 
-  const token = req.headers.get('Authorization')?.replace('Bearer ', '');
+  if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
+
+  const token = /^Bearer\s+(.+)$/i.exec(req.headers.get('Authorization') ?? '')?.[1];
   if (!token) return json(401, { error: 'Missing token' });
 
   const url = Deno.env.get('SUPABASE_URL');
