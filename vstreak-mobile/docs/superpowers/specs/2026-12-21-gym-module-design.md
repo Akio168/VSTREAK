@@ -42,8 +42,9 @@ A fixed list of 16 region ids, defined once in code (`src/modules/gym/regions.ts
 
 | column | notes |
 |---|---|
-| `id` uuid pk | built-ins use fixed ids so they are stable across environments |
+| `id` uuid pk | built-ins use ids derived from their slug (`md5('vstreak:exercise:' || slug)::uuid`) so they are stable across environments |
 | `user_id` uuid null | null means built-in. References `auth.users` on delete cascade |
+| `slug` text null | stable key for built-ins, unique where not null. A check requires a slug exactly when `user_id` is null |
 | `name` text not null | |
 | `equipment` text not null | `free_weight`, `machine`, `cable`, `bodyweight` or `other` |
 | `kind` text not null | `weighted` or `bodyweight` |
