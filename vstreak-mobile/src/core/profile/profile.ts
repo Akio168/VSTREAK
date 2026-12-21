@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { isValidTimeZone } from '@/core/dates';
+import { profileKey } from '@/core/profile/keys';
 import { supabase } from '@/core/supabase/client';
 
 export type Profile = {
@@ -22,7 +23,7 @@ export function useProfile() {
   const { session } = useAuth();
   const userId = session?.user.id;
   return useQuery({
-    queryKey: ['profile', userId],
+    queryKey: profileKey(userId),
     enabled: !!userId,
     queryFn: async (): Promise<Profile> => {
       const { data, error } = await supabase.from('profiles').select('*').eq('id', userId!).single();
