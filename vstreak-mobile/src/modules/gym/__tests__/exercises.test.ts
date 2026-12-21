@@ -54,3 +54,9 @@ test('lastSetFor returns the newest set for the exercise, or null', () => {
   expect(lastSetFor(sets, '1')?.id).toBe('c');
   expect(lastSetFor(sets, '9')).toBeNull();
 });
+
+test('recentExerciseIds skips excluded exercises before applying the limit', () => {
+  const at = (id: string, exerciseId: string, performedAt: string) => ({ id, exerciseId, performedAt }) as GymSet;
+  const sets = [at('a', '1', '2026-12-22T10:00:00Z'), at('b', '2', '2026-12-21T10:00:00Z'), at('c', '3', '2026-12-20T10:00:00Z')];
+  expect(recentExerciseIds(sets, 2, new Set(['1']))).toEqual(['2', '3']);
+});

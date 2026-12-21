@@ -35,7 +35,7 @@ export function GymHome() {
   const nameOf = (id: string) => exercises?.find((e) => e.id === id)?.name ?? 'Exercise';
   const recent = useMemo(() => {
     const archivedIds = new Set((exercises ?? []).filter((e) => e.archived).map((e) => e.id));
-    return recentExerciseIds(history ?? [], 5).filter((id) => !archivedIds.has(id));
+    return recentExerciseIds(history ?? [], 5, archivedIds);
   }, [history, exercises]);
 
   const { data: sessions } = useGymSessions();

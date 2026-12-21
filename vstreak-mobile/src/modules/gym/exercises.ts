@@ -21,9 +21,10 @@ export function filterExercises(exercises: readonly Exercise[], query: string): 
 }
 
 /** Distinct exercise ids, most recently used first. */
-export function recentExerciseIds(sets: readonly GymSet[], limit: number): string[] {
+export function recentExerciseIds(sets: readonly GymSet[], limit: number, excludeIds?: ReadonlySet<string>): string[] {
   const latest = new Map<string, number>();
   for (const s of sets) {
+    if (excludeIds?.has(s.exerciseId)) continue;
     const t = Date.parse(s.performedAt);
     const current = latest.get(s.exerciseId);
     if (current === undefined || t > current) latest.set(s.exerciseId, t);

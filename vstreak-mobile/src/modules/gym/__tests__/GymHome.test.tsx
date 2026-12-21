@@ -175,3 +175,15 @@ test('the recents list omits an archived exercise', async () => {
   expect(screen.getByText('Bench press')).toBeTruthy();
   expect(screen.queryByText('Back squat')).toBeNull();
 });
+
+test('archived exercises do not use up the five recent slots', async () => {
+  const mk = (id: string, archived = false): Exercise => ({ ...bench, id, name: `Ex ${id}`, slug: id, archived });
+  mockExercises.mockReturnValue({ data: [mk('1', true), mk('2'), mk('3'), mk('4'), mk('5'), mk('6'), mk('7')] });
+  mockHistory.mockReturnValue({
+    data: ['1', '2', '3', '4', '5', '6', '7'].map((id, i) => ({ ...aSet(`s${id}`, id, '2026-12-20'), performedAt: `2026-12-20T1${7 - i}:00:00.000Z` })),
+  });
+  await render(<GymHome />);
+  for (const n of ['2', '3', '4', '5', '6']) expect(screen.getByText(`Ex ${n}`)).toBeTruthy();
+  expect(screen.queryByText('Ex 1')).toBeNull();
+  expect(screen.queryByText('Ex 7')).toBeNull();
+});

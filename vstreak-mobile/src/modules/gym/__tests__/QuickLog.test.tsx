@@ -279,3 +279,20 @@ test('does not show the workout banner in edit mode', async () => {
   await render(<QuickLog />);
   expect(screen.queryByText(/Workout in progress/)).toBeNull();
 });
+
+test('an archived exercise cannot take new sets', async () => {
+  mockExercises.mockReturnValue({ data: [{ ...bench, archived: true }] });
+  await render(<QuickLog />);
+  expect(screen.getByText('Choose an exercise')).toBeTruthy();
+  expect(screen.queryByText('Save set')).toBeNull();
+});
+
+test('an existing set of an archived exercise can still be edited', async () => {
+  mockParams.mockReturnValue({ setId: 'old' });
+  mockExercises.mockReturnValue({ data: [{ ...bench, archived: true }] });
+  mockHistory.mockReturnValue({ data: [aSet()] });
+  await render(<QuickLog />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Reps'), '8');
+  await fireEvent.press(screen.getByText('Save changes'));
+  expect(mockEditSet).toHaveBeenCalled();
+});

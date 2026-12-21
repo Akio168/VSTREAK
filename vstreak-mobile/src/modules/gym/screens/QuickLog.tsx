@@ -35,7 +35,9 @@ export function QuickLog() {
   const { editSet } = useSetActions();
 
   const editing = useMemo(() => (setId ? (history?.find((s) => s.id === setId) ?? null) : null), [history, setId]);
-  const exercise = exercises.find((e) => e.id === (editing?.exerciseId ?? exerciseId));
+  const found = exercises.find((e) => e.id === (editing?.exerciseId ?? exerciseId));
+  // An archived exercise cannot take new sets, but an existing set of it can still be edited.
+  const exercise = found?.archived && !setId ? undefined : found;
 
   const [weight, setWeight] = useState('');
   const [reps, setReps] = useState('');
