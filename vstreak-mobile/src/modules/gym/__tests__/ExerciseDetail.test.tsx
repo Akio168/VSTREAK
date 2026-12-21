@@ -72,3 +72,19 @@ test('an unknown exercise shows a not found message', async () => {
   await render(<ExerciseDetail />);
   expect(screen.getByText('Exercise not found.')).toBeTruthy();
 });
+
+test('shows Loading while the exercises have not loaded', async () => {
+  mockParams.mockReturnValue({ id: 'bench' });
+  mockExercises.mockReturnValue({ data: undefined });
+  mockHistory.mockReturnValue({ data: [] });
+  await render(<ExerciseDetail />);
+  expect(screen.getByText('Loading…')).toBeTruthy();
+  expect(screen.queryByText('Exercise not found.')).toBeNull();
+});
+
+test('says so when the exercise does not exist', async () => {
+  mockParams.mockReturnValue({ id: 'missing' });
+  mockHistory.mockReturnValue({ data: [] });
+  await render(<ExerciseDetail />);
+  expect(screen.getByText('Exercise not found.')).toBeTruthy();
+});

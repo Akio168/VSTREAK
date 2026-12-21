@@ -17,7 +17,6 @@ export function Library() {
 
   return (
     <Screen>
-      <Text variant="title">Exercises</Text>
       <TextField value={query} onChangeText={setQuery} placeholder="Search exercises" accessibilityLabel="Search exercises" />
       {exercises === undefined ? (
         <Text tone="muted">Loading exercises…</Text>

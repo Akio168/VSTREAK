@@ -30,7 +30,7 @@ export function ExerciseDetail() {
   if (!exercise || !summary) {
     return (
       <Screen>
-        <Text tone="muted">Exercise not found.</Text>
+        <Text tone="muted">{exercises === undefined ? 'Loading…' : 'Exercise not found.'}</Text>
       </Screen>
     );
   }

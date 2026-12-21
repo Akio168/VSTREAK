@@ -33,7 +33,6 @@ export function History() {
 
   return (
     <Screen>
-      <Text variant="title">History</Text>
       {entries.length === 0 ? (
         <Text tone="muted">No workouts yet. Log your first set.</Text>
       ) : (

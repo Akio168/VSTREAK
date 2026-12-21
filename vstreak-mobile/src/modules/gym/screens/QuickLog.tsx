@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useProfile } from '@/core/profile/profile';
 import { describePr } from '@/modules/gym/describe';
 import { equipmentLabel, lastSetFor } from '@/modules/gym/exercises';
 import { useExercises } from '@/modules/gym/hooks/useExercises';
 import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
+import { useGymSessions } from '@/modules/gym/hooks/useGymSessions';
 import { useLogSet, type LogSetResult } from '@/modules/gym/hooks/useLogSet';
 import { useSetActions } from '@/modules/gym/hooks/useSetActions';
 import { href } from '@/modules/gym/href';
@@ -23,6 +24,8 @@ export function QuickLog() {
   const router = useRouter();
   const { data: exercises = [] } = useExercises();
   const { data: history } = useGymHistory();
+  // Loaded so the session picker sees sessions started on other devices.
+  useGymSessions();
   const { data: profile } = useProfile();
   const unit = profile?.weight_unit ?? 'kg';
   const logSet = useLogSet();
@@ -55,14 +58,20 @@ export function QuickLog() {
     if (!touched.current.warmup) setWarmup(editing ? source.isWarmup : false);
   }, [editing, exercise, history, unit]);
 
+  const headerTitle = setId ? 'Edit set' : 'Log a set';
+
   if (!exercise) {
     return (
       <Screen>
-        <Text variant="title">Log a set</Text>
-        <Card>
-          <Text variant="label">Choose an exercise</Text>
-          <Button title="Browse exercises" onPress={() => router.push(href('/gym/library'))} />
-        </Card>
+        <Stack.Screen options={{ title: headerTitle }} />
+        {setId && !editing ? (
+          <Text tone="muted">{history === undefined ? 'Loading…' : 'This set no longer exists.'}</Text>
+        ) : (
+          <Card>
+            <Text variant="label">Choose an exercise</Text>
+            <Button title="Browse exercises" onPress={() => router.replace(href('/gym/library'))} />
+          </Card>
+        )}
       </Screen>
     );
   }
@@ -99,7 +108,7 @@ export function QuickLog() {
 
   return (
     <Screen>
-      <Text variant="title">{editing ? 'Edit set' : 'Log a set'}</Text>
+      <Stack.Screen options={{ title: editing ? 'Edit set' : 'Log a set' }} />
       <Card>
         <Text variant="label">{exercise.name}</Text>
         <Text variant="caption" tone="muted">
@@ -120,6 +129,7 @@ export function QuickLog() {
           <Text>Warm-up set</Text>
           <Switch
             accessibilityRole="switch"
+            accessibilityLabel="Warm-up set"
             value={warmup}
             onValueChange={(v) => {
               touched.current.warmup = true;

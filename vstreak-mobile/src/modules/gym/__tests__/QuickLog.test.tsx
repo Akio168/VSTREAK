@@ -2,7 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { QuickLog } from '@/modules/gym/screens/QuickLog';
 import type { Exercise, GymSet } from '@/modules/gym/types';
 
-const mockPush = jest.fn();
+const mockReplace = jest.fn();
+const mockStackScreen = jest.fn();
+const mockSessions = jest.fn();
 const mockBack = jest.fn();
 const mockParams = jest.fn();
 const mockLogSet = jest.fn();
@@ -12,7 +14,8 @@ const mockExercises = jest.fn();
 const mockProfile = jest.fn();
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: mockBack, replace: jest.fn() }),
+  useRouter: () => ({ push: jest.fn(), back: mockBack, replace: mockReplace }),
+  Stack: { Screen: (props: unknown) => (mockStackScreen(props), null) },
   useLocalSearchParams: () => mockParams(),
 }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -22,6 +25,7 @@ jest.mock('@/modules/gym/hooks/useLogSet', () => ({ useLogSet: () => mockLogSet 
 jest.mock('@/modules/gym/hooks/useSetActions', () => ({ useSetActions: () => ({ editSet: mockEditSet, deleteSet: jest.fn() }) }));
 jest.mock('@/modules/gym/hooks/useExercises', () => ({ useExercises: () => mockExercises() }));
 jest.mock('@/modules/gym/hooks/useGymHistory', () => ({ useGymHistory: () => mockHistory() }));
+jest.mock('@/modules/gym/hooks/useGymSessions', () => ({ useGymSessions: () => mockSessions() }));
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => mockProfile() }));
 
 const bench: Exercise = { id: 'bench', userId: null, slug: 'bench', name: 'Bench press', equipment: 'free_weight', kind: 'weighted' };
@@ -43,6 +47,7 @@ const aSet = (over: Partial<GymSet> = {}): GymSet => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams.mockReturnValue({ exerciseId: 'bench' });
+  mockSessions.mockReturnValue({ data: [] });
   mockExercises.mockReturnValue({ data: [bench, pullUp] });
   mockHistory.mockReturnValue({ data: [] });
   mockProfile.mockReturnValue({ data: { weight_unit: 'kg' } });
@@ -54,7 +59,7 @@ test('asks to choose an exercise when none is selected', async () => {
   await render(<QuickLog />);
   expect(screen.getByText('Choose an exercise')).toBeTruthy();
   await fireEvent.press(screen.getByText('Browse exercises'));
-  expect(mockPush).toHaveBeenCalledWith('/gym/library');
+  expect(mockReplace).toHaveBeenCalledWith('/gym/library');
 });
 
 test('shows the exercise name and equipment', async () => {
@@ -209,4 +214,43 @@ test('edit mode sends the new weight when the weight text is changed', async () 
   await fireEvent.changeText(screen.getByPlaceholderText('Weight'), '62');
   await fireEvent.press(screen.getByText('Save changes'));
   expect(mockEditSet).toHaveBeenCalledWith(expect.objectContaining({ id: 'old' }), { weightKg: 62, reps: 5, isWarmup: false });
+});
+
+test('loads the sessions so the session picker sees other devices', async () => {
+  await render(<QuickLog />);
+  expect(mockSessions).toHaveBeenCalled();
+});
+
+test('sets the native header title instead of an in-screen title', async () => {
+  await render(<QuickLog />);
+  expect(mockStackScreen).toHaveBeenLastCalledWith({ options: { title: 'Log a set' } });
+  expect(screen.queryByText('Log a set')).toBeNull();
+});
+
+test('edit mode sets the header title to Edit set', async () => {
+  mockParams.mockReturnValue({ setId: 'old' });
+  mockHistory.mockReturnValue({ data: [aSet({ id: 'old' })] });
+  await render(<QuickLog />);
+  expect(mockStackScreen).toHaveBeenLastCalledWith({ options: { title: 'Edit set' } });
+});
+
+test('edit mode shows Loading while the history is undefined', async () => {
+  mockParams.mockReturnValue({ setId: 'old' });
+  mockHistory.mockReturnValue({ data: undefined });
+  await render(<QuickLog />);
+  expect(screen.getByText('Loading…')).toBeTruthy();
+  expect(screen.queryByText('Choose an exercise')).toBeNull();
+});
+
+test('edit mode says so when the set no longer exists', async () => {
+  mockParams.mockReturnValue({ setId: 'gone' });
+  mockHistory.mockReturnValue({ data: [aSet({ id: 'other' })] });
+  await render(<QuickLog />);
+  expect(screen.getByText('This set no longer exists.')).toBeTruthy();
+  expect(screen.queryByText('Choose an exercise')).toBeNull();
+});
+
+test('the warm-up switch has an accessibility label', async () => {
+  await render(<QuickLog />);
+  expect(screen.getByLabelText('Warm-up set')).toBeTruthy();
 });
