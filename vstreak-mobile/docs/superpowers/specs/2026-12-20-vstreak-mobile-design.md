@@ -33,7 +33,7 @@ Each tracker lives in `src/modules/<name>/` (`gym`, `finance`, `tasks`) and expo
 - optional muscle-region provider (gym only)
 - its own types, hooks, screens and SQL migration
 
-The shell builds the tabs and dashboard from registered manifests. Adding a tracker means adding a folder and one registry line.
+The shell builds the tabs and dashboard from registered manifests. Adding a tracker means adding a folder, one registry line, and a one-line route file in `src/app/(tabs)/` (Expo Router tabs are file-based).
 
 **Rule:** modules never import each other. The dashboard reaches modules only through manifests.
 

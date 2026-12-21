@@ -6,7 +6,7 @@ import type { QueryClient } from '@tanstack/react-query';
  */
 export async function clearUserData(
   client: QueryClient,
-  persister: { removeClient(): Promise<void> | void },
+  persister: { removeClient(): void | PromiseLike<void> },
 ): Promise<void> {
   client.clear(); // clears the query cache and the mutation cache
   await persister.removeClient();
