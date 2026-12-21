@@ -34,6 +34,9 @@ The approved design is in `docs/superpowers/specs/`. Read it before changing arc
 - Every table has `user_id` and row-level security. The app holds only the publishable key.
 - Money is stored as integer minor units. Weights are stored in kg. Records carry the user's local calendar date plus a UTC timestamp.
 - Client-generated UUIDs and upserts make queued offline writes idempotent.
+- Every per-user table references `auth.users on delete cascade`. Storage objects do not cascade and need their own cleanup.
+- Insert and update policies use `with check (user_id = (select auth.uid()))` (profiles use `id`).
+- Client upserts always include the owner id explicitly, and `user_id` never defaults to `auth.uid()`, so a queued write cannot be replayed under another user.
 - XP is an append-only ledger. Totals and levels are derived, never stored counters.
 
 ## Carried-over rules

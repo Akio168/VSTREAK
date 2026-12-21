@@ -19,7 +19,7 @@ A cross-platform (iOS and Android) personal life-tracking app: gym PRs, finance,
 ## Structure
 
 - `src/app`: routes only
-- `src/core`: auth, Supabase client, offline writes, dates, module registry, dashboard
+- `src/core`: auth, Supabase client, offline writes, profile, dates, module registry, dashboard
 - `src/ui`: theme tokens and shared components
 - `src/modules`: one folder per tracker
 - `supabase`: migrations, tests and Edge Functions
