@@ -1,5 +1,6 @@
 import { createRegistry } from '@/core/modules/registry';
+import { gymManifest } from '@/modules/gym/manifest';
 
 // To add a tracker: create src/modules/<name>/manifest.ts, import it here,
-// and add a one-line route file at src/app/(tabs)/<route>.tsx.
-export const registry = createRegistry([]);
+// and add its route files under src/app/(tabs)/<route>/ (one-line re-exports of its screens).
+export const registry = createRegistry([gymManifest]);

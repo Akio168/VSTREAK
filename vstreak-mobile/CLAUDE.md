@@ -28,7 +28,7 @@ Verify library APIs against current docs before writing code that uses them.
 
 The approved design is in `docs/superpowers/specs/`. Read it before changing architecture. Key rules:
 
-- Modules live in `src/modules/<name>/` and export one manifest. Adding a module means its folder, one line in `src/modules/index.ts`, and a one-line route file in `src/app/(tabs)/`. Modules never import each other. The shell and dashboard talk to modules only through manifests.
+- Modules live in `src/modules/<name>/` and export one manifest. Adding a module means its folder, one line in `src/modules/index.ts`, and thin route files under `src/app/(tabs)/<route>/` that re-export its screens (Expo Router tabs are file-based). Modules never import each other. The shell and dashboard talk to modules only through manifests.
 - Shared code lives in `src/core/` (auth, Supabase client, theme, dates, XP and level service) and `src/ui/` (theme tokens and shared components).
 - Screens stay thin. Calculations live in plain, tested functions.
 - Every table has `user_id` and row-level security. The app holds only the publishable key.

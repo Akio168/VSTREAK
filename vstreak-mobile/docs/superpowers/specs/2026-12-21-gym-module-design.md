@@ -164,7 +164,7 @@ src/modules/gym/
   hooks/               useExercises, useGymHistory, useLogSet, useSessions ...
   screens/             Home, QuickLog, History, ExerciseDetail, Library, BodyStats (Plan B)
   migrations (in supabase/migrations/): gym schema, gym seed
-src/app/(tabs)/gym.tsx   one-line route file that re-exports the home screen
+src/app/(tabs)/gym/    a nested stack: _layout.tsx plus one-line route files that re-export the screens (index, log, library, history, exercise/[id])
 src/modules/index.ts     one added line registering the gym manifest
 ```
 
