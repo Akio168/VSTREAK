@@ -74,5 +74,6 @@ test('useGymSessions loads non-deleted sessions', async () => {
   const { result } = await renderHook(() => useGymSessions(), { wrapper: wrapper() });
   await waitFor(() => expect(result.current.data).toBeDefined());
   expect(from).toHaveBeenCalledWith('workout_sessions');
+  expect(builder.is).toHaveBeenCalledWith('deleted_at', null);
   expect(result.current.data![0]).toMatchObject({ id: 's', mode: 'manual', endedAt: null });
 });

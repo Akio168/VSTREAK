@@ -4,6 +4,7 @@ test('toKg keeps kg and converts lb to 3 decimals', () => {
   expect(toKg(100, 'kg')).toBe(100);
   expect(toKg(135, 'lb')).toBe(61.235);
   expect(toKg(225, 'lb')).toBe(102.058);
+  expect(toKg(1000, 'lb')).toBe(453.592);
 });
 
 test('fromKg converts back', () => {
