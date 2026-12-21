@@ -1,0 +1,70 @@
+import { useMemo } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useProfile } from '@/core/profile/profile';
+import { equipmentLabel } from '@/modules/gym/exercises';
+import { useExercises } from '@/modules/gym/hooks/useExercises';
+import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
+import { href } from '@/modules/gym/href';
+import { exerciseSummary } from '@/modules/gym/pr';
+import { formatWeight } from '@/modules/gym/units';
+import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { Screen } from '@/ui/Screen';
+import { Text } from '@/ui/Text';
+
+export function ExerciseDetail() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const router = useRouter();
+  const { data: exercises } = useExercises();
+  const { data: history } = useGymHistory();
+  const { data: profile } = useProfile();
+  const unit = profile?.weight_unit ?? 'kg';
+  const exercise = exercises?.find((e) => e.id === id);
+
+  const sets = useMemo(
+    () => (history ?? []).filter((s) => s.exerciseId === id).sort((a, b) => Date.parse(b.performedAt) - Date.parse(a.performedAt)),
+    [history, id],
+  );
+  const summary = useMemo(() => (exercise ? exerciseSummary(exercise.kind, sets) : null), [exercise, sets]);
+
+  if (!exercise || !summary) {
+    return (
+      <Screen>
+        <Text tone="muted">Exercise not found.</Text>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <Text variant="title">{exercise.name}</Text>
+      <Text variant="caption" tone="muted">
+        {equipmentLabel(exercise.equipment)}
+      </Text>
+
+      {sets.length === 0 ? (
+        <Text tone="muted">No sets logged for this exercise yet.</Text>
+      ) : (
+        <>
+          <Card>
+            {summary.bestE1rm !== null ? <Text>{`Best estimated 1RM: ${formatWeight(summary.bestE1rm, unit)}`}</Text> : null}
+            {summary.bestReps !== null ? <Text>{`Best reps: ${summary.bestReps}`}</Text> : null}
+            {summary.repMaxes.map((r) => (
+              <Text key={r.reps} tone="muted">{`${r.reps} reps: ${formatWeight(r.weightKg, unit)}`}</Text>
+            ))}
+          </Card>
+          <Card>
+            <Text variant="label">Recent sets</Text>
+            {sets.slice(0, 10).map((s) => (
+              <Text key={s.id} tone="muted">
+                {s.weightKg === null || s.weightKg === 0 ? `${s.reps} reps` : `${formatWeight(s.weightKg, unit)} × ${s.reps}`}
+              </Text>
+            ))}
+          </Card>
+        </>
+      )}
+
+      <Button title="Log a set" onPress={() => router.push(href(`/gym/log?exerciseId=${exercise.id}`))} />
+    </Screen>
+  );
+}
