@@ -1,5 +1,5 @@
 import { MutationObserver, QueryClient, dehydrate, hydrate, onlineManager } from '@tanstack/react-query';
-import type { PersistedClient } from '@tanstack/query-persist-client-core';
+import type { PersistedClient } from '@tanstack/react-query-persist-client';
 import { isOnline, markPendingWritesPaused, serializePersistedClient, shouldPersistMutation } from '@/core/offline/persistOptions';
 import { WRITE_KEY, registerWriteDefaults, type WriteRequest } from '@/core/offline/writes';
 import { supabase } from '@/core/supabase/client';

@@ -1,5 +1,5 @@
-import type { Mutation } from '@tanstack/query-core';
-import type { PersistedClient } from '@tanstack/query-persist-client-core';
+import type { Mutation } from '@tanstack/react-query';
+import type { PersistedClient } from '@tanstack/react-query-persist-client';
 import { WRITE_KEY } from '@/core/offline/writes';
 
 /** The parts of a NetInfo state that decide whether writes can go out. */
