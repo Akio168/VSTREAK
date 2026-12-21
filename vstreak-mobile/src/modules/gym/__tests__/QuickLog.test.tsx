@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { QuickLog } from '@/modules/gym/screens/QuickLog';
-import type { Exercise, GymSet } from '@/modules/gym/types';
+import type { Exercise, GymSession, GymSet } from '@/modules/gym/types';
 
 const mockReplace = jest.fn();
 const mockStackScreen = jest.fn();
@@ -26,6 +26,7 @@ jest.mock('@/modules/gym/hooks/useSetActions', () => ({ useSetActions: () => ({ 
 jest.mock('@/modules/gym/hooks/useExercises', () => ({ useExercises: () => mockExercises() }));
 jest.mock('@/modules/gym/hooks/useGymHistory', () => ({ useGymHistory: () => mockHistory() }));
 jest.mock('@/modules/gym/hooks/useGymSessions', () => ({ useGymSessions: () => mockSessions() }));
+jest.mock('@/modules/gym/hooks/useNow', () => ({ useNow: () => new Date('2026-12-21T11:05:07.000Z') }));
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => mockProfile() }));
 
 const bench: Exercise = { id: 'bench', userId: null, slug: 'bench', name: 'Bench press', equipment: 'free_weight', kind: 'weighted' };
@@ -253,4 +254,28 @@ test('edit mode says so when the set no longer exists', async () => {
 test('the warm-up switch has an accessibility label', async () => {
   await render(<QuickLog />);
   expect(screen.getByLabelText('Warm-up set')).toBeTruthy();
+});
+
+const openWorkout: GymSession = {
+  id: 'w1',
+  localDate: '2026-12-21',
+  startedAt: '2026-12-21T10:00:00.000Z',
+  endedAt: null,
+  mode: 'manual',
+  caloriesKcal: null,
+  caloriesSource: null,
+};
+
+test('shows the workout banner while a workout is in progress', async () => {
+  mockSessions.mockReturnValue({ data: [openWorkout] });
+  await render(<QuickLog />);
+  expect(screen.getByText('Workout in progress · 1:05:07')).toBeTruthy();
+});
+
+test('does not show the workout banner in edit mode', async () => {
+  mockSessions.mockReturnValue({ data: [openWorkout] });
+  mockParams.mockReturnValue({ setId: 'old' });
+  mockHistory.mockReturnValue({ data: [aSet({ id: 'old' })] });
+  await render(<QuickLog />);
+  expect(screen.queryByText(/Workout in progress/)).toBeNull();
 });
