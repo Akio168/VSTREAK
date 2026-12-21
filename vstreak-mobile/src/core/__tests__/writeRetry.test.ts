@@ -28,6 +28,14 @@ describe('isTransientWriteError', () => {
     expect(isTransientWriteError(err(status))).toBe(true);
   });
 
+  test.each([200, 201, 204, 299])('success status %i with an error body (proxy page) is transient', (status) => {
+    expect(isTransientWriteError(err(status))).toBe(true);
+  });
+
+  test.each([199, 300])('status %i is not transient', (status) => {
+    expect(isTransientWriteError(err(status))).toBe(false);
+  });
+
   test.each([400, 401, 403, 404, 409, 500])('status %i is not transient', (status) => {
     expect(isTransientWriteError(err(status))).toBe(false);
   });
@@ -48,6 +56,10 @@ describe('shouldRetryWrite', () => {
 
   test.each([0, 3, 50, 1000])('retries a 503 at failure %i', (n) => {
     expect(shouldRetryWrite(n, err(503))).toBe(true);
+  });
+
+  test.each([0, 3, 50])('retries a status-200 error at failure %i', (n) => {
+    expect(shouldRetryWrite(n, err(200))).toBe(true);
   });
 
   const permanent: [string, unknown][] = [
@@ -77,6 +89,15 @@ describe('upsertRecord errors', () => {
     const error = await upsertRecord({ table: 't', row: { id: '1' } }).catch((e: unknown) => e);
     expect((error as PostgrestWriteError).status).toBe(0);
     expect(isTransientWriteError(error)).toBe(true);
+  });
+
+  test('a 2xx response with a non-JSON error body throws a code-less retryable error', async () => {
+    mockUpsert.mockResolvedValue({ error: { message: '<html>login</html>' }, status: 200 });
+    const error = await upsertRecord({ table: 't', row: { id: '1' } }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(PostgrestWriteError);
+    expect((error as PostgrestWriteError).status).toBe(200);
+    expect((error as PostgrestWriteError).code).toBeUndefined();
+    expect(shouldRetryWrite(5, error)).toBe(true);
   });
 
   test('resolves on success', async () => {

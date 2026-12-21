@@ -24,13 +24,14 @@ export function hasPostgresCode(error: unknown): boolean {
 // Timeouts, rate limits and gateway outages are temporary.
 const TRANSIENT_STATUSES = new Set([408, 429, 502, 503, 504]);
 
-/** Status 0 means no connection (postgrest-js reports a failed fetch that way); the listed HTTP statuses are temporary outages. */
+/**
+ * Transient: status 0 (postgrest-js reports any exception thrown inside its fetch that way: lost connection,
+ * aborted request, failed token refresh), the listed temporary HTTP statuses, and any 2xx status that came back
+ * with an error body (a captive-portal or proxy page, never a PostgREST rejection).
+ */
 export function isTransientWriteError(error: unknown): boolean {
-  return (
-    error instanceof PostgrestWriteError &&
-    error.status !== undefined &&
-    (error.status === 0 || TRANSIENT_STATUSES.has(error.status))
-  );
+  if (!(error instanceof PostgrestWriteError) || error.status === undefined) return false;
+  return error.status === 0 || TRANSIENT_STATUSES.has(error.status) || (error.status >= 200 && error.status <= 299);
 }
 
 /** Transient errors retry with backoff without limit; any other failure stops after three retries so it cannot block the queue forever. */
