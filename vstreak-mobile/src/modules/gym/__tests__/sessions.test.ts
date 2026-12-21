@@ -99,3 +99,15 @@ test('extendAutoSession moves the end of an auto session only', () => {
   const manual = session({ id: 'm', mode: 'manual', endedAt: null });
   expect(extendAutoSession(manual, '2026-12-22T10:20:00.000Z')).toBe(manual);
 });
+
+test('extendAutoSession never moves the end backwards', () => {
+  const s = session({ id: 'a', startedAt: '2026-12-22T10:00:00Z', endedAt: '2026-12-22T11:00:00Z' });
+  expect(extendAutoSession(s, '2026-12-22T10:30:00.000Z').endedAt).toBe('2026-12-22T11:00:00Z');
+  expect(extendAutoSession(s, '2026-12-22T11:30:00.000Z').endedAt).toBe('2026-12-22T11:30:00.000Z');
+});
+
+test('the end of a long auto session counts as activity when its sets are not loaded', () => {
+  const s = session({ id: 'a', startedAt: '2026-12-22T06:00:00Z', endedAt: '2026-12-22T11:00:00Z' });
+  expect(pickSession([s], new Map(), at('2026-12-22T13:00:00Z'))?.id).toBe('a');
+  expect(pickSession([s], new Map(), at('2026-12-22T14:00:00Z'))).toBeNull();
+});
