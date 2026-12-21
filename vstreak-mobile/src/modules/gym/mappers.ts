@@ -90,3 +90,15 @@ export const sessionToRow = (s: GymSession, userId: string) => ({
   ended_at: s.endedAt,
   mode: s.mode,
 });
+
+export const sessionToDeleteRow = (s: GymSession, userId: string, deletedAt: string) => ({
+  ...sessionToRow(s, userId),
+  deleted_at: deletedAt,
+});
+
+/** The session row plus both calorie columns (set together or cleared together). */
+export const sessionWithCaloriesToRow = (s: GymSession, userId: string) => ({
+  ...sessionToRow(s, userId),
+  calories_kcal: s.caloriesKcal,
+  calories_source: s.caloriesSource,
+});

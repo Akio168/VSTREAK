@@ -2,7 +2,9 @@ import {
   rowToExercise,
   rowToSession,
   rowToSet,
+  sessionToDeleteRow,
   sessionToRow,
+  sessionWithCaloriesToRow,
   setToDeleteRow,
   setToRow,
 } from '@/modules/gym/mappers';
@@ -101,4 +103,20 @@ test('sessionToRow leaves the calorie columns out so an update never clobbers th
     mode: 'auto',
   });
   expect('calories_kcal' in row).toBe(false);
+});
+
+test('sessionToDeleteRow is the session row plus deleted_at', () => {
+  expect(sessionToDeleteRow(session, 'u1', '2026-12-23T00:00:00.000Z')).toEqual({
+    ...sessionToRow(session, 'u1'),
+    deleted_at: '2026-12-23T00:00:00.000Z',
+  });
+});
+
+test('sessionWithCaloriesToRow adds both calorie columns', () => {
+  expect(sessionWithCaloriesToRow({ ...session, caloriesKcal: 450, caloriesSource: 'manual' }, 'u1')).toEqual({
+    ...sessionToRow(session, 'u1'),
+    calories_kcal: 450,
+    calories_source: 'manual',
+  });
+  expect(sessionWithCaloriesToRow(session, 'u1')).toMatchObject({ calories_kcal: null, calories_source: null });
 });
