@@ -1,0 +1,58 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Library } from '@/modules/gym/screens/Library';
+import type { Exercise } from '@/modules/gym/types';
+
+const mockReplace = jest.fn();
+const mockExercises = jest.fn();
+
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, push: jest.fn(), back: jest.fn() }) }));
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
+}));
+jest.mock('@/modules/gym/hooks/useExercises', () => ({ useExercises: () => mockExercises() }));
+
+const ex = (id: string, name: string, equipment: Exercise['equipment'] = 'free_weight'): Exercise => ({
+  id,
+  userId: null,
+  slug: id,
+  name,
+  equipment,
+  kind: 'weighted',
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockExercises.mockReturnValue({ data: [ex('1', 'Back squat'), ex('2', 'Leg press', 'machine'), ex('3', 'Bench press')] });
+});
+
+test('lists exercises sorted by name with their equipment', async () => {
+  await render(<Library />);
+  const names = screen.getAllByTestId('exercise-name').map((n) => n.props.children);
+  expect(names).toEqual(['Back squat', 'Bench press', 'Leg press']);
+  expect(screen.getByText('machine')).toBeTruthy();
+});
+
+test('typing in the search box filters the list', async () => {
+  await render(<Library />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Search exercises'), 'press');
+  const names = screen.getAllByTestId('exercise-name').map((n) => n.props.children);
+  expect(names).toEqual(['Bench press', 'Leg press']);
+});
+
+test('shows a message when nothing matches', async () => {
+  await render(<Library />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Search exercises'), 'zzz');
+  expect(screen.getByText('No exercises match your search.')).toBeTruthy();
+});
+
+test('tapping an exercise opens the log screen for it', async () => {
+  await render(<Library />);
+  await fireEvent.press(screen.getByText('Leg press'));
+  expect(mockReplace).toHaveBeenCalledWith('/gym/log?exerciseId=2');
+});
+
+test('shows a loading line until exercises arrive', async () => {
+  mockExercises.mockReturnValue({ data: undefined });
+  await render(<Library />);
+  expect(screen.getByText('Loading exercises…')).toBeTruthy();
+});
