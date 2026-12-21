@@ -94,3 +94,9 @@ test('pressing the exercise name opens its detail page', async () => {
   await fireEvent.press(screen.getByText('Bench press'));
   expect(mockPush).toHaveBeenCalledWith('/gym/exercise/bench');
 });
+
+test('the session date opens the workout summary', async () => {
+  await render(<History />);
+  await fireEvent.press(screen.getByText('2026-12-22'));
+  expect(mockPush).toHaveBeenCalledWith('/gym/workout/s1');
+});
