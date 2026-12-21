@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { localDateString, resolveTimeZone } from '@/core/dates';
 import { useProfile } from '@/core/profile/profile';
@@ -13,6 +13,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
+import { theme } from '@/ui/theme';
 
 export function GymHome() {
   const router = useRouter();
@@ -50,9 +51,14 @@ export function GymHome() {
         <Card>
           <Text variant="label">Recent</Text>
           {recent.map((id) => (
-            <Pressable key={id} accessibilityRole="button" onPress={() => router.push(href(`/gym/log?exerciseId=${id}`))}>
-              <Text>{nameOf(id)}</Text>
-            </Pressable>
+            <View key={id} style={styles.recentRow}>
+              <Pressable accessibilityRole="button" onPress={() => router.push(href(`/gym/log?exerciseId=${id}`))}>
+                <Text>{nameOf(id)}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => router.push(href(`/gym/exercise/${id}`))}>
+                <Text tone="accent">Details</Text>
+              </Pressable>
+            </View>
           ))}
         </Card>
       ) : null}
@@ -72,3 +78,7 @@ export function GymHome() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  recentRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.sm },
+});

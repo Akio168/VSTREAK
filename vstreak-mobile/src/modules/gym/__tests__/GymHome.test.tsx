@@ -81,3 +81,12 @@ test('the buttons navigate', async () => {
   await fireEvent.press(screen.getByText('History'));
   expect(mockPush.mock.calls.map((c) => c[0])).toEqual(['/gym/log', '/gym/library', '/gym/history']);
 });
+
+test('Details on a recent exercise opens its detail page and the name still opens the log', async () => {
+  mockHistory.mockReturnValue({ data: [aSet('a', 'bench', '2026-12-20'), aSet('b', 'squat', '2026-12-21')] });
+  await render(<GymHome />);
+  await fireEvent.press(screen.getAllByText('Details')[0]);
+  expect(mockPush).toHaveBeenCalledWith('/gym/exercise/squat');
+  await fireEvent.press(screen.getByText('Back squat'));
+  expect(mockPush).toHaveBeenCalledWith('/gym/log?exerciseId=squat');
+});

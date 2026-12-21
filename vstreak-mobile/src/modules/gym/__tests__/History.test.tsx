@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { History } from '@/modules/gym/screens/History';
 import type { Exercise, GymSession, GymSet } from '@/modules/gym/types';
@@ -69,8 +70,27 @@ test('Edit opens the log screen in edit mode for that set', async () => {
   expect(mockPush).toHaveBeenCalledWith('/gym/log?setId=a');
 });
 
-test('Delete removes that set', async () => {
+test('Delete asks for confirmation, then removes that set', async () => {
+  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  try {
+    await render(<History />);
+    await fireEvent.press(screen.getAllByText('Delete')[1]);
+    expect(mockDeleteSet).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledTimes(1);
+    expect(alertSpy.mock.calls[0][0]).toBe('Delete set?');
+    expect(alertSpy.mock.calls[0][1]).toBe('100 kg × 5');
+    const buttons = alertSpy.mock.calls[0][2] ?? [];
+    buttons.find((b) => b.style === 'cancel')?.onPress?.();
+    expect(mockDeleteSet).not.toHaveBeenCalled();
+    buttons.find((b) => b.style === 'destructive')?.onPress?.();
+    expect(mockDeleteSet).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+  } finally {
+    alertSpy.mockRestore();
+  }
+});
+
+test('pressing the exercise name opens its detail page', async () => {
   await render(<History />);
-  await fireEvent.press(screen.getAllByText('Delete')[1]);
-  expect(mockDeleteSet).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+  await fireEvent.press(screen.getByText('Bench press'));
+  expect(mockPush).toHaveBeenCalledWith('/gym/exercise/bench');
 });
