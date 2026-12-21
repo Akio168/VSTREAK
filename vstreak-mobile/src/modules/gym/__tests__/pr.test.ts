@@ -227,3 +227,80 @@ describe('exerciseSummary', () => {
     expect(exerciseSummary('weighted', [])).toEqual({ bestE1rm: null, repMaxes: [], bestReps: null });
   });
 });
+
+describe('analyzeExercise (edge cases)', () => {
+  const kinds = (res: SetAnalysis) => res.prs.map((p) => p.kind).sort();
+
+  test('a 12-rep set is e1rm-eligible and a 13-rep set is not', () => {
+    const base = set({ id: 'base', weightKg: 50, reps: 5 });
+    const twelve = byId(analyzeExercise('weighted', [base, set({ id: 'twelve', weightKg: 60, reps: 12 })]), 'twelve');
+    expect(kinds(twelve)).toContain('e1rm');
+    const thirteen = byId(analyzeExercise('weighted', [base, set({ id: 'thirteen', weightKg: 60, reps: 13 })]), 'thirteen');
+    expect(kinds(thirteen)).not.toContain('e1rm');
+    expect(kinds(thirteen)).toEqual(['rep_max']);
+  });
+
+  test('a heavier lower-rep set after a lighter higher-rep set is an e1rm and a rep-max PR', () => {
+    const a = set({ id: 'a', weightKg: 80, reps: 8 });
+    const b = set({ id: 'b', weightKg: 100, reps: 5 });
+    const res = byId(analyzeExercise('weighted', [a, b]), 'b');
+    expect(kinds(res)).toEqual(['e1rm', 'rep_max']);
+    const e = res.prs.find((p) => p.kind === 'e1rm')!;
+    expect(e.value).toBeCloseTo(116.6667, 4);
+    expect((e as { previous: number }).previous).toBeCloseTo(101.3333, 4);
+    // The 80 kg x 8 set already covered five reps, so it is the previous best at 5+.
+    expect(res.prs.find((p) => p.kind === 'rep_max')).toMatchObject({ unit: 'kg', value: 100, previous: 80, reps: 5 });
+  });
+
+  test('an unweighted set after a weighted one with at least as many reps is not a PR', () => {
+    const a = set({ id: 'a', weightKg: 10, reps: 8 });
+    const b = set({ id: 'b', weightKg: 0, reps: 8 });
+    expect(byId(analyzeExercise('weighted', [a, b]), 'b')).toEqual({ setId: 'b', first: false, prs: [] });
+  });
+
+  test('a null weight and a zero weight are treated as equal', () => {
+    const nullFirst = analyzeExercise('bodyweight', [set({ id: 'a', weightKg: null, reps: 8 }), set({ id: 'b', weightKg: 0, reps: 8 })]);
+    expect(byId(nullFirst, 'b').prs).toEqual([]);
+    const zeroFirst = analyzeExercise('bodyweight', [set({ id: 'a', weightKg: 0, reps: 8 }), set({ id: 'b', weightKg: null, reps: 9 })]);
+    expect(byId(zeroFirst, 'b').prs).toMatchObject([{ kind: 'rep_max', unit: 'reps', value: 9, previous: 8 }]);
+  });
+
+  test('mixed ISO offsets are compared as instants, then by createdAt', () => {
+    const a = set({ id: 'a', weightKg: 100, reps: 5, performedAt: '2026-01-01T12:00:00+02:00', createdAt: '2026-01-01T09:00:00Z' });
+    const b = set({ id: 'b', weightKg: 105, reps: 5, performedAt: '2026-01-01T10:00:00Z', createdAt: '2026-01-01T10:30:00Z' });
+    const res = analyzeExercise('weighted', [b, a]);
+    expect(res.map((r) => r.setId)).toEqual(['a', 'b']);
+    expect(res[0].first).toBe(true);
+    expect(res[1].prs.length).toBe(2);
+  });
+
+  test('the input array is not mutated', () => {
+    const input = Object.freeze([
+      set({ id: 'late', weightKg: 105, reps: 5 }),
+      set({ id: 'early', weightKg: 100, reps: 5, performedAt: '2025-12-31T00:00:00.000Z' }),
+    ]);
+    const snapshot = [...input];
+    expect(() => analyzeExercise('weighted', input)).not.toThrow();
+    expect([...input]).toEqual(snapshot);
+  });
+
+  test('editing a set changes the PR outcome', () => {
+    const a = set({ id: 'a', weightKg: 100, reps: 5 });
+    const b = set({ id: 'b', weightKg: 105, reps: 5 });
+    const before = byId(analyzeExercise('weighted', [a, b]), 'b');
+    const after = byId(analyzeExercise('weighted', [a, { ...b, weightKg: 95 }]), 'b');
+    expect(before.prs.length).toBe(2);
+    expect(after.prs).toEqual([]);
+  });
+});
+
+describe('weeklyPrs (range edges)', () => {
+  test('a set on the end date is included and one a day later is not', () => {
+    const a = set({ id: 'a', weightKg: 100, reps: 5, localDate: '2026-01-01' });
+    const b = set({ id: 'b', weightKg: 105, reps: 5, localDate: '2026-01-07' });
+    const c = set({ id: 'c', weightKg: 110, reps: 5, localDate: '2026-01-08' });
+    const analyses = analyzeExercise('weighted', [a, b, c]);
+    const inRange = weeklyPrs(analyses, { start: '2026-01-01', end: '2026-01-07' });
+    expect(inRange.map((p) => p.setId)).toEqual(['b', 'b']);
+  });
+});
