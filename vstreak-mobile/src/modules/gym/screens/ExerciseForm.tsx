@@ -69,10 +69,10 @@ export function ExerciseForm() {
     if (!touched.current.selection) setSelection(selectionFromRegions(regions));
   }, [editing, editable, regions]);
 
-  if (editMode && !editable) {
+  if (editMode && (!editable || regions === undefined)) {
     return (
       <Screen>
-        <Text tone="muted">{exercises === undefined ? 'Loading…' : 'Exercise not found.'}</Text>
+        <Text tone="muted">{exercises === undefined || editable ? 'Loading…' : 'Exercise not found.'}</Text>
       </Screen>
     );
   }

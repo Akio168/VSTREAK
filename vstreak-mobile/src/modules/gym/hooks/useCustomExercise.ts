@@ -73,6 +73,7 @@ export function useCustomExercise(options?: { now?: () => Date }) {
       write.mutate({ table: 'exercises', row: exerciseToRow(exercise, userId) });
       writeRegions(exercise.id, input.selection, [], nowIso);
       putExercises(userId, (cur) => [...cur, exercise]);
+      // A brand-new key (fresh id): no fetch can be in flight, so no cancel is needed.
       queryClient.setQueryData(gymKeys.regions(userId, exercise.id), toRegions(input.selection));
       return { ok: true, id: exercise.id };
     },
@@ -85,6 +86,8 @@ export function useCustomExercise(options?: { now?: () => Date }) {
       const cached = queryClient.getQueryData<Exercise[]>(gymKeys.exercises(userId));
       const current = cached?.find((e) => e.id === id);
       if (!current || current.userId === null || current.archived) return { ok: false, message: 'Exercise not found.' };
+      const existing = queryClient.getQueryData<ExerciseRegion[]>(gymKeys.regions(userId, id));
+      if (existing === undefined) return { ok: false, message: 'Muscle regions are still loading.' };
       const existingNames = (cached ?? []).filter((e) => !e.archived && e.id !== id).map((e) => e.name);
       const problem = validateExerciseForm({ name: input.name, selection: input.selection, existingNames });
       if (problem) return { ok: false, message: problem };
@@ -92,9 +95,10 @@ export function useCustomExercise(options?: { now?: () => Date }) {
       const nowIso = clock().toISOString();
       const updated: Exercise = { ...current, name: input.name.trim(), equipment: input.equipment };
       write.mutate({ table: 'exercises', row: exerciseToRow(updated, userId) });
-      const existing = queryClient.getQueryData<ExerciseRegion[]>(gymKeys.regions(userId, id)) ?? [];
       writeRegions(id, input.selection, existing, nowIso);
       putExercises(userId, (cur) => cur.map((e) => (e.id === id ? updated : e)));
+      // The regions cache is known to be loaded here (checked above).
+      void queryClient.cancelQueries({ queryKey: gymKeys.regions(userId, id) });
       queryClient.setQueryData(gymKeys.regions(userId, id), toRegions(input.selection));
       return { ok: true };
     },

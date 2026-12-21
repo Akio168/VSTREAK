@@ -102,3 +102,20 @@ test('edit mode for a built-in, unknown or archived exercise shows not found; lo
   await rerender(<ExerciseForm />);
   expect(screen.getByText('Loading…')).toBeTruthy();
 });
+
+test('edit mode waits for the regions, then prefills once without overwriting typed text', async () => {
+  mockParams.mockReturnValue({ exerciseId: 'mine' });
+  mockRegions.mockReturnValue({ data: undefined });
+  const { rerender } = await render(<ExerciseForm />);
+  expect(screen.getByText('Loading…')).toBeTruthy();
+  expect(screen.queryByText('Save changes')).toBeNull();
+  mockRegions.mockReturnValue({ data: [{ region: 'lats', weight: 1 }] });
+  await rerender(<ExerciseForm />);
+  expect(screen.getByLabelText('Name').props.value).toBe('Cable pullover');
+  expect(screen.getByTestId('level-lats').props.children).toBe('Main');
+  await fireEvent.changeText(screen.getByLabelText('Name'), 'Typed');
+  mockRegions.mockReturnValue({ data: [{ region: 'lats', weight: 1 }, { region: 'chest', weight: 0.3 }] });
+  await rerender(<ExerciseForm />);
+  expect(screen.getByLabelText('Name').props.value).toBe('Typed');
+  expect(screen.getByTestId('level-chest').props.children).toBe('');
+});

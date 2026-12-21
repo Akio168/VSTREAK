@@ -111,6 +111,43 @@ describe('update', () => {
     expect(client.getQueryData<Exercise[]>(gymKeys.exercises('u1'))![1].name).toBe('Cable pullover v2');
   });
 
+  test('is refused without any write while the regions cache is not loaded', async () => {
+    const { wrapper } = setup([builtIn, mine]);
+    const { result } = await renderHook(() => useCustomExercise({ now: () => NOW }), { wrapper });
+    expect(result.current.update('mine', { name: 'Cable pullover', equipment: 'cable', selection: { biceps: 'main' } })).toEqual({
+      ok: false,
+      message: 'Muscle regions are still loading.',
+    });
+    await act(async () => flush());
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  test('never changes the kind: the stored kind is written back', async () => {
+    const bw: Exercise = { ...mine, kind: 'bodyweight' };
+    const { wrapper } = setup([builtIn, bw], [{ region: 'lats', weight: 1 }]);
+    const { result } = await renderHook(() => useCustomExercise({ now: () => NOW }), { wrapper });
+    await act(async () => {
+      result.current.update('mine', { name: 'Cable pullover', equipment: 'machine', selection: { lats: 'main' } });
+      await flush();
+    });
+    await waitFor(() => expect(upsert).toHaveBeenCalled());
+    expect(upsert.mock.calls[0][0]).toMatchObject({ id: 'mine', kind: 'bodyweight' });
+  });
+
+  test('update and archive do not create an exercises cache when it is not loaded', async () => {
+    const { wrapper, client } = setup(undefined, [{ region: 'lats', weight: 1 }]);
+    const { result } = await renderHook(() => useCustomExercise({ now: () => NOW }), { wrapper });
+    let outcome: unknown;
+    await act(async () => {
+      outcome = result.current.update('mine', { name: 'X', equipment: 'cable', selection: { lats: 'main' } });
+      result.current.archive('mine');
+      await flush();
+    });
+    expect(outcome).toEqual({ ok: false, message: 'Exercise not found.' });
+    expect(upsert).not.toHaveBeenCalled();
+    expect(client.getQueryData(gymKeys.exercises('u1'))).toBeUndefined();
+  });
+
   test('keeping its own name is not a duplicate; built-ins and unknown ids are refused', async () => {
     const { wrapper } = setup([builtIn, mine], []);
     const { result } = await renderHook(() => useCustomExercise({ now: () => NOW }), { wrapper });

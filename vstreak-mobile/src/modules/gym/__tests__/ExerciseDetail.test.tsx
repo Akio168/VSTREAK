@@ -123,8 +123,8 @@ test('built-in exercises have no Edit or Archive, and an archived one is labelle
   const archived: Exercise = { id: 'old', userId: 'u1', slug: null, name: 'Old', equipment: 'cable', kind: 'weighted', archived: true };
   mockExercises.mockReturnValue({ data: [archived] });
   mockParams.mockReturnValue({ id: 'old' });
-  const { rerender } = await render(<ExerciseDetail />);
-  await rerender(<ExerciseDetail />);
-  expect(screen.getAllByText('Archived').length).toBeGreaterThan(0);
+  screen.unmount();
+  await render(<ExerciseDetail />);
+  expect(screen.getByText('Archived')).toBeTruthy();
   expect(screen.queryByText('Archive exercise')).toBeNull();
 });
