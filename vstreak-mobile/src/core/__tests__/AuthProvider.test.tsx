@@ -87,3 +87,35 @@ test('unsubscribes when unmounted', async () => {
   await unmount();
   expect(unsubscribe).toHaveBeenCalled();
 });
+
+test('signOut calls the global sign-out once when it succeeds', async () => {
+  auth.getSession.mockResolvedValue({ data: { session: null } });
+  auth.signOut.mockResolvedValue({ error: null });
+  const { result } = await renderHook(() => useAuth(), { wrapper });
+  await waitFor(() => expect(result.current.status).toBe('signedOut'));
+  await act(async () => {
+    await result.current.signOut();
+  });
+  expect(auth.signOut).toHaveBeenCalledTimes(1);
+  expect(auth.signOut).toHaveBeenCalledWith();
+});
+
+test('signOut falls back to a local sign-out when the global one fails', async () => {
+  auth.getSession.mockResolvedValue({ data: { session: null } });
+  auth.signOut.mockResolvedValueOnce({ error: { message: 'Network request failed' } });
+  auth.signOut.mockResolvedValueOnce({ error: null });
+  const { result } = await renderHook(() => useAuth(), { wrapper });
+  await waitFor(() => expect(result.current.status).toBe('signedOut'));
+  await act(async () => {
+    await result.current.signOut();
+  });
+  expect(auth.signOut).toHaveBeenCalledTimes(2);
+  expect(auth.signOut).toHaveBeenLastCalledWith({ scope: 'local' });
+});
+
+test('is signedOut when reading the stored session fails', async () => {
+  auth.getSession.mockRejectedValue(new Error('storage failure'));
+  const { result } = await renderHook(() => useAuth(), { wrapper });
+  await waitFor(() => expect(result.current.status).toBe('signedOut'));
+  expect(result.current.session).toBeNull();
+});

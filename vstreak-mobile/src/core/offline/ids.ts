@@ -1,3 +1,5 @@
+import 'react-native-get-random-values';
+
 const defaultRandom = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
 
 /** A random (version 4) UUID, generated on the device so offline writes have stable ids. */

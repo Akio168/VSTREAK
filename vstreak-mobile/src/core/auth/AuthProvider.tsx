@@ -21,11 +21,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setSession(data.session);
-      setStatus(data.session ? 'signedIn' : 'signedOut');
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        setSession(data.session);
+        setStatus(data.session ? 'signedIn' : 'signedOut');
+      })
+      .catch(() => {
+        // A storage failure must never leave the app on the loading screen.
+        if (!active) return;
+        setSession(null);
+        setStatus('signedOut');
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
       setStatus(next ? 'signedIn' : 'signedOut');
@@ -48,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    // Global sign-out keeps the session when the revoke request fails (offline), so fall back to local.
+    if (error) await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   const value = useMemo(

@@ -27,3 +27,17 @@ test('does not sign out if the function fails', async () => {
   expect(signOut).not.toHaveBeenCalled();
   expect(result).toEqual({ ok: false, message: 'Could not delete the account. Try again.' });
 });
+
+test('returns a failure result when invoke throws, without signing out', async () => {
+  invoke.mockRejectedValue(new Error('network down'));
+  const result = await deleteAccount();
+  expect(signOut).not.toHaveBeenCalled();
+  expect(result).toEqual({ ok: false, message: 'Could not delete the account. Try again.' });
+});
+
+test('still reports success when the local sign-out throws after the account is deleted', async () => {
+  invoke.mockResolvedValue({ error: null });
+  signOut.mockRejectedValue(new Error('storage failure'));
+  const result = await deleteAccount();
+  expect(result).toEqual({ ok: true });
+});

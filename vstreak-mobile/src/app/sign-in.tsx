@@ -21,10 +21,15 @@ export default function SignIn() {
     if (problem) return setMessage(problem);
     setBusy(true);
     setMessage(null);
-    const result = mode === 'signIn' ? await signIn(email.trim(), password) : await signUp(email.trim(), password);
-    setBusy(false);
-    if (!result.ok) setMessage(result.message);
-    else if (result.needsConfirmation) setMessage('Check your email to confirm your account, then sign in.');
+    try {
+      const result = mode === 'signIn' ? await signIn(email.trim(), password) : await signUp(email.trim(), password);
+      if (!result.ok) setMessage(result.message);
+      else if (result.needsConfirmation) setMessage('Check your email to confirm your account, then sign in.');
+    } catch {
+      setMessage('Something went wrong. Try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { deleteAccount } from '@/core/auth/deleteAccount';
@@ -9,15 +10,20 @@ import { Text } from '@/ui/Text';
 
 export default function Settings() {
   const { session, signOut } = useAuth();
+  const [deleting, setDeleting] = useState(false);
 
   function confirmDelete() {
+    if (deleting) return;
     Alert.alert('Delete account', 'This permanently deletes your account and all your data.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
+          if (deleting) return;
+          setDeleting(true);
           const result = await deleteAccount();
+          setDeleting(false);
           if (!result.ok) Alert.alert('Error', result.message);
         },
       },
@@ -33,7 +39,7 @@ export default function Settings() {
         <SyncIndicator />
       </Card>
       <Button title="Sign out" variant="ghost" onPress={() => void signOut()} />
-      <Button title="Delete account" variant="danger" onPress={confirmDelete} />
+      <Button title="Delete account" variant="danger" onPress={confirmDelete} loading={deleting} />
     </Screen>
   );
 }

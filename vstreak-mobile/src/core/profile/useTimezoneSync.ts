@@ -13,6 +13,7 @@ export function useTimezoneSync(): void {
   useEffect(() => {
     if (!profile || done.current) return;
     const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (typeof device !== 'string') return;
     if (!needsTimezoneSync(profile.timezone, device)) return;
     done.current = true;
     mutate(
