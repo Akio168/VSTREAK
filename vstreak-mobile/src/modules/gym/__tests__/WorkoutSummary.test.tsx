@@ -30,7 +30,7 @@ jest.mock('@/modules/gym/hooks/useWorkout', () => ({
 jest.mock('@/modules/gym/hooks/useNow', () => ({ useNow: () => new Date('2026-12-21T13:00:00.000Z') }));
 
 const bench: Exercise = { id: 'bench', userId: null, slug: 'bench', name: 'Bench press', equipment: 'free_weight', kind: 'weighted' };
-const custom: Exercise = { id: 'custom', userId: 'u1', slug: null, name: 'Old machine', equipment: 'machine', kind: 'weighted' };
+const custom: Exercise = { id: 'custom', userId: 'u1', slug: null, name: 'Old machine', equipment: 'machine', kind: 'weighted', archived: true };
 
 const finished: GymSession = {
   id: 'w1',

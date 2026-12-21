@@ -10,6 +10,7 @@ export type Exercise = {
   name: string;
   equipment: Equipment;
   kind: ExerciseKind;
+  archived?: boolean;
 };
 
 export type GymSession = {

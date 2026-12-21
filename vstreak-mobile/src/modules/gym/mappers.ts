@@ -7,6 +7,7 @@ export type ExerciseRow = {
   name: string;
   equipment: Exercise['equipment'];
   kind: Exercise['kind'];
+  deleted_at?: string | null;
 };
 
 export type SetRow = {
@@ -38,6 +39,7 @@ export const rowToExercise = (r: ExerciseRow): Exercise => ({
   name: r.name,
   equipment: r.equipment,
   kind: r.kind,
+  archived: r.deleted_at != null,
 });
 
 export const rowToSet = (r: SetRow): GymSet => ({

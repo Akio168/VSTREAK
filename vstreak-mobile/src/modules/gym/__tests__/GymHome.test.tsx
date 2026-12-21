@@ -167,3 +167,11 @@ test('closes forgotten workouts once the data has loaded', async () => {
   await render(<GymHome />);
   expect(mockCloseStale).toHaveBeenCalledTimes(1);
 });
+
+test('the recents list omits an archived exercise', async () => {
+  mockExercises.mockReturnValue({ data: [bench, { ...squat, archived: true }] });
+  mockHistory.mockReturnValue({ data: [aSet('a', 'bench', '2026-12-20'), aSet('b', 'squat', '2026-12-21')] });
+  await render(<GymHome />);
+  expect(screen.getByText('Bench press')).toBeTruthy();
+  expect(screen.queryByText('Back squat')).toBeNull();
+});

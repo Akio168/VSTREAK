@@ -33,7 +33,10 @@ export function GymHome() {
   const todaySets = useMemo(() => (history ?? []).filter((s) => s.localDate === today), [history, today]);
   const todayExercises = new Set(todaySets.map((s) => s.exerciseId)).size;
   const nameOf = (id: string) => exercises?.find((e) => e.id === id)?.name ?? 'Exercise';
-  const recent = useMemo(() => recentExerciseIds(history ?? [], 5), [history]);
+  const recent = useMemo(() => {
+    const archivedIds = new Set((exercises ?? []).filter((e) => e.archived).map((e) => e.id));
+    return recentExerciseIds(history ?? [], 5).filter((id) => !archivedIds.has(id));
+  }, [history, exercises]);
 
   const { data: sessions } = useGymSessions();
   const { start, finish, closeStale } = useWorkout();

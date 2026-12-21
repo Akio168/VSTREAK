@@ -1,7 +1,12 @@
 import { useMutation, type QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/core/supabase/client';
 
-export type WriteRequest = { table: string; row: { id: string } & Record<string, unknown> };
+export type WriteRequest = {
+  table: string;
+  row: Record<string, unknown>;
+  /** Conflict target for the upsert. Defaults to `id`; tables with a composite key name it, for example `exercise_id,region`. */
+  onConflict?: string;
+};
 
 export const WRITE_KEY = ['write'] as const;
 
@@ -40,8 +45,8 @@ export function shouldRetryWrite(failureCount: number, error: unknown): boolean 
 }
 
 /** Idempotent: the same id always updates the same row, so a retried write cannot duplicate it. */
-export async function upsertRecord({ table, row }: WriteRequest): Promise<void> {
-  const { error, status } = await supabase.from(table).upsert(row, { onConflict: 'id' });
+export async function upsertRecord({ table, row, onConflict }: WriteRequest): Promise<void> {
+  const { error, status } = await supabase.from(table).upsert(row, { onConflict: onConflict ?? 'id' });
   if (error) throw new PostgrestWriteError(error.message, error.code, status);
 }
 

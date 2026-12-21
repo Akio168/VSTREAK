@@ -34,14 +34,23 @@ function wrapper() {
 
 beforeEach(() => jest.clearAllMocks());
 
-test('useExercises loads non-deleted exercises and maps them', async () => {
-  const builder = chain([[{ id: 'e1', user_id: null, slug: 'bench', name: 'Bench', equipment: 'free_weight', kind: 'weighted' }]]);
+test('useExercises loads every exercise, flags archived ones and does not filter on deleted_at', async () => {
+  const builder = chain([
+    [
+      { id: 'e1', user_id: null, slug: 'bench', name: 'Bench', equipment: 'free_weight', kind: 'weighted', deleted_at: null },
+      { id: 'e2', user_id: 'u1', slug: null, name: 'Old', equipment: 'cable', kind: 'weighted', deleted_at: '2026-12-23T00:00:00.000Z' },
+    ],
+  ]);
   from.mockReturnValue(builder);
   const { result } = await renderHook(() => useExercises(), { wrapper: wrapper() });
   await waitFor(() => expect(result.current.data).toBeDefined());
   expect(from).toHaveBeenCalledWith('exercises');
-  expect(builder.is).toHaveBeenCalledWith('deleted_at', null);
-  expect(result.current.data).toEqual([{ id: 'e1', userId: null, slug: 'bench', name: 'Bench', equipment: 'free_weight', kind: 'weighted' }]);
+  expect(builder.is).not.toHaveBeenCalled();
+  expect(builder.select).toHaveBeenCalledWith('id,user_id,slug,name,equipment,kind,deleted_at');
+  expect(result.current.data).toEqual([
+    { id: 'e1', userId: null, slug: 'bench', name: 'Bench', equipment: 'free_weight', kind: 'weighted', archived: false },
+    { id: 'e2', userId: 'u1', slug: null, name: 'Old', equipment: 'cable', kind: 'weighted', archived: true },
+  ]);
 });
 
 test('useGymHistory pages through more than one request and maps numeric weights', async () => {
