@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(20);
 
 -- two users
 insert into auth.users (id, email) values
@@ -88,6 +88,42 @@ select results_eq(
   $$select count(*)::int from public.gym_sets$$,
   array[2],
   'user 1 sees only their own sets'
+);
+
+select results_eq(
+  $$select count(*)::int from public.workout_sessions where id in ('bbbbbbbb-0000-0000-0000-000000000001','bbbbbbbb-0000-0000-0000-000000000002','bbbbbbbb-0000-0000-0000-000000000009')$$,
+  array[2],
+  'user 1 sees only their own sessions'
+);
+
+select is_empty(
+  $$update public.gym_sets set reps = 99 where id = 'cccccccc-0000-0000-0000-000000000002' returning 1$$,
+  'user 1 cannot edit another user''s set'
+);
+
+select is_empty(
+  $$update public.workout_sessions set mode = 'manual' where id = 'bbbbbbbb-0000-0000-0000-000000000002' returning 1$$,
+  'user 1 cannot edit another user''s session'
+);
+
+select throws_ok(
+  $$update public.gym_sets set session_id = 'bbbbbbbb-0000-0000-0000-000000000002' where id = 'cccccccc-0000-0000-0000-000000000006'$$,
+  '42501', null, 'user 1 cannot re-point their own set into another user''s session'
+);
+
+select throws_ok(
+  $$insert into public.gym_sets (id, user_id, session_id, exercise_id, weight_kg, reps, performed_at, local_date) values ('cccccccc-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'bbbbbbbb-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 100, 5, '2026-12-22T10:06:00Z', '2026-12-22') on conflict (id) do update set reps = excluded.reps$$,
+  '42501', null, 'user 1 cannot take over another user''s set with an upsert'
+);
+
+select throws_ok(
+  $$insert into public.workout_sessions (id, user_id, local_date, started_at, mode) values ('bbbbbbbb-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', '2026-12-22', '2026-12-22T12:00:00Z', 'auto') on conflict (id) do update set mode = excluded.mode$$,
+  '42501', null, 'user 1 cannot take over another user''s session with an upsert'
+);
+
+select is_empty(
+  $$update public.exercise_regions set weight = 0.5 where exercise_id = 'aaaaaaaa-0000-0000-0000-000000000001' returning 1$$,
+  'user 1 cannot edit the regions of a built-in exercise'
 );
 
 -- user 1 is deleted: their rows go, built-ins stay

@@ -120,6 +120,7 @@ create table public.gym_sets (
   id uuid primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
   session_id uuid not null references public.workout_sessions (id) on delete cascade,
+  -- Built-in exercises are soft-deleted only, never hard-deleted: this cascade would remove every user's sets on them.
   exercise_id uuid not null references public.exercises (id) on delete cascade,
   weight_kg numeric(7, 3) check (weight_kg >= 0 and weight_kg <= 1000),
   reps integer not null check (reps between 1 and 100),
@@ -133,6 +134,8 @@ create table public.gym_sets (
 
 create index gym_sets_user_exercise_idx on public.gym_sets (user_id, exercise_id, performed_at);
 create index gym_sets_user_date_idx on public.gym_sets (user_id, local_date);
+create index gym_sets_session_idx on public.gym_sets (session_id);
+create index gym_sets_exercise_idx on public.gym_sets (exercise_id);
 
 create trigger gym_sets_set_updated_at
   before update on public.gym_sets
