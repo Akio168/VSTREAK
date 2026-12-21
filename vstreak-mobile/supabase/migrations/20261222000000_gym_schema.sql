@@ -120,7 +120,7 @@ create table public.gym_sets (
   id uuid primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
   session_id uuid not null references public.workout_sessions (id) on delete cascade,
-  exercise_id uuid not null references public.exercises (id),
+  exercise_id uuid not null references public.exercises (id) on delete cascade,
   weight_kg numeric(7, 3) check (weight_kg >= 0 and weight_kg <= 1000),
   reps integer not null check (reps between 1 and 100),
   is_warmup boolean not null default false,

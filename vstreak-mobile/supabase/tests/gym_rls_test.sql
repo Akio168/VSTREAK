@@ -20,6 +20,8 @@ insert into public.workout_sessions (id, user_id, local_date, started_at, mode) 
   ('bbbbbbbb-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222', '2026-12-22', '2026-12-22T10:00:00Z', 'auto');
 insert into public.gym_sets (id, user_id, session_id, exercise_id, weight_kg, reps, performed_at, local_date) values
   ('cccccccc-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222', 'bbbbbbbb-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 50, 5, '2026-12-22T10:05:00Z', '2026-12-22');
+insert into public.gym_sets (id, user_id, session_id, exercise_id, weight_kg, reps, performed_at, local_date) values
+  ('cccccccc-0000-0000-0000-000000000006', '11111111-1111-1111-1111-111111111111', 'bbbbbbbb-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000002', 40, 8, '2026-12-22T09:50:00Z', '2026-12-22');
 
 -- act as user 1
 set local role authenticated;
@@ -84,7 +86,7 @@ select throws_ok(
 
 select results_eq(
   $$select count(*)::int from public.gym_sets$$,
-  array[1],
+  array[2],
   'user 1 sees only their own sets'
 );
 
