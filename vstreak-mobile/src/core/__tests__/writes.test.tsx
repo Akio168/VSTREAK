@@ -150,7 +150,7 @@ describe('retry policy', () => {
   });
 
   test('a codeless network error keeps retrying past the limit', async () => {
-    upsert.mockResolvedValue({ error: { message: 'Failed to fetch' } });
+    upsert.mockResolvedValue({ error: { message: 'Failed to fetch', code: '' }, status: 0 });
     runWrite();
     await jest.advanceTimersByTimeAsync(5 * 60_000);
     expect(upsert.mock.calls.length).toBeGreaterThan(4);
