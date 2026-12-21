@@ -24,3 +24,7 @@ A cross-platform (iOS and Android) personal life-tracking app: gym PRs, finance,
 - `src/modules`: one folder per tracker
 - `supabase`: migrations, tests and Edge Functions
 - `docs/superpowers`: design spec and implementation plans
+
+## License
+
+MIT. See the [LICENSE](../LICENSE) file at the repository root.
