@@ -55,7 +55,7 @@ Height (`height_cm`), date of birth, gender and `weight_unit` already exist on `
 `exercises` already holds owned rows (`user_id` set, `slug` null) and `exercise_regions` already has `deleted_at`.
 - **Create:** write the exercise row, then its region rows, in that order. The queue's single serial scope preserves the order, and the region policies require the exercise to exist and be owned by the user. The exercise row includes `user_id` explicitly. Region rows have no `user_id` (they inherit ownership through the exercise); this is the one documented exception to the explicit-owner rule.
 - **Regions:** exactly one main region with weight 1.0, plus any number of helpers at light 0.3, medium 0.5 or strong 0.7.
-- **Edit:** the exercise row is upserted. For regions, rows removed by the user are upserted with `deleted_at` set (including their weight, since NOT NULL columns are always sent), and kept or added rows are upserted with their weight and `deleted_at: null`. Reads of regions filter `deleted_at is null`.
+- **Edit:** the exercise row is upserted. For regions, rows removed by the user are upserted with `deleted_at` set (including their weight, since NOT NULL columns are always sent), and kept or added rows are upserted with their weight and `deleted_at: null`. Reads of regions filter `deleted_at is null`. Region rows are written with the conflict key `exercise_id,region`, because that table has no `id` column; the write queue accepts an optional conflict key for this.
 - **Archive:** soft-deletes the exercise. It disappears from the exercise picker but its name still shows in history, on the workout summary and on its own page. Existing sets keep referencing it.
 - Built-in exercises can never be edited or archived by the client (the policies already forbid it).
 
@@ -104,7 +104,7 @@ A shared screen at the route `/body-stats`, outside the tabs and inside the sign
 ## 6. Custom exercises
 
 - The library gets an "Add custom exercise" button that opens a form (`/gym/exercise/new`).
-- **Form:** name (1 to 80 characters, not empty after trimming, not a duplicate of any visible non-archived exercise name, case-insensitive), equipment (free weight, machine, cable, bodyweight, other), kind (weighted or bodyweight), and the region picker: tap a region to cycle none, main, light, medium, strong. Exactly one region must be main.
+- **Form:** name (1 to 80 characters, not empty after trimming, not a duplicate of any visible non-archived exercise name, case-insensitive), equipment (free weight, machine, cable, bodyweight, other), kind (weighted or bodyweight), and the region picker: tap a region to cycle none, main, light, medium, strong. Exactly one region must be main. In edit mode the type (weighted or bodyweight) cannot be changed, so existing sets are never reinterpreted.
 - A custom exercise's page has **Edit** (the same form, prefilled) and **Archive** (after a confirmation alert).
 - The picker, the library and the recents list show only non-archived exercises. History, the workout summary and the exercise page resolve names from all exercises including archived ones.
 
