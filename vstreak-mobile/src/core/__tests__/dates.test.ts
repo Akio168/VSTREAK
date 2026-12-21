@@ -1,4 +1,4 @@
-import { addDays, isValidTimeZone, localDateString, weekRange } from '@/core/dates';
+import { addDays, isValidTimeZone, localDateString, resolveTimeZone, weekRange } from '@/core/dates';
 
 describe('localDateString', () => {
   const instant = new Date('2026-01-01T02:00:00Z');
@@ -44,5 +44,18 @@ describe('weekRange', () => {
 
   test('works across a year boundary', () => {
     expect(weekRange('2027-01-01')).toEqual({ start: '2026-12-28', end: '2027-01-03' });
+  });
+});
+
+describe('resolveTimeZone', () => {
+  test('uses a valid profile time zone', () => {
+    expect(resolveTimeZone('Asia/Tokyo')).toBe('Asia/Tokyo');
+  });
+
+  test('falls back to the device zone for a missing or invalid value', () => {
+    const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(resolveTimeZone(undefined)).toBe(device);
+    expect(resolveTimeZone(null)).toBe(device);
+    expect(resolveTimeZone('Not/AZone')).toBe(device);
   });
 });

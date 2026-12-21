@@ -43,3 +43,9 @@ export function weekRange(localDate: string): { start: string; end: string } {
   const start = addDays(localDate, -daysBackToMonday);
   return { start, end: addDays(start, 6) };
 }
+
+/** The profile's time zone when valid, otherwise the device's. */
+export function resolveTimeZone(profileTimeZone: string | undefined | null): string {
+  if (profileTimeZone && isValidTimeZone(profileTimeZone)) return profileTimeZone;
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
