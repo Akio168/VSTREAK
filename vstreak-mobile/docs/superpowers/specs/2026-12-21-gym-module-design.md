@@ -54,7 +54,7 @@ Policies: select where `user_id is null or user_id = (select auth.uid())`; inser
 
 ### `exercise_regions`
 
-`exercise_id` (references `exercises` on delete cascade), `region`, `weight` numeric(3,2) with check `weight > 0 and weight <= 1`, `deleted_at`, primary key `(exercise_id, region)`. The weight says how much the exercise works that region: the main mover is 1.0 and helpers use 0.2 to 0.5 in steps of 0.1. Select is allowed when the exercise is visible to the user. Insert and update are allowed only when the exercise is owned by the user. The muscle map reads this table later.
+`exercise_id` (references `exercises` on delete cascade), `region`, `weight` numeric(3,2) with check `weight > 0 and weight <= 1`, `deleted_at`, primary key `(exercise_id, region)`. The weight says how much the exercise works that region: the main mover is 1.0 and helpers use 0.2 to 0.7 in steps of 0.1. Select is allowed when the exercise is visible to the user. Insert and update are allowed only when the exercise is owned by the user. The muscle map reads this table later.
 
 ### `workout_sessions`
 
