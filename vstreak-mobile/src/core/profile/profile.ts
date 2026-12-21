@@ -1,0 +1,33 @@
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/core/auth/AuthProvider';
+import { isValidTimeZone } from '@/core/dates';
+import { supabase } from '@/core/supabase/client';
+
+export type Profile = {
+  id: string;
+  display_name: string | null;
+  timezone: string;
+  date_of_birth: string | null;
+  gender: 'male' | 'female' | 'other' | null;
+  height_cm: number | null;
+  weight_unit: 'kg' | 'lb';
+};
+
+/** New profiles start as UTC. Replace that with the phone's zone once. */
+export function needsTimezoneSync(profileTimeZone: string, deviceTimeZone: string): boolean {
+  return profileTimeZone === 'UTC' && deviceTimeZone !== 'UTC' && isValidTimeZone(deviceTimeZone);
+}
+
+export function useProfile() {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  return useQuery({
+    queryKey: ['profile', userId],
+    enabled: !!userId,
+    queryFn: async (): Promise<Profile> => {
+      const { data, error } = await supabase.from('profiles').select('*').eq('id', userId!).single();
+      if (error) throw new Error(error.message);
+      return data as Profile;
+    },
+  });
+}
