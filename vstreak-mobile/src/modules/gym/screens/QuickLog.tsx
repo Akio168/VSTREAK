@@ -37,6 +37,8 @@ export function QuickLog() {
   const [message, setMessage] = useState<string | null>(null);
   const [result, setResult] = useState<Extract<LogSetResult, { ok: true }> | null>(null);
   const prefilled = useRef(false);
+  const touched = useRef({ weight: false, reps: false, warmup: false });
+  const prefilledWeightText = useRef<string | null>(null);
 
   // Start from the set being edited, or the last set for this exercise, once.
   useEffect(() => {
@@ -44,9 +46,13 @@ export function QuickLog() {
     const source = editing ?? (history ? lastSetFor(history, exercise.id) : null);
     if (!source) return;
     prefilled.current = true;
-    setWeight(source.weightKg === null ? '' : formatInputWeight(source.weightKg, unit));
-    setReps(String(source.reps));
-    setWarmup(editing ? source.isWarmup : false);
+    const weightText = source.weightKg === null ? '' : formatInputWeight(source.weightKg, unit);
+    if (!touched.current.weight) {
+      setWeight(weightText);
+      if (editing) prefilledWeightText.current = weightText;
+    }
+    if (!touched.current.reps) setReps(String(source.reps));
+    if (!touched.current.warmup) setWarmup(editing ? source.isWarmup : false);
   }, [editing, exercise, history, unit]);
 
   if (!exercise) {
@@ -67,8 +73,9 @@ export function QuickLog() {
   function submit() {
     if (!exercise) return;
     const trimmed = weight.trim();
-    const weightKg = trimmed === '' ? null : parseWeightInput(trimmed, unit);
-    if (trimmed !== '' && weightKg === null) {
+    const keepStored = editing !== null && prefilledWeightText.current !== null && weight === prefilledWeightText.current;
+    const weightKg = keepStored ? editing.weightKg : trimmed === '' ? null : parseWeightInput(trimmed, unit);
+    if (!keepStored && trimmed !== '' && weightKg === null) {
       setMessage('Enter a valid weight.');
       return;
     }
@@ -101,14 +108,23 @@ export function QuickLog() {
       </Card>
 
       <Card>
-        <TextField label={weightLabel} value={weight} onChangeText={setWeight} placeholder="Weight" keyboardType="decimal-pad" />
-        <TextField label="Reps" value={reps} onChangeText={setReps} placeholder="Reps" keyboardType="number-pad" />
+        <TextField label={weightLabel} value={weight} onChangeText={(v) => {
+            touched.current.weight = true;
+            setWeight(v);
+          }} placeholder="Weight" keyboardType="decimal-pad" />
+        <TextField label="Reps" value={reps} onChangeText={(v) => {
+            touched.current.reps = true;
+            setReps(v);
+          }} placeholder="Reps" keyboardType="number-pad" />
         <View style={styles.row}>
           <Text>Warm-up set</Text>
           <Switch
             accessibilityRole="switch"
             value={warmup}
-            onValueChange={setWarmup}
+            onValueChange={(v) => {
+              touched.current.warmup = true;
+              setWarmup(v);
+            }}
             trackColor={{ true: theme.colors.accent, false: theme.colors.border }}
           />
         </View>

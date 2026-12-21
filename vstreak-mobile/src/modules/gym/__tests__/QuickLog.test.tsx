@@ -161,3 +161,52 @@ test('edit mode prefills from the set, saves through mockEditSet and goes mockBa
   expect(mockBack).toHaveBeenCalled();
   expect(mockLogSet).not.toHaveBeenCalled();
 });
+
+test('history arriving late does not overwrite typed weight and reps', async () => {
+  mockHistory.mockReturnValue({ data: undefined });
+  const { rerender } = await render(<QuickLog />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Weight'), '70');
+  await fireEvent.changeText(screen.getByPlaceholderText('Reps'), '3');
+  mockHistory.mockReturnValue({ data: [aSet({ weightKg: 100, reps: 5 })] });
+  await rerender(<QuickLog />);
+  expect(screen.getByPlaceholderText('Weight').props.value).toBe('70');
+  expect(screen.getByPlaceholderText('Reps').props.value).toBe('3');
+});
+
+test('history arriving late still prefills the fields the user has not touched', async () => {
+  mockHistory.mockReturnValue({ data: undefined });
+  const { rerender } = await render(<QuickLog />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Weight'), '70');
+  mockHistory.mockReturnValue({ data: [aSet({ weightKg: 100, reps: 5 })] });
+  await rerender(<QuickLog />);
+  expect(screen.getByPlaceholderText('Weight').props.value).toBe('70');
+  expect(screen.getByPlaceholderText('Reps').props.value).toBe('5');
+});
+
+test('edit mode keeps the stored weight when only reps change', async () => {
+  mockParams.mockReturnValue({ setId: 'old' });
+  mockHistory.mockReturnValue({ data: [aSet({ id: 'old', weightKg: 61.235, reps: 5 })] });
+  await render(<QuickLog />);
+  expect(screen.getByPlaceholderText('Weight').props.value).toBe('61.2');
+  await fireEvent.changeText(screen.getByPlaceholderText('Reps'), '6');
+  await fireEvent.press(screen.getByText('Save changes'));
+  expect(mockEditSet).toHaveBeenCalledWith(expect.objectContaining({ id: 'old' }), { weightKg: 61.235, reps: 6, isWarmup: false });
+});
+
+test('edit mode keeps a two-decimal stored weight when only reps change', async () => {
+  mockParams.mockReturnValue({ setId: 'old' });
+  mockHistory.mockReturnValue({ data: [aSet({ id: 'old', weightKg: 82.25, reps: 5 })] });
+  await render(<QuickLog />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Reps'), '6');
+  await fireEvent.press(screen.getByText('Save changes'));
+  expect(mockEditSet).toHaveBeenCalledWith(expect.objectContaining({ id: 'old' }), { weightKg: 82.25, reps: 6, isWarmup: false });
+});
+
+test('edit mode sends the new weight when the weight text is changed', async () => {
+  mockParams.mockReturnValue({ setId: 'old' });
+  mockHistory.mockReturnValue({ data: [aSet({ id: 'old', weightKg: 61.235, reps: 5 })] });
+  await render(<QuickLog />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Weight'), '62');
+  await fireEvent.press(screen.getByText('Save changes'));
+  expect(mockEditSet).toHaveBeenCalledWith(expect.objectContaining({ id: 'old' }), { weightKg: 62, reps: 5, isWarmup: false });
+});
