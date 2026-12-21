@@ -1,0 +1,68 @@
+import type { ReactNode } from 'react';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
+import { registerWriteDefaults } from '@/core/offline/writes';
+import { gymKeys } from '@/modules/gym/keys';
+import { useSetActions } from '@/modules/gym/hooks/useSetActions';
+import { supabase } from '@/core/supabase/client';
+import type { GymSet } from '@/modules/gym/types';
+
+jest.mock('@/core/supabase/client', () => ({ supabase: { from: jest.fn() } }));
+jest.mock('@/core/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } } }) }));
+
+const upsert = jest.fn();
+const from = supabase.from as jest.Mock;
+const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+const existing: GymSet = {
+  id: 's1',
+  sessionId: 'sess',
+  exerciseId: 'bench',
+  weightKg: 100,
+  reps: 5,
+  isWarmup: false,
+  performedAt: '2026-12-22T10:00:00.000Z',
+  localDate: '2026-12-22',
+  createdAt: '2026-12-22T10:00:00.000Z',
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  upsert.mockResolvedValue({ error: null });
+  from.mockReturnValue({ upsert });
+  onlineManager.setOnline(true);
+});
+
+function setup() {
+  const client = new QueryClient({ defaultOptions: { mutations: { retry: false, gcTime: Infinity }, queries: { gcTime: Infinity } } });
+  registerWriteDefaults(client);
+  client.setQueryData(gymKeys.history('u1'), [existing]);
+  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return { client, wrapper };
+}
+
+test('editSet updates the cache and upserts the full row with the owner id', async () => {
+  const { client, wrapper } = setup();
+  const { result } = await renderHook(() => useSetActions({ now: () => new Date('2026-12-23T00:00:00Z') }), { wrapper });
+  await act(async () => {
+    result.current.editSet(existing, { weightKg: 102.5, reps: 4, isWarmup: true });
+    await flush();
+  });
+  await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+  expect(from).toHaveBeenCalledWith('gym_sets');
+  expect(upsert.mock.calls[0][0]).toMatchObject({ id: 's1', user_id: 'u1', weight_kg: 102.5, reps: 4, is_warmup: true, session_id: 'sess', exercise_id: 'bench' });
+  expect(upsert.mock.calls[0][0]).not.toHaveProperty('deleted_at');
+  expect(client.getQueryData<GymSet[]>(gymKeys.history('u1'))![0]).toMatchObject({ weightKg: 102.5, reps: 4, isWarmup: true });
+});
+
+test('deleteSet removes the set from the cache and upserts it with deleted_at', async () => {
+  const { client, wrapper } = setup();
+  const { result } = await renderHook(() => useSetActions({ now: () => new Date('2026-12-23T00:00:00Z') }), { wrapper });
+  await act(async () => {
+    result.current.deleteSet(existing);
+    await flush();
+  });
+  await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+  expect(upsert.mock.calls[0][0]).toMatchObject({ id: 's1', user_id: 'u1', deleted_at: '2026-12-23T00:00:00.000Z' });
+  expect(client.getQueryData<GymSet[]>(gymKeys.history('u1'))).toEqual([]);
+});
