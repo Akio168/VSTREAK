@@ -1,0 +1,150 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useProfile } from '@/core/profile/profile';
+import { describePr } from '@/modules/gym/describe';
+import { equipmentLabel, lastSetFor } from '@/modules/gym/exercises';
+import { useExercises } from '@/modules/gym/hooks/useExercises';
+import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
+import { useLogSet, type LogSetResult } from '@/modules/gym/hooks/useLogSet';
+import { useSetActions } from '@/modules/gym/hooks/useSetActions';
+import { href } from '@/modules/gym/href';
+import { formatInputWeight, parseWeightInput } from '@/modules/gym/units';
+import { validateSetInput } from '@/modules/gym/validation';
+import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
+import { Screen } from '@/ui/Screen';
+import { Text } from '@/ui/Text';
+import { TextField } from '@/ui/TextField';
+import { theme } from '@/ui/theme';
+
+export function QuickLog() {
+  const { exerciseId, setId } = useLocalSearchParams<{ exerciseId?: string; setId?: string }>();
+  const router = useRouter();
+  const { data: exercises = [] } = useExercises();
+  const { data: history } = useGymHistory();
+  const { data: profile } = useProfile();
+  const unit = profile?.weight_unit ?? 'kg';
+  const logSet = useLogSet();
+  const { editSet } = useSetActions();
+
+  const editing = useMemo(() => (setId ? (history?.find((s) => s.id === setId) ?? null) : null), [history, setId]);
+  const exercise = exercises.find((e) => e.id === (editing?.exerciseId ?? exerciseId));
+
+  const [weight, setWeight] = useState('');
+  const [reps, setReps] = useState('');
+  const [warmup, setWarmup] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [result, setResult] = useState<Extract<LogSetResult, { ok: true }> | null>(null);
+  const prefilled = useRef(false);
+
+  // Start from the set being edited, or the last set for this exercise, once.
+  useEffect(() => {
+    if (prefilled.current || !exercise) return;
+    const source = editing ?? (history ? lastSetFor(history, exercise.id) : null);
+    if (!source) return;
+    prefilled.current = true;
+    setWeight(source.weightKg === null ? '' : formatInputWeight(source.weightKg, unit));
+    setReps(String(source.reps));
+    setWarmup(editing ? source.isWarmup : false);
+  }, [editing, exercise, history, unit]);
+
+  if (!exercise) {
+    return (
+      <Screen>
+        <Text variant="title">Log a set</Text>
+        <Card>
+          <Text variant="label">Choose an exercise</Text>
+          <Button title="Browse exercises" onPress={() => router.push(href('/gym/library'))} />
+        </Card>
+      </Screen>
+    );
+  }
+
+  const weightLabel =
+    exercise.kind === 'bodyweight' ? 'Added weight (optional)' : `Weight (${unit})`;
+
+  function submit() {
+    if (!exercise) return;
+    const trimmed = weight.trim();
+    const weightKg = trimmed === '' ? null : parseWeightInput(trimmed, unit);
+    if (trimmed !== '' && weightKg === null) {
+      setMessage('Enter a valid weight.');
+      return;
+    }
+    const repsNumber = /^\d+$/.test(reps.trim()) ? Number(reps.trim()) : null;
+    const problem = validateSetInput(exercise.kind, weightKg, repsNumber);
+    if (problem) {
+      setMessage(problem);
+      return;
+    }
+    setMessage(null);
+
+    if (editing) {
+      editSet(editing, { weightKg, reps: repsNumber!, isWarmup: warmup });
+      router.back();
+      return;
+    }
+    const outcome = logSet({ exercise, weightKg, reps: repsNumber!, isWarmup: warmup });
+    if (outcome.ok) setResult(outcome);
+    else setMessage(outcome.message);
+  }
+
+  return (
+    <Screen>
+      <Text variant="title">{editing ? 'Edit set' : 'Log a set'}</Text>
+      <Card>
+        <Text variant="label">{exercise.name}</Text>
+        <Text variant="caption" tone="muted">
+          {equipmentLabel(exercise.equipment)}
+        </Text>
+      </Card>
+
+      <Card>
+        <TextField label={weightLabel} value={weight} onChangeText={setWeight} placeholder="Weight" keyboardType="decimal-pad" />
+        <TextField label="Reps" value={reps} onChangeText={setReps} placeholder="Reps" keyboardType="number-pad" />
+        <View style={styles.row}>
+          <Text>Warm-up set</Text>
+          <Switch
+            accessibilityRole="switch"
+            value={warmup}
+            onValueChange={setWarmup}
+            trackColor={{ true: theme.colors.accent, false: theme.colors.border }}
+          />
+        </View>
+        {message ? (
+          <Text variant="caption" tone="danger">
+            {message}
+          </Text>
+        ) : null}
+        <Button title={editing ? 'Save changes' : 'Save set'} onPress={submit} />
+      </Card>
+
+      {result ? (
+        <Card>
+          {result.analysis === null ? (
+            <Text tone="muted">PR check pending until your history loads.</Text>
+          ) : result.analysis.first ? (
+            <Text>First log for this exercise. Your baseline is set.</Text>
+          ) : result.analysis.prs.length === 0 ? (
+            <Text tone="muted">Set saved.</Text>
+          ) : (
+            result.analysis.prs.map((pr, i) => (
+              <Text key={`${pr.kind}-${i}`} tone="accent">
+                {describePr(pr, unit)}
+              </Text>
+            ))
+          )}
+        </Card>
+      ) : null}
+
+      <Pressable accessibilityRole="button" onPress={() => router.back()}>
+        <Text tone="muted">Done</Text>
+      </Pressable>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+});
