@@ -75,3 +75,39 @@ test('a write made offline waits, then flushes once when back online', async () 
   await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1), { timeout: 3000 });
   await waitFor(() => expect(result.current.sync).toEqual({ pending: 0, paused: 0 }), { timeout: 3000 });
 });
+
+test('queued writes replay one at a time, in order', async () => {
+  const { wrapper } = setup();
+  onlineManager.setOnline(false);
+  const releases: (() => void)[] = [];
+  upsert.mockImplementation(() => new Promise((resolve) => releases.push(() => resolve({ error: null }))));
+  const { result } = await renderHook(() => useWriteRecord(), { wrapper });
+
+  await act(async () => {
+    result.current.mutate({ table: 't', row: { id: 'first' } });
+    await flush();
+  });
+  // A second hook instance, as another screen would hold, writing while the first is still queued.
+  const second = await renderHook(() => useWriteRecord(), { wrapper });
+  await act(async () => {
+    second.result.current.mutate({ table: 't', row: { id: 'second' } });
+    await flush();
+  });
+
+  await act(async () => {
+    onlineManager.setOnline(true);
+    await flush();
+  });
+  await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1), { timeout: 3000 });
+  expect(upsert.mock.calls[0][0].id).toBe('first');
+  await act(async () => {
+    releases[0]();
+    await flush();
+  });
+  await waitFor(() => expect(upsert).toHaveBeenCalledTimes(2), { timeout: 3000 });
+  expect(upsert.mock.calls[1][0].id).toBe('second');
+  await act(async () => {
+    releases[1]();
+    await flush();
+  });
+});

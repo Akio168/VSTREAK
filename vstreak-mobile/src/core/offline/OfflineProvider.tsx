@@ -7,11 +7,13 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { registerWriteDefaults } from '@/core/offline/writes';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Queued offline writes must survive a week away; gcTime must be at least the persist maxAge.
+const WEEK_MS = 7 * DAY_MS;
 
 export function createAppQueryClient(): QueryClient {
   const client = new QueryClient({
     defaultOptions: {
-      queries: { gcTime: DAY_MS, staleTime: 30_000, networkMode: 'offlineFirst', retry: 2 },
+      queries: { gcTime: WEEK_MS, staleTime: 30_000, networkMode: 'offlineFirst', retry: 2 },
     },
   });
   registerWriteDefaults(client);
@@ -30,7 +32,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={{ persister, maxAge: DAY_MS, buster: '1' }}
+      persistOptions={{ persister, maxAge: WEEK_MS, buster: '1' }}
       onSuccess={() => {
         void queryClient.resumePausedMutations();
       }}

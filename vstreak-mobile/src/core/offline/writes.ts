@@ -18,6 +18,8 @@ export async function upsertRecord({ table, row }: WriteRequest): Promise<void> 
 export function registerWriteDefaults(client: QueryClient): void {
   client.setMutationDefaults(WRITE_KEY, {
     mutationFn: (req: WriteRequest) => upsertRecord(req),
+    // One shared scope makes resumed writes replay serially, in the order they were queued.
+    scope: { id: 'writes' },
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30_000),
   });
