@@ -45,7 +45,7 @@ export function ExerciseForm() {
   const { exerciseId } = useLocalSearchParams<{ exerciseId?: string }>();
   const router = useRouter();
   const { data: exercises } = useExercises();
-  const { data: regions } = useExerciseRegions(exerciseId);
+  const { data: regions, isError: regionsFailed } = useExerciseRegions(exerciseId);
   const { create, update } = useCustomExercise();
 
   const [name, setName] = useState('');
@@ -72,7 +72,11 @@ export function ExerciseForm() {
   if (editMode && (!editable || regions === undefined)) {
     return (
       <Screen>
-        <Text tone="muted">{exercises === undefined || editable ? 'Loading…' : 'Exercise not found.'}</Text>
+        {editable && regionsFailed ? (
+          <Text tone="danger">Could not load muscle regions. Go back and try again.</Text>
+        ) : (
+          <Text tone="muted">{exercises === undefined || editable ? 'Loading…' : 'Exercise not found.'}</Text>
+        )}
       </Screen>
     );
   }

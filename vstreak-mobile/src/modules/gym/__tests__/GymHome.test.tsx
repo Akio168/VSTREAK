@@ -1,5 +1,5 @@
-import { Alert } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, AppState } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { GymHome } from '@/modules/gym/screens/GymHome';
 import type { Exercise, GymSession, GymSet } from '@/modules/gym/types';
 
@@ -12,7 +12,18 @@ const mockStart = jest.fn();
 const mockFinish = jest.fn();
 const mockCloseStale = jest.fn();
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }) }));
+let mockFocusCallback: () => void = () => undefined;
+jest.mock('expo-router', () => {
+  const React = require('react');
+  return {
+    useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
+    // The screen is focused on render; tests call mockFocusCallback to focus it again.
+    useFocusEffect: (callback: () => void) => {
+      mockFocusCallback = callback;
+      React.useEffect(callback, [callback]);
+    },
+  };
+});
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -168,6 +179,44 @@ test('closes forgotten workouts once the data has loaded', async () => {
   expect(mockCloseStale).toHaveBeenCalledTimes(1);
 });
 
+test('waits for both caches before closing forgotten workouts', async () => {
+  mockHistory.mockReturnValue({ data: undefined });
+  const { rerender } = await render(<GymHome />);
+  expect(mockCloseStale).not.toHaveBeenCalled();
+  mockHistory.mockReturnValue({ data: [] });
+  await rerender(<GymHome />);
+  expect(mockCloseStale).toHaveBeenCalledTimes(1);
+});
+
+test('closes forgotten workouts again when the screen regains focus', async () => {
+  await render(<GymHome />);
+  await act(async () => {
+    mockFocusCallback();
+  });
+  expect(mockCloseStale).toHaveBeenCalledTimes(2);
+});
+
+test('closes forgotten workouts when the app returns to the foreground, and stops listening on unmount', async () => {
+  let onChange: (state: string) => void = () => undefined;
+  const remove = jest.fn();
+  // AppState is already mocked by the preset, so override a single call rather than spy and restore.
+  jest.spyOn(AppState, 'addEventListener').mockImplementationOnce((_, handler) => {
+    onChange = handler as (state: string) => void;
+    return { remove } as unknown as ReturnType<typeof AppState.addEventListener>;
+  });
+  const { unmount } = await render(<GymHome />);
+  await act(async () => {
+    onChange('background');
+  });
+  expect(mockCloseStale).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    onChange('active');
+  });
+  expect(mockCloseStale).toHaveBeenCalledTimes(2);
+  await unmount();
+  expect(remove).toHaveBeenCalled();
+});
+
 test('the recents list omits an archived exercise', async () => {
   mockExercises.mockReturnValue({ data: [bench, { ...squat, archived: true }] });
   mockHistory.mockReturnValue({ data: [aSet('a', 'bench', '2026-12-20'), aSet('b', 'squat', '2026-12-21')] });
@@ -186,4 +235,11 @@ test('archived exercises do not use up the five recent slots', async () => {
   for (const n of ['2', '3', '4', '5', '6']) expect(screen.getByText(`Ex ${n}`)).toBeTruthy();
   expect(screen.queryByText('Ex 1')).toBeNull();
   expect(screen.queryByText('Ex 7')).toBeNull();
+});
+
+test('Start workout waits for the sessions to load', async () => {
+  mockSessions.mockReturnValue({ data: undefined });
+  await render(<GymHome />);
+  expect(screen.queryByText('Start workout')).toBeNull();
+  expect(screen.getByText('Log a set')).toBeTruthy();
 });

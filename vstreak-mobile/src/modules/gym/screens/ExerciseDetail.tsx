@@ -72,7 +72,9 @@ export function ExerciseDetail() {
         </>
       )}
 
-      <Button title="Log a set" onPress={() => router.push(href(`/gym/log?exerciseId=${exercise.id}`))} />
+      {exercise.archived ? null : (
+        <Button title="Log a set" onPress={() => router.push(href(`/gym/log?exerciseId=${exercise.id}`))} />
+      )}
       {exercise.userId !== null && !exercise.archived ? (
         <>
           <Button title="Edit exercise" variant="ghost" onPress={() => router.push(href(`/gym/exercise/new?exerciseId=${exercise.id}`))} />

@@ -108,6 +108,21 @@ describe('finish', () => {
     expect(client.getQueryData<GymSession[]>(gymKeys.sessions('u1'))![0].endedAt).toBe('2026-12-21T12:00:00.000Z');
   });
 
+  test('ends a stale workout two minutes after its last set, not now', async () => {
+    const stale = open({ startedAt: '2026-12-21T07:30:00.000Z' });
+    const { wrapper, client } = setup([stale], [aSet('w1', '2026-12-21T08:00:00.000Z')]);
+    const { result } = await renderHook(() => useWorkout({ now: () => NOW }), { wrapper });
+    let outcome: ReturnType<typeof result.current.finish> | undefined;
+    await act(async () => {
+      outcome = result.current.finish('w1');
+      await flush();
+    });
+    await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+    expect(upsert.mock.calls[0][0]).toMatchObject({ id: 'w1', ended_at: '2026-12-21T08:02:00.000Z' });
+    expect(outcome).toMatchObject({ ok: true, outcome: 'finished', session: { endedAt: '2026-12-21T08:02:00.000Z' } });
+    expect(client.getQueryData<GymSession[]>(gymKeys.sessions('u1'))![0].endedAt).toBe('2026-12-21T08:02:00.000Z');
+  });
+
   test('discards a workout with no sets when the history is loaded', async () => {
     const { wrapper, client } = setup([open()], []);
     const { result } = await renderHook(() => useWorkout({ now: () => NOW }), { wrapper });

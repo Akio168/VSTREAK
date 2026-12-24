@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { bodyweightOn } from '@/core/body/bodyweight';
 import { useBodyMeasurements } from '@/core/body/useBodyMeasurements';
-import { href as coreHref } from '@/core/href';
 import { useProfile } from '@/core/profile/profile';
 import { formatWeight } from '@/modules/gym/units';
 import { sessionCalories } from '@/modules/gym/calories';
@@ -14,6 +13,7 @@ import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
 import { useGymSessions } from '@/modules/gym/hooks/useGymSessions';
 import { useNow } from '@/modules/gym/hooks/useNow';
 import { useWorkout } from '@/modules/gym/hooks/useWorkout';
+import { href } from '@/modules/gym/href';
 import { analyzeAll } from '@/modules/gym/pr';
 import { workoutStats } from '@/modules/gym/workout';
 import { Button } from '@/ui/Button';
@@ -96,7 +96,7 @@ export function WorkoutSummary() {
         {calories.needsBodyweight ? (
           <>
             <Text tone="muted">Add your bodyweight to see calories.</Text>
-            <Button title="Body stats" variant="ghost" onPress={() => router.push(coreHref('/body-stats'))} />
+            <Button title="Body stats" variant="ghost" onPress={() => router.push(href('/body-stats'))} />
           </>
         ) : (
           <Text>{`${calories.kcal} kcal${calories.source === 'estimate' ? ' (approximate)' : ''}`}</Text>

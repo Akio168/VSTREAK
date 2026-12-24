@@ -73,7 +73,9 @@ export function useWorkout(options?: { now?: () => Date }) {
         putSessions(queryClient, userId, cached.filter((s) => s.id !== sessionId), cached);
         return { ok: true, outcome: 'discarded' };
       }
-      const endedAt = new Date(Math.max(now.getTime(), Date.parse(session.startedAt))).toISOString();
+      // A forgotten workout ends shortly after its last set, not now.
+      const staleEnd = staleWorkouts([session], history ?? [], now).close[0]?.endedAt;
+      const endedAt = staleEnd ?? new Date(Math.max(now.getTime(), Date.parse(session.startedAt))).toISOString();
       const finished: GymSession = { ...session, endedAt };
       write.mutate({ table: 'workout_sessions', row: sessionToRow(finished, userId) });
       putSessions(queryClient, userId, cached.map((s) => (s.id === sessionId ? finished : s)), cached);
