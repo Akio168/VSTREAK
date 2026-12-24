@@ -3,6 +3,8 @@ export const theme = {
     background: '#0B0F1A',
     surface: 'rgba(255,255,255,0.06)',
     surfaceStrong: 'rgba(255,255,255,0.10)',
+    /** `surface` composited over `background`; used for rings around chart dots. */
+    chartSurface: '#1A1D28',
     border: 'rgba(255,255,255,0.12)',
     text: '#F5F7FA',
     textMuted: '#9AA4B2',
