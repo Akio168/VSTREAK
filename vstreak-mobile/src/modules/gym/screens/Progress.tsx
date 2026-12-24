@@ -54,12 +54,15 @@ export function Progress() {
           <Text tone="muted">Loading…</Text>
         ) : (
           <>
-            <BarChart
-              points={calories.points}
-              format={kcal}
-              summary={describeBars('Weekly calories', calories.points, kcal)}
-              emptyText="No calories in the last 12 weeks."
-            />
+            {/* With every week unknown, "No calories" would be false: show only the note below. */}
+            {calories.missingBodyweight && calories.points.every((p) => p.value === 0) ? null : (
+              <BarChart
+                points={calories.points}
+                format={kcal}
+                summary={describeBars('Weekly calories', calories.points, kcal)}
+                emptyText="No calories in the last 12 weeks."
+              />
+            )}
             {calories.missingBodyweight ? (
               <>
                 <Text tone="muted">

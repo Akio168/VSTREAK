@@ -64,6 +64,7 @@ test('asks for bodyweight when calories cannot be estimated', async () => {
   mockMeasurements.mockReturnValue({ data: [] });
   await render(<Progress />);
   expect(screen.getByText('Add your bodyweight to see calories.')).toBeTruthy();
+  expect(screen.queryByText('No calories in the last 12 weeks.')).toBeNull();
   await fireEvent.press(screen.getByText('Body stats'));
   expect(mockPush).toHaveBeenCalledWith('/body-stats');
 });
@@ -71,6 +72,19 @@ test('asks for bodyweight when calories cannot be estimated', async () => {
 test('explains older workouts without a bodyweight', async () => {
   mockMeasurements.mockReturnValue({ data: [{ ...weighIn, localDate: '2026-12-23' }] });
   await render(<Progress />);
+  expect(screen.getByText('Some workouts have no bodyweight on or before their date, so their calories are not counted.')).toBeTruthy();
+  expect(screen.queryByText('No calories in the last 12 weeks.')).toBeNull();
+});
+
+test('keeps the calories chart when only some workouts lack a bodyweight', async () => {
+  const later = { ...session, id: 's2', localDate: '2026-12-23', startedAt: '2026-12-23T10:00:00.000Z', endedAt: '2026-12-23T11:00:00.000Z' };
+  mockSessions.mockReturnValue({ data: [session, later] });
+  mockHistory.mockReturnValue({ data: [set, { ...set, id: 'b', sessionId: 's2', localDate: '2026-12-23' }] });
+  mockMeasurements.mockReturnValue({ data: [{ ...weighIn, localDate: '2026-12-23' }] });
+  await render(<Progress />);
+  expect(
+    screen.getByLabelText('Weekly calories over 12 weeks: latest week 280 kcal, highest 280 kcal in the week of 21 Dec'),
+  ).toBeTruthy();
   expect(screen.getByText('Some workouts have no bodyweight on or before their date, so their calories are not counted.')).toBeTruthy();
 });
 
