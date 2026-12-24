@@ -1,7 +1,7 @@
 # VSTREAK Mobile: Gym Plan B Design
 
 Date: 2026-12-21
-Status: B1 implemented, B2 (charts) pending
+Status: B1 and B2 implemented
 Builds on: `2026-12-21-gym-module-design.md` (the gym design) and the gym core (Plan A) as merged to `main`. Where this document differs from sections 2, 4, 5 and 6 of the gym design for the Plan B features, this document wins. The differences are listed in section 11.
 
 ## 1. Scope and decomposition
@@ -120,6 +120,10 @@ A shared screen at the route `/body-stats`, outside the tabs and inside the sign
 
 The Progress screen is reached from Gym home (`/gym/progress`).
 
+The bodyweight series lives in `src/core/body/series.ts`, because the body stats screen is part of the core.
+
+Empty states as built: the weekly bar charts show their empty text only when every week is zero ("No weighted sets in the last 12 weeks." / "No calories in the last 12 weeks."), and the bodyweight chart's empty text is "Add a few more entries to see a trend".
+
 ## 8. Offline and errors
 
 - Every write goes through the foundation write queue with the rules already established: client UUIDs and upserts, explicit `user_id`, every NOT NULL column in every upsert, parent rows before child rows, soft delete instead of delete.
@@ -168,5 +172,4 @@ The gym module imports nothing from other modules. Shared pieces come from `src/
 ## 12. Open questions
 
 - Whether the compendium marks the three resistance-training MET values as estimates (the plain-text copy could not show it); the value is labelled approximate regardless.
-- The exact `react-native-svg` version for the installed Expo SDK, checked when the B2 plan is written.
 - Whether archived custom exercises should be restorable (a "Restore" action) after real use.
