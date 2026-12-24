@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
+import { bodyweightSeries } from '@/core/body/series';
 import { useBodyMeasurements } from '@/core/body/useBodyMeasurements';
 import { useBodyweightActions } from '@/core/body/useBodyweightActions';
 import { validateBodyweightKg, validateDateOfBirth, validateHeightCm } from '@/core/body/validation';
@@ -9,6 +10,8 @@ import { useUpdateProfile } from '@/core/profile/useUpdateProfile';
 import { formatWeight, parseWeightInput, type WeightUnit } from '@/core/units';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { describeTrend } from '@/ui/charts/describe';
+import { LineChart } from '@/ui/charts/LineChart';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
@@ -48,6 +51,8 @@ export function BodyStatsScreen() {
     () => [...(measurements ?? [])].sort((a, b) => Date.parse(b.measuredAt) - Date.parse(a.measuredAt)),
     [measurements],
   );
+  const series = useMemo(() => bodyweightSeries(measurements ?? [], today), [measurements, today]);
+  const chartValue = (kg: number) => formatWeight(kg, unit);
 
   function saveHeight() {
     const trimmed = height.trim();
@@ -148,7 +153,15 @@ export function BodyStatsScreen() {
           error={errors.weight}
         />
         <Button title="Add entry" onPress={addEntry} />
-        {entries.length === 0 ? (
+        {measurements === undefined ? null : (
+          <LineChart
+            points={series}
+            format={chartValue}
+            summary={describeTrend('Bodyweight', series, chartValue)}
+            emptyText="Add a few more entries to see a trend"
+          />
+        )}
+        {measurements === undefined ? null : entries.length === 0 ? (
           <Text tone="muted">No entries yet.</Text>
         ) : (
           entries.map((m) => {

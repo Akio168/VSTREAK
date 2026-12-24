@@ -22,6 +22,11 @@ export type WorkoutStats = {
   prs: PrEvent[];
 };
 
+/** Volume of the working sets that carry weight. */
+export function volumeKg(sets: readonly GymSet[]): number {
+  return sets.reduce((sum, s) => sum + (!s.isWarmup && (s.weightKg ?? 0) > 0 ? (s.weightKg as number) * s.reps : 0), 0);
+}
+
 export function workoutStats(
   session: GymSession,
   sets: readonly GymSet[],
@@ -32,7 +37,7 @@ export function workoutStats(
   const working = own.filter((s) => !s.isWarmup);
   return {
     durationMs: sessionDurationMs(session, sets, now),
-    volumeKg: working.reduce((sum, s) => sum + ((s.weightKg ?? 0) > 0 ? (s.weightKg as number) * s.reps : 0), 0),
+    volumeKg: volumeKg(own),
     workingSets: working.length,
     warmupSets: own.length - working.length,
     exerciseCount: new Set(own.map((s) => s.exerciseId)).size,

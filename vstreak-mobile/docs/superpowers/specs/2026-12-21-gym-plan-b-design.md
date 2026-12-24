@@ -1,7 +1,7 @@
 # VSTREAK Mobile: Gym Plan B Design
 
 Date: 2026-12-21
-Status: B1 implemented, B2 (charts) pending
+Status: B1 and B2 implemented
 Builds on: `2026-12-21-gym-module-design.md` (the gym design) and the gym core (Plan A) as merged to `main`. Where this document differs from sections 2, 4, 5 and 6 of the gym design for the Plan B features, this document wins. The differences are listed in section 11.
 
 ## 1. Scope and decomposition
@@ -110,7 +110,7 @@ A shared screen at the route `/body-stats`, outside the tabs and inside the sign
 
 ## 7. Charts (Plan B2)
 
-**Components.** `LineChart` and `BarChart` in `src/ui/charts/`, drawn with `react-native-svg` (added with `npx expo install`, which the muscle map will also use). They take plain series data and theme colours only, label the first, last, lowest and highest values, and take a text alternative that screen readers announce (for example "Estimated 1RM rose from 100 kg to 112 kg over 8 weeks"). Version 1 has no tap interaction. With fewer than two points a chart shows "Log a few more sets to see a trend" instead of a line. The chart guidance in the project's skills is read before the B2 plan is written.
+**Components.** `LineChart` and `BarChart` in `src/ui/charts/`, drawn with `react-native-svg` (added with `npx expo install`, which the muscle map will also use). They take plain series data and theme colours only, label the first, last, lowest and highest values, and take a text alternative that screen readers announce (for example "Estimated 1RM rose from 100 kg to 112 kg over 8 weeks"). Version 1 has no tap interaction. Each chart is given its own empty text, shown instead of the plot: a line chart shows it with fewer than two points (on the exercise page it reads "Log a few more sets to see a trend"), and a bar chart shows it when every value is zero.
 
 **Series.** Pure, tested functions over the data already on the phone:
 - **Estimated 1RM per exercise** (exercise page): per training day (`local_date`), the best estimated 1RM among eligible sets (weighted exercise, warm-ups excluded, 12 reps or fewer); the last 24 days that have data. Bodyweight exercises chart the best unweighted reps per day instead.
@@ -119,6 +119,10 @@ A shared screen at the route `/body-stats`, outside the tabs and inside the sign
 - **Bodyweight over time** (body stats screen): the entries of the last 180 days, one point per entry.
 
 The Progress screen is reached from Gym home (`/gym/progress`).
+
+The bodyweight series lives in `src/core/body/series.ts`, because the body stats screen is part of the core.
+
+Empty states as built: the weekly bar charts show their empty text only when every week is zero ("No weighted sets in the last 12 weeks." / "No calories in the last 12 weeks."), and the bodyweight chart's empty text is "Add a few more entries to see a trend". When every week is zero and some workout's calories are unknown for lack of a bodyweight, the calories chart is left out and only the bodyweight note and the Body stats button show.
 
 ## 8. Offline and errors
 
@@ -133,6 +137,7 @@ The Progress screen is reached from Gym home (`/gym/progress`).
 ```
 src/core/body/
   types.ts, bodyweight.ts (bodyweightOn), validation.ts
+  series.ts (bodyweight chart series, B2)
   hooks: useBodyMeasurements, useAddBodyweight, useDeleteBodyweight, useUpdateProfile
   BodyStatsScreen.tsx
 src/app/body-stats.tsx              route, added to the signed-in group in the root layout
@@ -143,7 +148,7 @@ src/modules/gym/
   hooks/useWorkout.ts, useCustomExercise.ts
   screens/WorkoutSummary.tsx, ExerciseForm.tsx, Progress.tsx (B2)
   charts.ts                         series functions (B2)
-src/ui/charts/LineChart.tsx, BarChart.tsx (B2)
+src/ui/charts/LineChart.tsx, BarChart.tsx, ChartFrame.tsx, points.ts, describe.ts (B2)
 supabase/migrations/20261223000000_body_measurements.sql
 supabase/tests/body_measurements_rls_test.sql
 src/app/(tabs)/gym/workout/[id].tsx, exercise/new.tsx, progress.tsx   thin route files
@@ -168,5 +173,4 @@ The gym module imports nothing from other modules. Shared pieces come from `src/
 ## 12. Open questions
 
 - Whether the compendium marks the three resistance-training MET values as estimates (the plain-text copy could not show it); the value is labelled approximate regardless.
-- The exact `react-native-svg` version for the installed Expo SDK, checked when the B2 plan is written.
 - Whether archived custom exercises should be restorable (a "Restore" action) after real use.

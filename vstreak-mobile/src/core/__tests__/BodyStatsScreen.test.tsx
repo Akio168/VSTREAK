@@ -134,3 +134,27 @@ test('lists entries newest first and deletes only after confirmation', async () 
     alert.mockRestore();
   }
 });
+
+describe('bodyweight chart', () => {
+  beforeEach(() => jest.useFakeTimers({ now: new Date('2026-12-24T12:00:00.000Z') }));
+  afterEach(() => jest.useRealTimers());
+
+  test('charts bodyweight over time', async () => {
+    mockMeasurements.mockReturnValue({ data: [entry('a', '2026-12-10', 72), entry('b', '2026-12-24', 70)] });
+    await render(<BodyStatsScreen />);
+    expect(screen.getByLabelText('Bodyweight fell from 72 kg to 70 kg over 2 weeks')).toBeTruthy();
+  });
+
+  test('asks for more entries with only one', async () => {
+    mockMeasurements.mockReturnValue({ data: [entry('a', '2026-12-10', 72)] });
+    await render(<BodyStatsScreen />);
+    expect(screen.getByText('Add a few more entries to see a trend')).toBeTruthy();
+  });
+});
+
+test('shows no empty-state text while the measurements have not loaded', async () => {
+  mockMeasurements.mockReturnValue({ data: undefined });
+  await render(<BodyStatsScreen />);
+  expect(screen.queryByText('No entries yet.')).toBeNull();
+  expect(screen.queryByText('Add a few more entries to see a trend')).toBeNull();
+});

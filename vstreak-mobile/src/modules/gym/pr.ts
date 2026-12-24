@@ -25,7 +25,7 @@ function compareSets(a: GymSet, b: GymSet): number {
 
 const weightOf = (s: GymSet) => s.weightKg ?? 0;
 
-function e1rmEligible(kind: ExerciseKind, s: GymSet): boolean {
+export function e1rmEligible(kind: ExerciseKind, s: GymSet): boolean {
   return kind === 'weighted' && weightOf(s) > 0 && s.reps <= E1RM_MAX_REPS;
 }
 
