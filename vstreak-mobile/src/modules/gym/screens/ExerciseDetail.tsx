@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useProfile } from '@/core/profile/profile';
+import { exerciseSeries } from '@/modules/gym/charts';
 import { equipmentLabel } from '@/modules/gym/exercises';
 import { useCustomExercise } from '@/modules/gym/hooks/useCustomExercise';
 import { useExercises } from '@/modules/gym/hooks/useExercises';
@@ -11,6 +12,8 @@ import { exerciseSummary } from '@/modules/gym/pr';
 import { formatWeight } from '@/modules/gym/units';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { describeTrend } from '@/ui/charts/describe';
+import { LineChart } from '@/ui/charts/LineChart';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 
@@ -29,6 +32,7 @@ export function ExerciseDetail() {
     [history, id],
   );
   const summary = useMemo(() => (exercise ? exerciseSummary(exercise.kind, sets) : null), [exercise, sets]);
+  const series = useMemo(() => (exercise ? exerciseSeries(exercise.kind, sets) : []), [exercise, sets]);
 
   if (!exercise || !summary) {
     return (
@@ -37,6 +41,9 @@ export function ExerciseDetail() {
       </Screen>
     );
   }
+
+  const chartName = exercise.kind === 'weighted' ? 'Estimated 1RM' : 'Best reps per day';
+  const chartValue = (v: number) => (exercise.kind === 'weighted' ? formatWeight(v, unit) : `${v} reps`);
 
   return (
     <Screen>
@@ -50,7 +57,9 @@ export function ExerciseDetail() {
         </Text>
       ) : null}
 
-      {sets.length === 0 ? (
+      {history === undefined ? (
+        <Text tone="muted">Loading…</Text>
+      ) : sets.length === 0 ? (
         <Text tone="muted">No sets logged for this exercise yet.</Text>
       ) : (
         <>
@@ -60,6 +69,15 @@ export function ExerciseDetail() {
             {summary.repMaxes.map((r) => (
               <Text key={r.reps} tone="muted">{`${r.reps} reps: ${formatWeight(r.weightKg, unit)}`}</Text>
             ))}
+          </Card>
+          <Card>
+            <Text variant="label">{chartName}</Text>
+            <LineChart
+              points={series}
+              format={chartValue}
+              summary={describeTrend(chartName, series, chartValue)}
+              emptyText="Log a few more sets to see a trend"
+            />
           </Card>
           <Card>
             <Text variant="label">Recent sets</Text>

@@ -137,3 +137,27 @@ test('an archived exercise offers no Log a set button', async () => {
   expect(screen.getByText('Archived')).toBeTruthy();
   expect(screen.queryByText('Log a set')).toBeNull();
 });
+
+test('charts the estimated 1RM per day', async () => {
+  mockParams.mockReturnValue({ id: 'bench' });
+  mockHistory.mockReturnValue({ data: [aSet('a', 'bench', 100, 1, 1), aSet('b', 'bench', 110, 1, 15)] });
+  await render(<ExerciseDetail />);
+  expect(screen.getByLabelText('Estimated 1RM rose from 100 kg to 110 kg over 2 weeks')).toBeTruthy();
+});
+
+test('charts best reps for a bodyweight exercise and asks for more with one day', async () => {
+  mockParams.mockReturnValue({ id: 'pull' });
+  mockHistory.mockReturnValue({ data: [aSet('a', 'pull', null, 8, 20)] });
+  await render(<ExerciseDetail />);
+  expect(screen.getByText('Best reps per day')).toBeTruthy();
+  expect(screen.getByText('Log a few more sets to see a trend')).toBeTruthy();
+});
+
+test('shows no empty-state text while the history has not loaded', async () => {
+  mockParams.mockReturnValue({ id: 'bench' });
+  mockHistory.mockReturnValue({ data: undefined });
+  await render(<ExerciseDetail />);
+  expect(screen.getByText('Loading…')).toBeTruthy();
+  expect(screen.queryByText('No sets logged for this exercise yet.')).toBeNull();
+  expect(screen.queryByText('Log a few more sets to see a trend')).toBeNull();
+});
