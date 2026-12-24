@@ -78,7 +78,7 @@ test('shows empty states with no training', async () => {
   mockHistory.mockReturnValue({ data: [] });
   mockSessions.mockReturnValue({ data: [] });
   await render(<Progress />);
-  expect(screen.getByText('No training in the last 12 weeks.')).toBeTruthy();
+  expect(screen.getByText('No weighted sets in the last 12 weeks.')).toBeTruthy();
   expect(screen.getByText('No calories in the last 12 weeks.')).toBeTruthy();
 });
 
@@ -87,6 +87,13 @@ test('shows loading, not zeros or prompts, before data arrives', async () => {
   mockMeasurements.mockReturnValue({ data: undefined });
   await render(<Progress />);
   expect(screen.getAllByText('Loading…')).toHaveLength(2);
-  expect(screen.queryByText('No training in the last 12 weeks.')).toBeNull();
+  expect(screen.queryByText('No weighted sets in the last 12 weeks.')).toBeNull();
   expect(screen.queryByText('Add your bodyweight to see calories.')).toBeNull();
+});
+
+test('does not claim there was no training after only bodyweight sets', async () => {
+  mockHistory.mockReturnValue({ data: [{ ...set, weightKg: null }] });
+  await render(<Progress />);
+  expect(screen.getByText('No weighted sets in the last 12 weeks.')).toBeTruthy();
+  expect(screen.queryByText('No training in the last 12 weeks.')).toBeNull();
 });

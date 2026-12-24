@@ -43,7 +43,7 @@ export function Progress() {
             points={volume}
             format={weight}
             summary={describeBars('Weekly volume', volume, weight)}
-            emptyText="No training in the last 12 weeks."
+            emptyText="No weighted sets in the last 12 weeks."
           />
         )}
       </Card>
