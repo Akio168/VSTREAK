@@ -27,7 +27,7 @@ export function LineChart({
       {(width) => {
         const at = place(width);
         return (
-          <Svg width={width} height={PLOT_HEIGHT}>
+          <Svg testID="chart-plot" width={width} height={PLOT_HEIGHT}>
             <Polyline
               testID="chart-line"
               points={at.map((p) => `${p.x},${p.y}`).join(' ')}

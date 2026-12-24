@@ -1,10 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { extremes, shortDate, type ChartPoint } from '@/ui/charts/points';
 import { Text } from '@/ui/Text';
+import { theme } from '@/ui/theme';
 
 export const PLOT_HEIGHT = 120;
 const DEFAULT_WIDTH = 300;
+// Sizes at a font scale of 1; both grow with the system text size.
+const BAND_HEIGHT = 16;
 const LABEL_WIDTH = 88;
 
 type Props = {
@@ -22,18 +25,24 @@ type Props = {
  */
 export function ChartFrame({ points, format, summary, centres, children }: Props) {
   const [width, setWidth] = useState(DEFAULT_WIDTH);
+  const { fontScale } = useWindowDimensions();
+  const bandHeight = BAND_HEIGHT * Math.max(1, fontScale);
+  const labelWidth = Math.min(width, LABEL_WIDTH * fontScale);
   const { high, low } = extremes(points);
   const xs = centres(width);
   const first = points[0];
   const last = points[points.length - 1];
 
-  const band = (index: number | null) => (
-    <View style={styles.band}>
+  const band = (testID: string, index: number | null) => (
+    <View testID={testID} style={{ height: bandHeight }}>
       {index === null ? null : (
         <Text
           variant="caption"
           numberOfLines={1}
-          style={[styles.extreme, { left: Math.min(Math.max(0, xs[index] - LABEL_WIDTH / 2), width - LABEL_WIDTH) }]}
+          style={[
+            styles.extreme,
+            { width: labelWidth, left: Math.min(Math.max(0, xs[index] - labelWidth / 2), width - labelWidth) },
+          ]}
         >
           {format(points[index].value)}
         </Text>
@@ -51,9 +60,9 @@ export function ChartFrame({ points, format, summary, centres, children }: Props
         if (measured > 0) setWidth(measured);
       }}
     >
-      {band(high)}
+      {band('chart-band-high', high)}
       {children(width)}
-      {band(low)}
+      {band('chart-band-low', low)}
       <View style={styles.footer}>
         <Text variant="caption" tone="muted">{`${format(first.value)} · ${shortDate(first.label)}`}</Text>
         <Text variant="caption" tone="muted">{`${format(last.value)} · ${shortDate(last.label)}`}</Text>
@@ -63,7 +72,6 @@ export function ChartFrame({ points, format, summary, centres, children }: Props
 }
 
 const styles = StyleSheet.create({
-  band: { height: 16 },
-  extreme: { position: 'absolute', width: LABEL_WIDTH, textAlign: 'center' },
-  footer: { flexDirection: 'row', justifyContent: 'space-between' },
+  extreme: { position: 'absolute', textAlign: 'center' },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: theme.spacing.sm },
 });

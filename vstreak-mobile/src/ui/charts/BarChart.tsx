@@ -27,7 +27,7 @@ export function BarChart({
         const barWidth = Math.min(24, Math.max(1, width / points.length - 2));
         const xs = centres(width);
         return (
-          <Svg width={width} height={PLOT_HEIGHT}>
+          <Svg testID="chart-plot" width={width} height={PLOT_HEIGHT}>
             {points.map((p, i) =>
               p.value > 0 ? (
                 <Path

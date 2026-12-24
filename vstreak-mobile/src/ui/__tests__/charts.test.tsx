@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { BarChart } from '@/ui/charts/BarChart';
 import { LineChart } from '@/ui/charts/LineChart';
 import type { ChartPoint } from '@/ui/charts/points';
+import { Dimensions, StyleSheet } from 'react-native';
 
 const day = (label: string, value: number): ChartPoint => ({ x: Date.parse(`${label}T00:00:00Z`), value, label });
 const kg = (v: number) => `${v} kg`;
@@ -20,6 +21,17 @@ test('line chart keeps working after it is measured', async () => {
   await render(<LineChart points={series} format={kg} summary="trend summary" emptyText="nothing yet" />);
   await fireEvent(screen.getByLabelText('trend summary'), 'layout', { nativeEvent: { layout: { width: 200 } } });
   expect(screen.getByTestId('chart-line')).toBeTruthy();
+  expect(screen.getByTestId('chart-plot').props.bbWidth).toBe(200);
+});
+
+test('chart labels get more room at large system text sizes', async () => {
+  const window = Dimensions.get('window');
+  const spy = jest.spyOn(Dimensions, 'get').mockReturnValue({ ...window, fontScale: 2 });
+  await render(<LineChart points={series} format={kg} summary="trend summary" emptyText="nothing yet" />);
+  expect(StyleSheet.flatten(screen.getByTestId('chart-band-high').props.style).height).toBe(32);
+  expect(StyleSheet.flatten(screen.getByTestId('chart-band-low').props.style).height).toBe(32);
+  expect(StyleSheet.flatten(screen.getByText('120 kg').props.style).width).toBe(176);
+  spy.mockRestore();
 });
 
 test('line chart with one point shows the empty text', async () => {
