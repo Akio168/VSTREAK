@@ -93,6 +93,7 @@ export function GymHome() {
       )}
       <Button title="Browse exercises" variant="ghost" onPress={() => router.push(href('/gym/library'))} />
       <Button title="History" variant="ghost" onPress={() => router.push(href('/gym/history'))} />
+      <Button title="Progress" variant="ghost" onPress={() => router.push(href('/gym/progress'))} />
       <Button title="Body stats" variant="ghost" onPress={() => router.push(href('/body-stats'))} />
 
       {recent.length > 0 ? (

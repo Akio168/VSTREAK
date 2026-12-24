@@ -243,3 +243,9 @@ test('Start workout waits for the sessions to load', async () => {
   expect(screen.queryByText('Start workout')).toBeNull();
   expect(screen.getByText('Log a set')).toBeTruthy();
 });
+
+test('opens the Progress screen', async () => {
+  await render(<GymHome />);
+  await fireEvent.press(screen.getByText('Progress'));
+  expect(mockPush).toHaveBeenCalledWith('/gym/progress');
+});
