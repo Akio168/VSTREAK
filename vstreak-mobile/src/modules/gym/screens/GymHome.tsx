@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo } from 'react';
+import { Alert, AppState, Pressable, StyleSheet, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { href as coreHref } from '@/core/href';
 import { localDateString, resolveTimeZone } from '@/core/dates';
 import { useProfile } from '@/core/profile/profile';
@@ -42,13 +42,20 @@ export function GymHome() {
   const { start, finish, closeStale } = useWorkout();
   const active = useMemo(() => activeWorkout(sessions ?? []), [sessions]);
 
-  // Forgotten workouts are closed or discarded once, as soon as the data has loaded.
-  const closedStale = useRef(false);
+  // Forgotten workouts are closed or discarded whenever this screen gains focus (and once the data first
+  // arrives) and whenever the app returns to the foreground. closeStale is safe to call repeatedly.
+  const loaded = sessions !== undefined && history !== undefined;
+  useFocusEffect(
+    useCallback(() => {
+      if (loaded) closeStale();
+    }, [loaded, closeStale]),
+  );
   useEffect(() => {
-    if (closedStale.current || sessions === undefined || history === undefined) return;
-    closedStale.current = true;
-    closeStale();
-  }, [sessions, history, closeStale]);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') closeStale();
+    });
+    return () => subscription.remove();
+  }, [closeStale]);
 
   function onFinish() {
     if (!active) return;
