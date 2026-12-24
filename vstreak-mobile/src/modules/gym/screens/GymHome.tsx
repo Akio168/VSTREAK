@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { Alert, AppState, Pressable, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { href as coreHref } from '@/core/href';
 import { localDateString, resolveTimeZone } from '@/core/dates';
 import { useProfile } from '@/core/profile/profile';
 import { describePr } from '@/modules/gym/describe';
@@ -89,12 +88,12 @@ export function GymHome() {
       ) : (
         <>
           <Button title="Log a set" onPress={() => router.push(href('/gym/log'))} />
-          <Button title="Start workout" variant="ghost" onPress={() => void start()} />
+          {sessions !== undefined ? <Button title="Start workout" variant="ghost" onPress={() => void start()} /> : null}
         </>
       )}
       <Button title="Browse exercises" variant="ghost" onPress={() => router.push(href('/gym/library'))} />
       <Button title="History" variant="ghost" onPress={() => router.push(href('/gym/history'))} />
-      <Button title="Body stats" variant="ghost" onPress={() => router.push(coreHref('/body-stats'))} />
+      <Button title="Body stats" variant="ghost" onPress={() => router.push(href('/body-stats'))} />
 
       {recent.length > 0 ? (
         <Card>

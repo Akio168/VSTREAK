@@ -11,7 +11,14 @@ beforeEach(() => {
   jest.useFakeTimers();
   jest.setSystemTime(new Date('2026-12-21T12:00:00.000Z'));
 });
-afterEach(() => jest.useRealTimers());
+let setSpy: jest.SpyInstance | undefined;
+let clearSpy: jest.SpyInstance | undefined;
+afterEach(() => {
+  // Restore before leaving fake timers, or the spies would put the fake functions back.
+  setSpy?.mockRestore();
+  clearSpy?.mockRestore();
+  jest.useRealTimers();
+});
 
 test('returns the current time and ticks every interval', async () => {
   const { result } = await renderHook(() => useNow(1000));
@@ -24,14 +31,12 @@ test('returns the current time and ticks every interval', async () => {
 
 test('stops ticking after unmount', async () => {
   // React keeps its own timers under fake timers, so assert on the interval itself rather than the total count.
-  const setSpy = jest.spyOn(global, 'setInterval');
-  const clearSpy = jest.spyOn(global, 'clearInterval');
+  setSpy = jest.spyOn(global, 'setInterval');
+  clearSpy = jest.spyOn(global, 'clearInterval');
   const { unmount } = await renderHook(() => useNow(1000));
   expect(setSpy).toHaveBeenCalledTimes(1);
   const id = setSpy.mock.results[0].value;
   expect(clearSpy).not.toHaveBeenCalledWith(id);
   await unmount();
   expect(clearSpy).toHaveBeenCalledWith(id);
-  setSpy.mockRestore();
-  clearSpy.mockRestore();
 });

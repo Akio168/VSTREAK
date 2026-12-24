@@ -296,3 +296,11 @@ test('an existing set of an archived exercise can still be edited', async () => 
   await fireEvent.press(screen.getByText('Save changes'));
   expect(mockEditSet).toHaveBeenCalled();
 });
+
+test('an unknown setId cannot be used to log a new set to an archived exercise', async () => {
+  mockParams.mockReturnValue({ setId: 'bogus', exerciseId: 'bench' });
+  mockExercises.mockReturnValue({ data: [{ ...bench, archived: true }] });
+  await render(<QuickLog />);
+  expect(screen.queryByText('Save set')).toBeNull();
+  expect(screen.queryByText('Save changes')).toBeNull();
+});

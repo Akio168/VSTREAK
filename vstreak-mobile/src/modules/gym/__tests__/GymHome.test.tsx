@@ -236,3 +236,10 @@ test('archived exercises do not use up the five recent slots', async () => {
   expect(screen.queryByText('Ex 1')).toBeNull();
   expect(screen.queryByText('Ex 7')).toBeNull();
 });
+
+test('Start workout waits for the sessions to load', async () => {
+  mockSessions.mockReturnValue({ data: undefined });
+  await render(<GymHome />);
+  expect(screen.queryByText('Start workout')).toBeNull();
+  expect(screen.getByText('Log a set')).toBeTruthy();
+});

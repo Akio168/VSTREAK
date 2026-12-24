@@ -119,3 +119,12 @@ test('edit mode waits for the regions, then prefills once without overwriting ty
   expect(screen.getByLabelText('Name').props.value).toBe('Typed');
   expect(screen.getByTestId('level-chest').props.children).toBe('');
 });
+
+test('edit mode says so when the regions could not be loaded', async () => {
+  mockParams.mockReturnValue({ exerciseId: 'mine' });
+  mockRegions.mockReturnValue({ data: undefined, isError: true });
+  await render(<ExerciseForm />);
+  expect(screen.getByText('Could not load muscle regions. Go back and try again.')).toBeTruthy();
+  expect(screen.queryByText('Loading…')).toBeNull();
+  expect(screen.queryByText('Save changes')).toBeNull();
+});
