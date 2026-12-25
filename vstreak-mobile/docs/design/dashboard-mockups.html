@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VSTREAK dashboard directions</title>
+<style>
+  :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+  [data-theme="dark"]{--page:#161618;--bg:#000;--card:#1c1c1e;--fill:#2c2c2e;--text:#fff;--muted:#98989f;--sep:#38383a;--tint:#9d85ff;--tintBg:#7c5cff;--bar:rgba(22,22,23,.94);
+    --h0:#2c2c2e;--h1:#5c2b29;--h2:#96302a;--h3:#d03a31;--h4:#ff5a4f}
+  [data-theme="light"]{--page:#dcdce1;--bg:#f2f2f7;--card:#fff;--fill:#e9e9ee;--text:#000;--muted:#6c6c70;--sep:#d8d8dc;--tint:#5b3dd6;--tintBg:#6344e0;--bar:rgba(249,249,249,.94);
+    --h0:#e5e5ea;--h1:#ffd2ce;--h2:#ff968e;--h3:#f2483d;--h4:#b80f12}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--page);color:var(--text);padding:20px}
+  header{display:flex;gap:16px;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto 16px;flex-wrap:wrap}
+  h1{font-size:18px;font-weight:600}
+  header p{font-size:13px;color:var(--muted)}
+  .seg{display:flex;background:var(--fill);border-radius:9px;padding:2px}
+  .seg button{border:0;background:none;color:var(--text);font:600 13px inherit;font-family:inherit;padding:6px 18px;border-radius:7px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--card)}
+  main{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+  figure{width:375px}
+  figcaption{margin-bottom:8px;font-size:15px;font-weight:600}
+  figcaption span{display:block;font-weight:400;font-size:13px;color:var(--muted);min-height:34px}
+  .phone{width:375px;height:780px;background:var(--bg);border-radius:44px;border:1px solid var(--sep);overflow:hidden;position:relative}
+  .scroll{height:100%;overflow-y:auto;padding:54px 16px 110px;scrollbar-width:none}
+  .over{font-size:13px;font-weight:600;color:var(--muted)}
+  .large{font-size:34px;font-weight:700;letter-spacing:.2px;margin-bottom:12px}
+  .card{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .head{font-size:20px;font-weight:700;margin:20px 0 8px}
+  .title{font-size:17px;font-weight:600}
+  .sub{font-size:13px;color:var(--muted)}
+  .num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:28px;font-variant-numeric:tabular-nums}
+  .num small{font-size:15px;color:var(--muted);margin-left:3px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .list{background:var(--card);border-radius:12px;margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:8px 16px}
+  .row+.row{border-top:.5px solid var(--sep)}
+  .val{font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+  .val span{display:block;font-size:13px;color:var(--muted)}
+  .chev{color:var(--muted);margin-left:8px}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px;font-size:12px;color:var(--muted)}
+  .dot{width:36px;height:36px;border-radius:50%;margin:6px auto 0;display:grid;place-items:center;background:var(--fill);font-size:15px;color:var(--text)}
+  .dot.on{background:var(--tintBg);color:#fff;font-weight:600}
+  .dot.today{outline:2px solid var(--tint);outline-offset:2px}
+  .btn{display:block;width:100%;height:50px;border:0;border-radius:12px;background:var(--tintBg);color:#fff;font-size:17px;font-weight:600;font-family:inherit}
+  .body{display:flex;justify-content:center;gap:18px}
+  .body figure{width:auto;text-align:center;font-size:12px;color:var(--muted)}
+  .legend{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--muted);margin-top:10px}
+  .legend i{width:18px;height:8px;border-radius:2px}
+  .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:110px;margin-top:12px;border-bottom:1px solid var(--sep)}
+  .bars i{display:block;width:20px;margin:0 auto;border-radius:4px 4px 0 0;background:var(--tintBg)}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+  .track{height:6px;border-radius:3px;background:var(--fill);width:120px}
+  .track i{display:block;height:6px;border-radius:3px}
+  nav{position:absolute;inset:auto 0 0;height:84px;background:var(--bar);border-top:.5px solid var(--sep);display:grid;grid-template-columns:repeat(3,1fr);padding-top:8px;text-align:center;font-size:10px;font-weight:500;color:var(--muted)}
+  nav div:first-child{color:var(--tint)}
+  nav svg{display:block;margin:0 auto 3px}
+  footer{max-width:1200px;margin:20px auto 0;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Dashboard: three directions</h1><p>Sample data. Each phone scrolls.</p></div>
+  <div class="seg" role="group" aria-label="Appearance">
+    <button data-t="dark" aria-pressed="true">Dark</button><button data-t="light" aria-pressed="false">Light</button>
+  </div>
+</header>
+<main id="main"></main>
+<footer>Fonts render as SF Pro on an iPhone. The body figure is a first sketch of the layout, not final artwork.</footer>
+<script>
+// Muscle intensity this week, 0 (not trained) to 4 (hardest).
+const L={chest:4,delts:3,biceps:2,abs:1,quads:3,forearms:1,back:3,triceps:3,glutes:2,hams:1,calves:0,traps:2};
+const fill=m=>`fill="var(--h${L[m]??0})"`;
+const both=s=>s+`<g transform="translate(100 0) scale(-1 1)">${s}</g>`;
+function figure(view,h){
+  const base=`<circle cx="50" cy="16" r="11" fill="var(--h0)"/><rect x="46" y="27" width="8" height="7" fill="var(--h0)"/>`;
+  const side = view==='front' ? `
+    <path ${fill('traps')} d="M45 32 L33 39 L45 39 Z"/>
+    <path ${fill('delts')} d="M32 39 C22 39 19 47 20 57 L30 52 L35 41 Z"/>
+    <path ${fill('chest')} d="M49 41 L36 41 C31 49 32 58 40 62 C45 63 49 61 49 58 Z"/>
+    <path ${fill('biceps')} d="M20 59 L30 55 C31 66 28 76 24 82 L17 79 C17 71 18 65 20 59 Z"/>
+    <path ${fill('forearms')} d="M16 82 L24 85 C22 96 18 108 14 116 L9 114 C10 102 12 91 16 82 Z"/>
+    <path ${fill('abs')} d="M49 65 L41 66 C39 78 40 92 44 104 L49 107 Z"/>
+    <path fill="var(--h0)" d="M37 64 L39 66 C37 80 39 94 42 104 L35 108 C36 92 35 78 37 64 Z"/>
+    <path ${fill('quads')} d="M35 110 L48 111 C49 130 46 148 43 160 L35 160 C31 144 31 126 35 110 Z"/>
+    <path ${fill('calves')} d="M35 166 L43 166 C44 180 42 196 40 210 L36 210 C33 195 32 180 35 166 Z"/>`
+  : `
+    <path ${fill('traps')} d="M49 30 L45 32 L33 39 L49 58 Z"/>
+    <path ${fill('delts')} d="M32 39 C22 39 19 47 20 57 L30 52 L36 42 Z"/>
+    <path ${fill('back')} d="M35 45 L48 61 L48 93 C41 88 36 72 35 45 Z"/>
+    <path ${fill('triceps')} d="M20 59 L31 54 C31 66 28 76 24 82 L17 79 C17 71 18 65 20 59 Z"/>
+    <path ${fill('forearms')} d="M16 82 L24 85 C22 96 18 108 14 116 L9 114 C10 102 12 91 16 82 Z"/>
+    <path fill="var(--h0)" d="M41 90 L49 96 L49 104 L40 104 Z"/>
+    <path ${fill('glutes')} d="M49 107 L38 106 C32 112 33 124 39 128 C45 130 49 127 49 123 Z"/>
+    <path ${fill('hams')} d="M35 130 L48 131 C48 142 45 152 43 160 L35 160 C33 150 33 140 35 130 Z"/>
+    <path ${fill('calves')} d="M35 166 L43 166 C47 178 43 190 40 210 L36 210 C33 195 31 178 35 166 Z"/>`;
+  return `<figure><svg width="${h*100/214}" height="${h}" viewBox="0 0 100 214" role="img" aria-label="${view} muscle intensity">${base}${both(side)}</svg>${view==='front'?'Front':'Back'}</figure>`;
+}
+const body=h=>`<div class="body">${figure('front',h)}${figure('back',h)}</div>`;
+const legend=`<div class="legend">Less ${[1,2,3,4].map(i=>`<i style="background:var(--h${i})"></i>`).join('')} More</div>`;
+const chev='<span class="chev">›</span>';
+const row=(a,b,c,d)=>`<div class="row"><div><div class="title">${a}</div><div class="sub">${b}</div></div><div style="display:flex;align-items:center"><div class="val">${c}<span>${d}</span></div>${chev}</div></div>`;
+const prs=`<div class="list">${row('Bench press','Wednesday','82.5 kg × 5','+2.5 kg')}${row('Back squat','Monday','128 kg','est. 1RM, +4 kg')}${row('Pull-up','Today','11 reps','+1 rep')}</div>`;
+const week=`<div class="week">${['M','T','W','T','F','S','S'].map((d,i)=>`<div>${d}<div class="dot ${[0,2,4].includes(i)?'on':''} ${i===4?'today':''}">${21+i}</div></div>`).join('')}</div>`;
+const stat=(t,n,u,s)=>`<div class="card"><div class="sub">${t}</div><div class="num">${n}<small>${u}</small></div><div class="sub">${s}</div></div>`;
+const muscle=(n,v)=>`<div class="row" style="min-height:44px"><span>${n}</span><div class="track"><i style="width:${v*25}%;background:var(--h${v})"></i></div></div>`;
+const icon=p=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${p}</svg>`;
+const nav=`<nav><div>${icon('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')}Dashboard</div><div>${icon('<path d="M3 12h18M6 7v10M9 5v14M15 5v14M18 7v10"/>')}Gym</div><div>${icon('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>')}Settings</div></nav>`;
+const title=(over,t)=>`<div class="over">${over}</div><div class="large">${t}</div>`;
+
+const directions=[
+ ['A. Summary','Calm and list-based. Your week first, records next.',
+  title('FRIDAY 25 DECEMBER','Summary')+
+  `<div class="card">${week}<div class="sub" style="margin-top:12px">3 workouts this week</div></div>`+
+  `<div class="two">${stat('Calories','780',' kcal','approximate')}${stat('Working sets','46','','this week')}</div>`+
+  `<button class="btn">Start workout</button>`+
+  `<div class="head">Records this week</div>${prs}<div class="head">Muscles</div><div class="card">${body(200)}${legend}</div>`],
+ ['B. Body','The muscle map is the screen. Everything else supports it.',
+  title('21 – 27 DECEMBER','This week')+
+  `<div class="card">${body(300)}${legend}</div>`+
+  `<div class="list">${muscle('Chest',4)}${muscle('Shoulders',3)}${muscle('Back',3)}${muscle('Hamstrings',1)}${muscle('Calves',0)}</div>`+
+  `<button class="btn">Start workout</button>`+
+  `<div class="two" style="margin-top:12px">${stat('Workouts','3','','this week')}${stat('Calories','780',' kcal','approximate')}</div>`+
+  `<div class="head">Records this week</div>${prs}`],
+ ['C. Training','Numbers and progress first, for checking whether you are improving.',
+  title('WEEK 52','Training')+
+  `<div class="card"><div class="sub">Weight lifted this week</div><div class="num" style="font-size:40px">18,420<small>kg</small></div><div class="sub">1,240 kg more than last week</div>
+   <div class="bars">${[82,0,64,0,100,0,0].map(v=>`<i style="height:${v}%"></i>`).join('')}</div><div class="days">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}</div></div>`+
+  `<div class="head">Records</div>${prs}<button class="btn">Start workout</button>`+
+  `<div class="head">Muscles</div><div class="card">${body(180)}${legend}</div>`+
+  `<div class="two">${stat('Workouts','3','','this week')}${stat('Calories','780',' kcal','approximate')}</div>`],
+];
+document.getElementById('main').innerHTML=directions.map(([n,d,html])=>
+  `<figure><figcaption>${n}<span>${d}</span></figcaption><div class="phone"><div class="scroll">${html}</div>${nav}</div></figure>`).join('');
+const set=t=>{document.documentElement.dataset.theme=t;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>set(b.dataset.t));
+if(location.hash==='#light')set('light');
+</script>
+</body>
+</html>

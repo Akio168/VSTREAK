@@ -46,3 +46,7 @@ yarn-error.*
 .env.*
 !.env.example
 supabase/.temp/
+
+# downloaded exercise media (licence does not allow republishing it) and generated mockup data
+.media/
+docs/design/model/muscles.glb.js
