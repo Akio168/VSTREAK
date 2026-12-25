@@ -1,0 +1,20 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(18);
+
+select ok(
+  has_table_privilege('authenticated', 'public.' || t, 'select')
+    and has_table_privilege('authenticated', 'public.' || t, 'insert')
+    and has_table_privilege('authenticated', 'public.' || t, 'update'),
+  'authenticated can read and write ' || t
+)
+from unnest(array['profiles','exercises','exercise_regions','workout_sessions','gym_sets','body_measurements']) as t;
+
+select ok(not has_table_privilege('anon', 'public.' || t, 'select'), 'anon cannot read ' || t)
+from unnest(array['profiles','exercises','exercise_regions','workout_sessions','gym_sets','body_measurements']) as t;
+
+select ok(not has_table_privilege('authenticated', 'public.' || t, 'delete'), 'authenticated cannot delete from ' || t)
+from unnest(array['profiles','exercises','exercise_regions','workout_sessions','gym_sets','body_measurements']) as t;
+
+select * from finish();
+rollback;
