@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SystemUI from 'expo-system-ui';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
@@ -70,10 +71,13 @@ function Gate() {
 
 export default function RootLayout() {
   return (
-    <OfflineProvider>
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
-    </OfflineProvider>
+    // Needed by every gesture in the app, such as turning the 3D body.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <OfflineProvider>
+        <AuthProvider>
+          <Gate />
+        </AuthProvider>
+      </OfflineProvider>
+    </GestureHandlerRootView>
   );
 }

@@ -28,6 +28,8 @@ jest.mock('@/modules/gym/hooks/useWorkoutControls', () => ({
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezone: 'UTC', weight_unit: 'kg' } }) }));
 jest.mock('@/core/useNow', () => ({ useNow: () => new Date('2026-12-23T12:00:00.000Z') }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+// The 3D body has its own tests; here the flat figures stand for the map.
+jest.mock('@/ui/body/BodyMap', () => ({ BodyMap: require('@/ui/body/FlatBody').FlatBody }));
 
 // Wednesday 23 December 2026 is today.
 const day = (date: number, over: Partial<WeekDay> = {}): WeekDay => ({

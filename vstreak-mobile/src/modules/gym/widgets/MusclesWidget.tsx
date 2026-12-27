@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useMuscleWeek } from '@/modules/gym/hooks/useMuscleWeek';
 import type { MuscleIntensity } from '@/modules/gym/muscles';
 import { LoadingCard } from '@/modules/gym/widgets/LoadingCard';
-import { FlatBody } from '@/ui/body/FlatBody';
+import { BodyMap } from '@/ui/body/BodyMap';
 import { muscleGroupLabel, type MuscleGroup } from '@/ui/bodyGroups';
 import { Card } from '@/ui/Card';
 import { HeatLegend } from '@/ui/HeatLegend';
@@ -61,7 +61,7 @@ export function MusclesWidget() {
     <View style={styles.section}>
       <SectionHeader title="Muscles" />
       <Card>
-        <FlatBody levels={levels} selected={selected} onSelect={toggle} summary={bodySummary(list, picked)} />
+        <BodyMap levels={levels} selected={selected} onSelect={toggle} summary={bodySummary(list, picked)} />
         <HeatLegend />
         <Text
           accessibilityLiveRegion="polite"

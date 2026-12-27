@@ -44,6 +44,9 @@ export type Palette = {
   demoText: string;
   /** Muscle intensity, level 0 (not trained) to 4 (hardest). */
   heat: readonly [string, string, string, string, string];
+  /** Parts of the 3D body that no muscle group covers, and the bones and skin behind the muscles. */
+  bodyNeutral: string;
+  bodyBackdrop: string;
 };
 
 export const palettes: Record<Scheme, Palette> = {
@@ -61,6 +64,8 @@ export const palettes: Record<Scheme, Palette> = {
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#2C2C2E', '#5C2B29', '#96302A', '#D03A31', '#FF5A4F'],
+    bodyNeutral: '#3A3A3D',
+    bodyBackdrop: '#57575C',
   },
   light: {
     background: '#F2F2F7',
@@ -76,6 +81,8 @@ export const palettes: Record<Scheme, Palette> = {
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#E5E5EA', '#FFD2CE', '#FF968E', '#F2483D', '#B80F12'],
+    bodyNeutral: '#D6D6DB',
+    bodyBackdrop: '#C4C4CA',
   },
 };
 
