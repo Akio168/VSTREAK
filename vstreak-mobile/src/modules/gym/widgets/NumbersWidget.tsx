@@ -26,7 +26,7 @@ export function NumbersWidget() {
         {numbers.missing === 'all' ? (
           <Card style={styles.fill}>
             <Text variant="footnote" tone="muted">
-              Calories
+              Burned this week
             </Text>
             <Pressable
               accessibilityRole="link"
@@ -38,7 +38,7 @@ export function NumbersWidget() {
           </Card>
         ) : (
           <StatCard
-            label="Calories"
+            label="Burned this week"
             value={`${Math.round(numbers.kcal)} kcal`}
             note={numbers.missing === 'some' ? 'Some workouts are not counted' : 'approximate'}
           />

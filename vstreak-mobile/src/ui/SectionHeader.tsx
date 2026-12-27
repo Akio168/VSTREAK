@@ -24,8 +24,9 @@ export function SectionHeader({ title, action }: { title: string; action?: { lab
 }
 
 const useStyles = createStyles(() => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
-  title: { flex: 1 },
+  // At large text the action moves under the title instead of squeezing it.
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.sm },
+  title: { flexGrow: 1, flexShrink: 1 },
   action: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
 }));

@@ -152,6 +152,7 @@ describe('numbers', () => {
   test('shows approximate calories and the working sets', async () => {
     await render(<NumbersWidget />);
     expect(screen.getByText('780 kcal')).toBeTruthy();
+    expect(screen.getByText('Burned this week')).toBeTruthy();
     expect(screen.getByText('approximate')).toBeTruthy();
     expect(screen.getByText('46')).toBeTruthy();
   });
@@ -167,6 +168,7 @@ describe('numbers', () => {
     mockNumbers.mockReturnValue({ workingSets: 46, kcal: 0, missing: 'all' });
     await render(<NumbersWidget />);
     expect(screen.queryByText(/kcal/)).toBeNull();
+    expect(screen.getByText('Burned this week')).toBeTruthy();
     await fireEvent.press(screen.getByRole('link', { name: 'Add your bodyweight' }));
     expect(mockPush).toHaveBeenCalledWith('/body-stats');
   });
