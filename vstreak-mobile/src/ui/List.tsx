@@ -32,7 +32,9 @@ export function Chevron({ open = false }: { open?: boolean }) {
   );
 }
 
-function RowText({ title, subtitle, value }: { title: string; subtitle?: string; value?: string }) {
+type RowTextProps = { title: string; subtitle?: string; value?: string; note?: string | null };
+
+function RowText({ title, subtitle, value, note }: RowTextProps) {
   const styles = useStyles();
   return (
     <>
@@ -44,11 +46,21 @@ function RowText({ title, subtitle, value }: { title: string; subtitle?: string;
           </Text>
         ) : null}
       </View>
-      {value ? (
+      {!value ? null : note === undefined ? (
         <Text tone="muted" style={styles.value}>
           {value}
         </Text>
-      ) : null}
+      ) : (
+        // A figure with its explanation, as in a list of records.
+        <View style={styles.figure}>
+          <Text style={[styles.right, styles.numeric]}>{value}</Text>
+          {note ? (
+            <Text variant="footnote" tone="muted" style={styles.right}>
+              {note}
+            </Text>
+          ) : null}
+        </View>
+      )}
     </>
   );
 }
@@ -105,11 +117,14 @@ export function DisclosureRow({
   title,
   subtitle,
   value,
+  note,
   children,
 }: {
   title: string;
   subtitle?: string;
   value?: string;
+  /** A second line under the value. When given, even as null, the value is shown as a figure rather than muted. */
+  note?: string | null;
   children: ReactNode;
 }) {
   const styles = useStyles();
@@ -117,7 +132,7 @@ export function DisclosureRow({
   if (Children.toArray(children).length === 0) {
     return (
       <View accessible style={[styles.main, styles.disclosure, subtitle ? styles.tall : null]}>
-        <RowText title={title} subtitle={subtitle} value={value} />
+        <RowText title={title} subtitle={subtitle} value={value} note={note} />
       </View>
     );
   }
@@ -125,12 +140,12 @@ export function DisclosureRow({
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={spoken(title, subtitle, value)}
+        accessibilityLabel={spoken(title, subtitle, value, note ?? undefined)}
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((v) => !v)}
         style={({ pressed }) => [styles.main, styles.disclosure, subtitle ? styles.tall : null, pressed && styles.pressed]}
       >
-        <RowText title={title} subtitle={subtitle} value={value} />
+        <RowText title={title} subtitle={subtitle} value={value} note={note} />
         <Chevron open={open} />
       </Pressable>
       {open ? <View style={styles.content}>{children}</View> : null}
@@ -158,6 +173,9 @@ const useStyles = createStyles(({ colors }) => ({
   accessory: { paddingRight: theme.spacing.md },
   titles: { flex: 1 },
   value: { flexShrink: 1, maxWidth: '60%', textAlign: 'right' },
+  figure: { flexShrink: 1, maxWidth: '60%', alignItems: 'flex-end' },
+  right: { textAlign: 'right' },
+  numeric: { fontVariant: ['tabular-nums'] },
   open: { transform: [{ rotate: '90deg' }] },
   pressed: { backgroundColor: colors.fill },
   content: { paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.md, gap: theme.spacing.sm },
