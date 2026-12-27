@@ -22,7 +22,7 @@ export function List({ children }: { children: ReactNode }) {
   );
 }
 
-function Chevron({ open = false }: { open?: boolean }) {
+export function Chevron({ open = false }: { open?: boolean }) {
   const styles = useStyles();
   const { colors } = useTheme();
   return (
