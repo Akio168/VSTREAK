@@ -1,7 +1,7 @@
 # App Redesign Design: Appearance, Gym Tab, Dashboard, Muscle Map
 
 Date: 2026-12-27
-Status: approved direction, ready to build in three stages
+Status: approved; Stage 1 is built, Stages 2 and 3 are not
 Builds on: `2026-12-20-vstreak-mobile-design.md` (main design), `2026-12-21-gym-module-design.md` and `2026-12-21-gym-plan-b-design.md`. Where this document differs from them, this document wins; section 9 lists the differences.
 
 Approved mockups:
@@ -27,7 +27,7 @@ The app follows the system setting. There is no switch in Settings.
 - `userInterfaceStyle` becomes `automatic`. `expo-system-ui`, which Android needs for this in installed builds, is already a dependency. The Expo docs do not say whether Expo Go honours the setting, so this is the first thing checked on the phone.
 - `useTheme()` in `src/ui/theme.ts` reads React Native's `useColorScheme()` and returns the palette. No provider is needed. An unknown setting counts as dark.
 - `createStyles()` builds one style sheet per appearance and returns a hook. Static style sheets with colours in them cannot follow the setting, so all of them are converted. The old `theme.colors` object is deleted at the end of the conversion, so the type check finds anything missed.
-- Headers, the tab bar, the status bar, the navigation theme and the charts use the same palette. The splash screen gets a light and a dark background; Expo Go does not show it, so that part can only be checked in an installed build.
+- Headers, the tab bar, the status bar, the navigation theme and the charts use the same palette. The splash screen has its own dark-appearance background (`#000000`); in the light appearance it stays at the earlier navy (`#0B0F1A`). Expo Go does not show the splash screen, so it can only be checked in an installed build.
 
 ### Colours
 
