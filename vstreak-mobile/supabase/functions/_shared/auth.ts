@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { isTokenError } from './authError.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -35,6 +36,10 @@ export function serveUser(handle: (req: Request, admin: SupabaseClient, userId: 
 
     // Identify the caller from their own token; never trust a user id sent in the body.
     const { data, error } = await admin.auth.getUser(token);
+    if (error && !isTokenError(error)) {
+      console.error(`auth: ${error.name} ${error.status}`);
+      return json(500, { error: 'unavailable' });
+    }
     if (error || !data.user) return json(401, { error: 'unauthorized' });
     return handle(req, admin, data.user.id);
   });

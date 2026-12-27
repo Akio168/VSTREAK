@@ -1478,17 +1478,18 @@ export function useUpload() {
 The order matters: account deletion must handle files before any photo can be stored.
 
 - [ ] **Step 1: Review done.** Tasks 2 to 4 have been reviewed and their defects fixed.
-- [ ] **Step 2: Check the CLI.** `npx --no-install supabase --version` shows 3.8.0. `supabase/.temp` shows that the project is linked; confirm with the owner that it is the right one. Database commands need `--remote`; without it this version works on the local database. If it asks for the database password, the owner types it at the prompt. Deployments use `--use-api`, which bundles on the server and needs no Docker.
-- [ ] **Step 3: Look only.** `npx --no-install supabase migration list --remote` and `npx --no-install supabase db push --dry-run --remote`. Report every pending migration. `20261225000000_table_grants.sql` may be among them.
-- [ ] **Step 4 (approval): Push the migrations.** `npx --no-install supabase db push --remote`.
-- [ ] **Step 5 (approval): Deploy account deletion, directly afterwards.** `npx --no-install supabase functions deploy delete-account --use-api`.
-- [ ] **Step 6 (approval): Check the database rules** against the hosted database. Each test file runs in one transaction that ends in `rollback`, so nothing stays:
-  1. Prove that a failure shows: copy `ai_usage_test.sql` to a temporary file, change one expected value, and run it with `npx --no-install supabase db query --remote --file <file>`. It must end with an error.
-  2. Run `food_rls_test.sql`, `ai_usage_test.sql` and `table_grants_test.sql` in the same way. All must end without an error. `finish(true)` raises one if a check failed; also read the output for a "planned N tests but ran M" line.
-  3. Check that no `@test.com` user is left in Authentication.
+- [ ] **Step 2: Check the CLI.** `npx --no-install supabase --version` shows 3.8.0. Every hosted command below names the project with `--remote=nybjlajuyeoroqyzdbij`; confirm with the owner that it is the right one. Without `--remote` the database commands of this version work on the local database. If it asks for the database password, the owner types it at the prompt. Deployments use `--use-api`, which bundles on the server and needs no Docker. No command here has `--yes`: add it to a hosted write only after the owner has approved that step.
+- [ ] **Step 3: Look only.** `npx --no-install supabase migration list --remote=nybjlajuyeoroqyzdbij` and `npx --no-install supabase db push --dry-run --remote=nybjlajuyeoroqyzdbij`. Report every pending migration. `20261225000000_table_grants.sql` may be among them.
+- [ ] **Step 4 (approval): Push the migrations.** `npx --no-install supabase db push --remote=nybjlajuyeoroqyzdbij`.
+- [ ] **Step 5 (approval): Deploy account deletion, directly afterwards.** `npx --no-install supabase functions deploy delete-account --use-api --remote=nybjlajuyeoroqyzdbij`.
+- [ ] **Step 6 (approval, creates and deletes a test account): Check account deletion, directly after the deployment.** Create a throwaway account. In a temporary script outside the repository, sign in as it with the publishable key and upload a small JPEG to `<its user id>/test.jpg`. A file added in the dashboard would not belong to the user and would prove nothing. Call `delete-account` as that user: afterwards the file and the user are gone. Then upload to `<its user id>/late.jpg` with the same token: it must be refused.
+- [ ] **Step 7 (approval): Check the database rules** against the hosted database. Each test file runs in one transaction that ends in `rollback`, so nothing should stay:
+  1. Prove that a failure shows: copy `ai_usage_test.sql` to a temporary file, change one expected value, and run it with `npx --no-install supabase db query --remote=nybjlajuyeoroqyzdbij --file <file>`. It must end with an error.
+  2. Run `food_rls_test.sql`, `ai_usage_test.sql` and `table_grants_test.sql` in the same way. All must end without an error. `finish(true)` raises one if a check failed; also read the output for a "planned N tests but ran M" line. `table_grants_test.sql` also covers the older tables, so a failure there need not come from the food migrations.
+  3. After running them, also after a failed run, check that no `@test.com` user is left in Authentication.
 
   If the CLI cannot run several statements at once, use the dashboard's SQL editor with the same three steps. The alternative is `npx supabase test db` with Docker, which needs memory.
-- [ ] **Step 7: Gate C, by the owner alone:**
+- [ ] **Step 8: Gate C, by the owner alone:**
   1. Sign in at `https://platform.deepseek.com`, add a small balance, and turn off automatic top-up if it is offered.
   2. Look in the account settings for a choice about using data for training, and switch that off if it exists.
   3. Create an API key named `vstreak`. It is normally shown only once.
@@ -1496,11 +1497,10 @@ The order matters: account deletion must handle files before any photo can be st
   5. Say "the key is set". **Do not paste the key into a chat, a file or a terminal.** If that happens by accident, delete the key at DeepSeek and make a new one.
 
   The other secrets have working defaults and are not needed.
-- [ ] **Step 8 (approval): Deploy the estimate function.** `npx --no-install supabase functions deploy estimate-food --use-api`.
-- [ ] **Step 9: Check from outside.** A request without a token gets 401.
-- [ ] **Step 10 (approval, creates and deletes a test account): Check account deletion.** Create a throwaway account. In a temporary script outside the repository, sign in as it with the publishable key and upload a small JPEG to `<its user id>/test.jpg`. A file added in the dashboard would not belong to the user and would prove nothing. Call `delete-account` as that user: afterwards the file and the user are gone.
+- [ ] **Step 9 (approval): Deploy the estimate function.** `npx --no-install supabase functions deploy estimate-food --use-api --remote=nybjlajuyeoroqyzdbij`.
+- [ ] **Step 10: Check from outside.** A request without a token gets 401.
 
-**Undo:** `functions delete estimate-food` stops all estimates at once, as does removing the secret. Migrations are undone with a new migration, not by editing.
+**Undo:** `functions delete estimate-food --remote=nybjlajuyeoroqyzdbij` stops all estimates at once, as does removing the secret. Migrations are undone with a new migration, not by editing.
 
 ---
 
@@ -1819,9 +1819,9 @@ export async function requestEstimate(photos: string[], note: string): Promise<E
 
 | Unproven | Until |
 |---|---|
-| SQL: policies, grants, counter, bucket settings | Task 9, step 6 |
-| Both `index.ts` files: they need Deno and are not type-checked here | Task 9, steps 9 and 10 |
-| Running the SQL tests through `db query --remote` | Task 9, step 6 |
+| SQL: policies, grants, counter, bucket settings | Task 9, step 7 |
+| Both `index.ts` files: they need Deno and are not type-checked here | Task 9, steps 6 and 10 |
+| Running the SQL tests through `db query --remote` | Task 9, step 7 |
 | Images together with JSON output, quality, time, cost | Task 10 |
 | Metadata, orientation, camera, Android closing the app | Task 16 |
 | Permission texts: Expo Go shows its own | the first installed build |

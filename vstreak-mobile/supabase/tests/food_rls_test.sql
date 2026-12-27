@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('41111111-1111-1111-1111-111111111111', 'f1@test.com'),
@@ -63,6 +63,12 @@ select ok(
 
 delete from auth.users where id = '42222222-2222-2222-2222-222222222222';
 select is_empty($$select 1 from public.food_meals where user_id = '42222222-2222-2222-2222-222222222222'$$, 'deleting a user removes their meals');
+
+-- user 2's token is still valid after the account is gone
+set local role authenticated;
+set local request.jwt.claim.sub = '42222222-2222-2222-2222-222222222222';
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('food-photos', '42222222-2222-2222-2222-222222222222/late.jpg')$$, '42501', null, 'a deleted user cannot add a file');
+reset role;
 
 -- Raises an error if any check failed, so that a failure cannot be overlooked.
 select * from finish(true);
