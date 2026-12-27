@@ -38,7 +38,15 @@
         }
       ],
       "expo-secure-store",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "VSTREAK uses the camera to photograph your meals.",
+          "photosPermission": "VSTREAK uses the photos you choose to estimate your meals.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
