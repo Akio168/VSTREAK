@@ -29,3 +29,40 @@ test('clears queued write mutations from the mutation cache', async () => {
   expect(client.getMutationCache().getAll()).toHaveLength(0);
   onlineManager.setOnline(true);
 });
+
+const persisterThat = (removeClient: () => Promise<void>) => ({ removeClient: jest.fn(removeClient) });
+
+test('removes local files after the caches', async () => {
+  const client = new QueryClient();
+  client.setQueryData(['food'], 1);
+  const persister = persisterThat(async () => undefined);
+  const clearFiles = jest.fn(() => {
+    expect(client.getQueryData(['food'])).toBeUndefined();
+    expect(persister.removeClient).toHaveBeenCalled();
+  });
+
+  await clearUserData(client, persister, clearFiles);
+
+  expect(clearFiles).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  [
+    'throws',
+    () => {
+      throw new Error('x');
+    },
+  ],
+  ['rejects', () => Promise.reject(new Error('x'))],
+])('signing out still succeeds when removing files %s', async (_name, clearFiles) => {
+  await expect(clearUserData(new QueryClient(), persisterThat(async () => undefined), clearFiles)).resolves.toBeUndefined();
+});
+
+test('removes local files even when the persisted copy cannot be removed', async () => {
+  const persister = persisterThat(() => Promise.reject(new Error('storage')));
+  const clearFiles = jest.fn();
+
+  await expect(clearUserData(new QueryClient(), persister, clearFiles)).rejects.toThrow('storage');
+
+  expect(clearFiles).toHaveBeenCalledTimes(1);
+});

@@ -4,6 +4,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { QueryClient, onlineManager } from '@tanstack/react-query';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { registerFileWriteDefaults } from '@/core/offline/files';
 import { isOnline, serializePersistedClient, shouldPersistMutation } from '@/core/offline/persistOptions';
 import { registerWriteDefaults } from '@/core/offline/writes';
 
@@ -18,6 +19,7 @@ export function createAppQueryClient(): QueryClient {
     },
   });
   registerWriteDefaults(client);
+  registerFileWriteDefaults(client);
   return client;
 }
 

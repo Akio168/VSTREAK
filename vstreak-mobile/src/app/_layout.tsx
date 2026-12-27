@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SystemUI from 'expo-system-ui';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
+import { clearLocalFiles } from '@/core/offline/clearLocalFiles';
 import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
 import { headerOptions } from '@/ui/headerOptions';
@@ -40,10 +41,10 @@ function Gate() {
     if (status !== 'loading') SplashScreen.hide();
   }, [status]);
 
-  // Wipe cached data and queued writes whenever nobody is signed in, but only after persisted
+  // Wipe cached data, local files and queued writes whenever nobody is signed in, but only after persisted
   // mutations have been restored, so a clear can never run before they hydrate.
   useEffect(() => {
-    if (status === 'signedOut' && !isRestoring) clearUserData(queryClient, persister).catch(() => {});
+    if (status === 'signedOut' && !isRestoring) clearUserData(queryClient, persister, clearLocalFiles).catch(() => {});
   }, [status, isRestoring, queryClient]);
 
   return (
