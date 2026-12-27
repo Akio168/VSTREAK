@@ -1,5 +1,8 @@
 import type { ComponentType } from 'react';
 
+/** Third-party material that must be credited. Settings lists them. */
+export type ModuleCredit = { text: string; url: string };
+
 export type ModuleManifest = {
   /** Unique, stable id, for example "gym". */
   id: string;
@@ -11,6 +14,7 @@ export type ModuleManifest = {
   tabOrder: number;
   DashboardWidget?: ComponentType;
   widgetOrder?: number;
+  credits?: readonly ModuleCredit[];
 };
 
 export function createRegistry(manifests: readonly ModuleManifest[]) {
@@ -23,9 +27,12 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
     routes.add(m.route);
   }
 
+  const tabs = (): ModuleManifest[] => [...manifests].sort((a, b) => a.tabOrder - b.tabOrder);
+
   return {
     all: (): ModuleManifest[] => [...manifests],
-    tabs: (): ModuleManifest[] => [...manifests].sort((a, b) => a.tabOrder - b.tabOrder),
+    tabs,
+    credits: (): ModuleCredit[] => tabs().flatMap((m) => m.credits ?? []),
     widgets: (): ModuleManifest[] =>
       manifests.filter((m) => m.DashboardWidget).sort((a, b) => (a.widgetOrder ?? 0) - (b.widgetOrder ?? 0)),
   };

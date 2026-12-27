@@ -25,6 +25,18 @@ test('widgets include only modules with a widget, sorted by widgetOrder', () => 
   expect(r.widgets().map((m) => m.id)).toEqual(['c', 'a']);
 });
 
+test('credits joins the entries of all modules in tab order', () => {
+  const first = { text: 'First', url: 'https://first.example' };
+  const second = { text: 'Second', url: 'https://second.example' };
+  const third = { text: 'Third', url: 'https://third.example' };
+  const r = createRegistry([
+    base({ id: 'b', route: 'b', tabOrder: 2, credits: [third] }),
+    base({ id: 'c', route: 'c', tabOrder: 3 }),
+    base({ id: 'a', route: 'a', tabOrder: 1, credits: [first, second] }),
+  ]);
+  expect(r.credits()).toEqual([first, second, third]);
+});
+
 test('rejects duplicate ids', () => {
   expect(() => createRegistry([base({ id: 'a', route: 'a' }), base({ id: 'a', route: 'b' })])).toThrow(
     'Duplicate module id: a',
@@ -41,4 +53,5 @@ test('an empty registry is valid', () => {
   const r = createRegistry([]);
   expect(r.tabs()).toEqual([]);
   expect(r.widgets()).toEqual([]);
+  expect(r.credits()).toEqual([]);
 });
