@@ -24,10 +24,12 @@ export function discardPhotos(photos: readonly { uri: string }[]): void {
 
 /**
  * Deletes the picker's own copies, which are the originals and may hold the location. The whole folder goes too,
- * with any capture left over from a time the app was closed. Nothing outside the cache is ever touched.
+ * with any capture left over from a time the app was closed. Pass only what the picker returned: on both systems
+ * that is always a file it wrote itself, never the one in the photo library. Its folder is not compared with
+ * ours, because the two come from different native modules and need not spell it the same way.
  */
 export function discardOriginals(assets: readonly { uri: string }[]): void {
-  discardPhotos(assets.filter(({ uri }) => uri.startsWith(Paths.cache.uri)));
+  discardPhotos(assets.filter(({ uri }) => uri.startsWith('file:')));
   remove(pickerFolder);
 }
 

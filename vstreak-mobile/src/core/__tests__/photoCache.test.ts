@@ -27,11 +27,12 @@ test("discards the picker's originals, with anything else it left behind", () =>
   expect(leftover.exists).toBe(false);
 });
 
-test('never deletes a file outside the cache', () => {
-  const library = new File(Paths.document, 'library.jpg');
-  library.create({ overwrite: true });
-  discardOriginals([{ uri: library.uri }]);
-  expect(library.exists).toBe(true);
+test('deletes an original wherever the picker wrote it', () => {
+  // Not under `Paths.cache`, as when the two native modules disagree about the folder.
+  const elsewhere = new File(Paths.document, 'picked.jpg');
+  elsewhere.create({ overwrite: true });
+  discardOriginals([{ uri: elsewhere.uri }]);
+  expect(elsewhere.exists).toBe(false);
 });
 
 test('clears every folder that holds photos', () => {
