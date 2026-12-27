@@ -1,4 +1,4 @@
-import { MutationObserver, QueryClient, dehydrate, hydrate, onlineManager } from '@tanstack/react-query';
+import { MutationObserver, QueryClient, QueryObserver, dehydrate, hydrate, onlineManager } from '@tanstack/react-query';
 import { Directory, File, Paths } from 'expo-file-system';
 import {
   FILE_WRITE_KEY,
@@ -45,6 +45,8 @@ function appClient() {
 }
 const send = (client: QueryClient, variables: UploadRequest = request) =>
   new MutationObserver<void, Error, UploadRequest>(client, { mutationKey: FILE_WRITE_KEY }).mutate(variables);
+
+const settled = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -176,6 +178,52 @@ describe('the queue', () => {
     expect(upsert).toHaveBeenCalledTimes(1);
   });
 
+  describe('refreshing does not wait for uploads', () => {
+    const write = (client: QueryClient) =>
+      new MutationObserver<void, Error, WriteRequest>(client, { mutationKey: WRITE_KEY }).mutate({
+        table: 'food_meals',
+        row: { id: 'm' },
+      });
+
+    test('resuming waits for the row writes only', async () => {
+      await stage();
+      upload.mockReturnValue(new Promise(() => undefined));
+      onlineManager.setOnline(false);
+      const client = appClient();
+      void send(client);
+      void write(client);
+      await settled();
+      onlineManager.setOnline(true);
+
+      await client.resumePausedMutations();
+
+      expect(upload).toHaveBeenCalledTimes(1);
+      expect(upsert).toHaveBeenCalledTimes(1);
+    });
+
+    test('a stale query is refetched on reconnect while an upload hangs', async () => {
+      await stage();
+      upload.mockReturnValue(new Promise(() => undefined));
+      const client = appClient();
+      client.mount();
+      let version = 0;
+      const observer = new QueryObserver(client, { queryKey: ['meals'], queryFn: async () => ++version, staleTime: 0 });
+      const unsubscribe = observer.subscribe(() => undefined);
+      await settled();
+      onlineManager.setOnline(false);
+      void send(client);
+      await settled();
+
+      onlineManager.setOnline(true);
+      await settled();
+
+      expect(upload).toHaveBeenCalledTimes(1);
+      expect(client.getQueryData(['meals'])).toBe(2);
+      unsubscribe();
+      client.unmount();
+    });
+  });
+
   test('an upload whose local copy was discarded sends nothing', async () => {
     await stage();
     onlineManager.setOnline(false);
@@ -213,6 +261,7 @@ describe('the queue', () => {
     expect(upload).not.toHaveBeenCalled();
     onlineManager.setOnline(true);
     await after.resumePausedMutations();
+    await settled();
 
     expect(upload).toHaveBeenCalledTimes(1);
     expect(upsert).not.toHaveBeenCalled();
