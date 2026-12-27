@@ -1,4 +1,4 @@
-import type { Exercise, GymSet } from '@/modules/gym/types';
+import type { Equipment, Exercise, GymSet } from '@/modules/gym/types';
 
 const EQUIPMENT_LABEL: Record<Exercise['equipment'], string> = {
   free_weight: 'free weight',
@@ -12,10 +12,35 @@ export function equipmentLabel(equipment: Exercise['equipment']): string {
   return EQUIPMENT_LABEL[equipment];
 }
 
-/** Case-insensitive match on the name or equipment label. An empty query returns everything. Sorted by name. */
-export function filterExercises(exercises: readonly Exercise[], query: string): Exercise[] {
+export type EquipmentFilter = 'all' | Equipment;
+
+const FILTERS: readonly { value: EquipmentFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'free_weight', label: 'Free weights' },
+  { value: 'machine', label: 'Machines' },
+  { value: 'cable', label: 'Cables' },
+  { value: 'bodyweight', label: 'Bodyweight' },
+  { value: 'other', label: 'Other' },
+];
+
+/** The filter chips. "Other" is offered only while a non-archived exercise has that equipment. */
+export function equipmentFilters(exercises: readonly Exercise[]): { value: EquipmentFilter; label: string }[] {
+  const hasOther = exercises.some((e) => !e.archived && e.equipment === 'other');
+  return FILTERS.filter((f) => f.value !== 'other' || hasOther);
+}
+
+/**
+ * Case-insensitive match on the name or equipment label, within the chosen equipment. An empty query with 'all'
+ * returns everything. Sorted by name.
+ */
+export function filterExercises(
+  exercises: readonly Exercise[],
+  query: string,
+  equipment: EquipmentFilter = 'all',
+): Exercise[] {
   const q = query.trim().toLowerCase();
   return exercises
+    .filter((e) => equipment === 'all' || e.equipment === equipment)
     .filter((e) => q === '' || e.name.toLowerCase().includes(q) || EQUIPMENT_LABEL[e.equipment].includes(q))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

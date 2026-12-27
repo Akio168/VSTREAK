@@ -1,3 +1,20 @@
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function parse(localDate: string): [number, number, number] {
@@ -48,4 +65,16 @@ export function weekRange(localDate: string): { start: string; end: string } {
 export function resolveTimeZone(profileTimeZone: string | undefined | null): string {
   if (profileTimeZone && isValidTimeZone(profileTimeZone)) return profileTimeZone;
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/** "Today", "Yesterday", a weekday within the last week, otherwise the date, with the year if it differs from today's. */
+export function dayLabel(localDate: string, today: string): string {
+  const [y, m, d] = parse(localDate);
+  const [ty, tm, td] = parse(today);
+  const daysAgo = (Date.UTC(ty, tm - 1, td) - Date.UTC(y, m - 1, d)) / DAY_MS;
+  if (daysAgo === 0) return 'Today';
+  if (daysAgo === 1) return 'Yesterday';
+  if (daysAgo > 1 && daysAgo < 7) return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const date = `${d} ${MONTHS[m - 1]}`;
+  return y === ty ? date : `${date} ${y}`;
 }

@@ -1,4 +1,4 @@
-import { filterExercises, lastSetFor, recentExerciseIds } from '@/modules/gym/exercises';
+import { equipmentFilters, filterExercises, lastSetFor, recentExerciseIds } from '@/modules/gym/exercises';
 import type { Exercise, GymSet } from '@/modules/gym/types';
 
 const ex = (id: string, name: string, equipment: Exercise['equipment'] = 'free_weight'): Exercise => ({
@@ -59,4 +59,23 @@ test('recentExerciseIds skips excluded exercises before applying the limit', () 
   const at = (id: string, exerciseId: string, performedAt: string) => ({ id, exerciseId, performedAt }) as GymSet;
   const sets = [at('a', '1', '2026-12-22T10:00:00Z'), at('b', '2', '2026-12-21T10:00:00Z'), at('c', '3', '2026-12-20T10:00:00Z')];
   expect(recentExerciseIds(sets, 2, new Set(['1']))).toEqual(['2', '3']);
+});
+
+test('the equipment filter and the search combine', () => {
+  expect(filterExercises(exercises, 'press', 'machine').map((e) => e.id)).toEqual(['2']);
+  expect(filterExercises(exercises, '', 'cable').map((e) => e.id)).toEqual(['4']);
+  expect(filterExercises(exercises, 'press', 'all')).toEqual(filterExercises(exercises, 'press'));
+});
+
+test('equipmentFilters offers the four standard chips, and Other only for a non-archived exercise', () => {
+  const standard = [
+    { value: 'all', label: 'All' },
+    { value: 'free_weight', label: 'Free weights' },
+    { value: 'machine', label: 'Machines' },
+    { value: 'cable', label: 'Cables' },
+    { value: 'bodyweight', label: 'Bodyweight' },
+  ];
+  expect(equipmentFilters(exercises)).toEqual(standard);
+  expect(equipmentFilters([{ ...ex('5', 'Sled', 'other'), archived: true }])).toEqual(standard);
+  expect(equipmentFilters([ex('5', 'Sled', 'other')])).toEqual([...standard, { value: 'other', label: 'Other' }]);
 });

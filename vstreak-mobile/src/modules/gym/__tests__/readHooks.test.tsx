@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useExercises } from '@/modules/gym/hooks/useExercises';
 import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
 import { useGymSessions } from '@/modules/gym/hooks/useGymSessions';
+import { useRegionMap } from '@/modules/gym/hooks/useRegionMap';
 import { supabase } from '@/core/supabase/client';
 
 jest.mock('@/core/supabase/client', () => ({ supabase: { from: jest.fn() } }));
@@ -85,4 +86,18 @@ test('useGymSessions loads non-deleted sessions', async () => {
   expect(from).toHaveBeenCalledWith('workout_sessions');
   expect(builder.is).toHaveBeenCalledWith('deleted_at', null);
   expect(result.current.data![0]).toMatchObject({ id: 's', mode: 'manual', endedAt: null });
+});
+
+test('useRegionMap pages through every non-deleted region in a stable order', async () => {
+  const firstPage = Array.from({ length: 1000 }, (_, i) => ({ exercise_id: `e${i}`, region: 'chest', weight: '1.00' }));
+  const builder = chain([firstPage, [{ exercise_id: 'e0', region: 'triceps', weight: '0.50' }]]);
+  from.mockReturnValue(builder);
+  const { result } = await renderHook(() => useRegionMap(), { wrapper: wrapper() });
+  await waitFor(() => expect(result.current.data).toBeDefined());
+  expect(from).toHaveBeenCalledWith('exercise_regions');
+  expect(builder.select).toHaveBeenCalledWith('exercise_id,region,weight');
+  expect(builder.is).toHaveBeenCalledWith('deleted_at', null);
+  expect(builder.order.mock.calls.slice(0, 2)).toEqual([['exercise_id'], ['region']]);
+  expect(builder.range.mock.calls).toEqual([[0, 999], [1000, 1999]]);
+  expect(result.current.data!.e0).toEqual([{ region: 'chest', weight: 1 }, { region: 'triceps', weight: 0.5 }]);
 });

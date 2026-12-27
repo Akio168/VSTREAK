@@ -119,6 +119,19 @@ export function weeklyPrs(analyses: Iterable<SetAnalysis>, range: { start: strin
   return events.sort((a, b) => (a.localDate < b.localDate ? 1 : a.localDate > b.localDate ? -1 : 0));
 }
 
+/** The working set with the most weight; more reps break a tie. Sets without weight do not count. */
+export function heaviestSet(sets: readonly GymSet[]): { weightKg: number; reps: number } | null {
+  let best: { weightKg: number; reps: number } | null = null;
+  for (const s of sets) {
+    const weightKg = weightOf(s);
+    if (s.isWarmup || weightKg <= 0) continue;
+    if (best === null || weightKg > best.weightKg || (weightKg === best.weightKg && s.reps > best.reps)) {
+      best = { weightKg, reps: s.reps };
+    }
+  }
+  return best;
+}
+
 export type ExerciseSummary = {
   bestE1rm: number | null;
   repMaxes: { reps: number; weightKg: number }[];

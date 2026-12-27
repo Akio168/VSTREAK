@@ -3,6 +3,7 @@ import {
   analyzeExercise,
   estimatedOneRepMax,
   exerciseSummary,
+  heaviestSet,
   weeklyPrs,
   type SetAnalysis,
 } from '@/modules/gym/pr';
@@ -302,5 +303,27 @@ describe('weeklyPrs (range edges)', () => {
     const analyses = analyzeExercise('weighted', [a, b, c]);
     const inRange = weeklyPrs(analyses, { start: '2026-01-01', end: '2026-01-07' });
     expect(inRange.map((p) => p.setId)).toEqual(['b', 'b']);
+  });
+});
+
+describe('heaviestSet', () => {
+  test('takes the most weight, then the most reps', () => {
+    const sets = [set({ weightKg: 90, reps: 12 }), set({ weightKg: 100, reps: 3 }), set({ weightKg: 100, reps: 5 })];
+    expect(heaviestSet(sets)).toEqual({ weightKg: 100, reps: 5 });
+  });
+
+  test('ignores warm-ups and sets without weight', () => {
+    const sets = [
+      set({ weightKg: 140, reps: 1, isWarmup: true }),
+      set({ weightKg: null, reps: 20 }),
+      set({ weightKg: 0, reps: 25 }),
+      set({ weightKg: 60, reps: 8 }),
+    ];
+    expect(heaviestSet(sets)).toEqual({ weightKg: 60, reps: 8 });
+  });
+
+  test('is null when no set qualifies', () => {
+    expect(heaviestSet([])).toBeNull();
+    expect(heaviestSet([set({ weightKg: null, reps: 10 }), set({ weightKg: 80, reps: 5, isWarmup: true })])).toBeNull();
   });
 });
