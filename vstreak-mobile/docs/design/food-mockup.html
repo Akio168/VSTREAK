@@ -193,7 +193,7 @@ function foodRow(i, { open, error = {}, big, blank, editable = true } = {}) {
     <span class="grow">
       <span class="t">${blank ? 'New food' : i.name}</span>
       ${blank ? '' : `<br><span class="foot muted">${i.portion}</span>
-      <br><span class="t">${fmt(i.kcal)} kcal</span>${i.est ? ' <span class="foot muted">estimated</span>' : ''}
+      <br><span class="t">${error.kcal ? '–' : fmt(i.kcal)} kcal</span>${i.est && !error.kcal ? ' <span class="foot muted">estimated</span>' : ''}
       <br><span class="foot muted">${macroLine(i)}</span>`}
       ${!open && (error.name || error.kcal) ? `<br><span class="cap danger">${error.name || error.kcal}</span>` : ''}
     </span>${editable ? chev : ''}</button>`;
@@ -226,8 +226,8 @@ function totalCard(title, items, { big, spokenTitle } = {}) {
 function mealRow(m, i) {
   const t = totals(m.items);
   return `<button class="row tall">${m.photos ? pic(i, 56) : `<span class="pic gone" style="width:56px;height:56px">${svg(ICON.food)}</span>`}
-    <span class="grow"><span class="t">${names(m.items)}</span><br><span class="foot muted">${m.time}${t.est ? ' · estimated' : ''} · ${t.missing.includes('p') ? 'at least ' : ''}${t.p} g protein</span></span>
-    <span class="t right" style="flex:none">${fmt(t.kcal)} kcal</span>${chev}</button>`;
+    <span class="grow"><span class="t">${names(m.items)}</span><br><span class="foot muted">${m.time} · ${t.missing.includes('p') ? 'at least ' : ''}${t.p} g protein</span></span>
+    <span class="right" style="flex:none"><span class="t">${fmt(t.kcal)} kcal</span>${t.est ? '<br><span class="foot muted">estimated</span>' : ''}</span>${chev}</button>`;
 }
 
 /* ---------- Dashboard section ---------- */
@@ -287,10 +287,10 @@ function foodHome(state) {
 }
 
 /* Add meal: the photos, the note and what is below them. */
-function photos(count, removable = true) {
-  const thumbs = Array.from({ length: count }, (_, i) => `<div class="ph">${pic(i)}${removable ? `<button aria-label="Remove photo ${i + 1}"><span>×</span></button>` : ''}</div>`).join('');
+function photos(count, removable = true, busy = false) {
+  const thumbs = Array.from({ length: count }, (_, i) => `<div class="ph">${pic(i)}${removable && !busy ? `<button aria-label="Remove photo ${i + 1}"><span>×</span></button>` : ''}</div>`).join('');
   const add = count >= 4 ? `<div class="foot muted">4 of 4 photos</div>`
-    : `<div class="two">${btn('Camera', 'ghost')}${btn('Library', 'ghost')}</div>`;
+    : `<div class="two">${btn('Camera', 'ghost', busy ? 'disabled' : '')}${btn('Library', 'ghost', busy ? 'disabled' : '')}</div>`;
   return card(`<div class="label">Photos</div>${count ? `<div class="strip" style="padding-top:6px">${thumbs}</div>` : '<div class="foot muted">Up to 4: the meal from another angle, or a label.</div>'}${removable ? add : ''}`);
 }
 const NOTE = 'Cooked in two spoons of oil';
@@ -304,7 +304,7 @@ function addMeal(kind) {
     four: `${photos(4)}${noteField(NOTE)}<div class="stack">${btn('Estimate')}${link('Enter it myself', 'mid')}</div>`,
     denied: `${photos(0)}${card('<div class="t">Camera access is off. Turn it on in Settings, or choose a photo instead.</div>' + link('Open Settings'))}${noteField('')}<div class="stack">${btn('Estimate', '', 'disabled')}${link('Enter it myself', 'mid')}</div>`,
     typing: `${photos(0)}${noteField('')}${blankForm()}`,
-    busy: `${photos(2)}${noteField(NOTE)}${card(`<div class="spin"></div><div class="headline center" aria-live="polite">Estimating…</div><div class="foot muted center">This can take 15 seconds or more.</div>${btn('Cancel', 'ghost')}`)}`,
+    busy: `${photos(2, true, true)}${noteField(NOTE).replace('<textarea ', '<textarea readonly style="opacity:.5" ')}${card(`<div class="spin"></div><div class="headline center" aria-live="polite">Estimating…</div><div class="foot muted center">This can take 15 seconds or more.</div>${btn('Cancel', 'ghost')}`)}`,
   }[kind];
   return screen({ title: 'Add meal', body: b });
 }
@@ -347,13 +347,15 @@ const noticeScreen = () => addMeal('four') + `<div class="dim"><div class="sheet
 /* Saved meal */
 const saved = [rice, chicken, salad];
 function mealDetail(state) {
-  const pics = state === 'gone'
+  const typed = state === 'typed';
+  const items = typed ? DAY[0].items : saved;
+  const pics = typed ? '' : state === 'gone'
     ? `<div class="two">${[0, 1].map(() => '<div class="gone" style="height:150px">Photo not available</div>').join('')}</div>`
     : `<div class="two" style="flex-direction:row">${[0, 1].map(i => `<div>${pic(i, 165)}</div>`).join('')}</div>`;
-  const rows = saved.map(i => `<div>${foodRow(i, { editable: false }).replace(/<\/?button[^>]*>/g, m => (m.startsWith('</') ? '</div>' : '<div class="row">'))}</div>`);
-  return screen({ title: 'Meal', body: `<div class="t muted">Today, 12:40</div>${pics}
-    <div class="foot muted">Note: ${NOTE}</div>
-    ${totalCard('Meal total', saved)}
+  const rows = items.map(i => `<div>${foodRow(i, { editable: false }).replace(/<\/?button[^>]*>/g, m => (m.startsWith('</') ? '</div>' : '<div class="row">'))}</div>`);
+  return screen({ title: 'Meal', body: `<div class="t muted">Today, ${typed ? DAY[0].time : DAY[1].time}</div>${pics}
+    ${typed ? '' : `<div class="foot muted">Note: ${NOTE}</div>`}
+    ${totalCard('Meal total', items)}
     <div class="stack">${sh('Foods')}${list(rows)}</div>
     <div class="stack">${btn('Edit', 'ghost')}${btn('Delete', 'dangerb')}</div>` });
 }
@@ -419,7 +421,7 @@ const SECTIONS = [
     phone('Enter it myself', 'The same form, one empty food open', addMeal('typing')),
   ]],
   ['Estimating', 'No progress bar or percentage: the time is not known.', [
-    phone('Waiting', 'Photos and note stay in view; Cancel keeps them', addMeal('busy')),
+    phone('Waiting', 'Photos and note stay in view but cannot be changed; Cancel keeps them', addMeal('busy')),
   ]],
   ['Result', 'Each food is closed to one summary and opens to its six fields. "Estimated" goes away once a number is changed (here: chicken).', [
     phone('One food open', 'Fried rice', resultScreen({ variant: 'open' })),
@@ -428,7 +430,7 @@ const SECTIONS = [
     phone('Estimate again', 'Asks before it replaces foods', alertOver(resultScreen({ variant: 'closed' }), 'Replace these foods?', 'The new estimate replaces the foods in this meal, with your changes.', 'Replace')),
     phone('Leaving without saving', '', alertOver(resultScreen({ variant: 'closed' }), 'Discard this meal?', 'It has not been saved.', 'Discard')),
   ]],
-  ['Result at the largest text size', 'iOS accessibility size 5 (font scale 3.571). Above 1.3 the number fields and totals stack to one column. The phone scrolls; the header and tab bar do not grow.', [
+  ['Result at the largest text size', 'iOS accessibility size 5 (font scale 3.571). Above 1.3 the number fields and totals stack to one column. The phone scrolls. The header and tab bar are drawn at their normal size.', [
     phone('Foods closed', '', resultScreen({ variant: 'closed', big: true }), { big: true }),
     phone('One food open', '', resultScreen({ variant: 'open', big: true }), { big: true }),
   ]],
@@ -445,6 +447,7 @@ const SECTIONS = [
   ]],
   ['Saved meal', 'Tapping a meal row opens it. Editing changes the note and the foods; photos cannot be changed and there is no estimate.', [
     phone('Meal', '', mealDetail('full')),
+    phone('Typed meal', 'No photo and no note. Unknown nutrients show a dash, read aloud as "not known"', mealDetail('typed')),
     phone('Photo not available', 'Its upload failed on another phone', mealDetail('gone')),
     phone('Edit', 'The one addition to the approved design', mealEdit()),
     phone('Delete', 'Says that the photos go too', alertOver(mealDetail('full'), 'Delete this meal?', 'The meal and its photos are deleted.', 'Delete')),
