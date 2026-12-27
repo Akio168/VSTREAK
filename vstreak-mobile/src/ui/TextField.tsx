@@ -1,6 +1,6 @@
-import { StyleSheet, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { TextInput, View, type KeyboardTypeOptions } from 'react-native';
 import { Text } from '@/ui/Text';
-import { theme } from '@/ui/theme';
+import { createStyles, theme, useTheme } from '@/ui/theme';
 
 type Props = {
   label?: string;
@@ -13,6 +13,8 @@ type Props = {
 };
 
 export function TextField({ label, value, onChangeText, placeholder, keyboardType, error, accessibilityLabel }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.wrap}>
       {label ? (
@@ -25,7 +27,7 @@ export function TextField({ label, value, onChangeText, placeholder, keyboardTyp
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={theme.colors.textMuted}
+        placeholderTextColor={colors.textMuted}
         keyboardType={keyboardType}
         accessibilityLabel={accessibilityLabel ?? label}
         autoCapitalize="none"
@@ -40,15 +42,14 @@ export function TextField({ label, value, onChangeText, placeholder, keyboardTyp
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   wrap: { gap: theme.spacing.xs },
   input: {
     minHeight: 48,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderRadius: 10,
+    fontSize: theme.font.body.fontSize,
     paddingHorizontal: theme.spacing.md,
-    color: theme.colors.text,
-    backgroundColor: theme.colors.surface,
+    color: colors.text,
+    backgroundColor: colors.fill,
   },
-});
+}));
