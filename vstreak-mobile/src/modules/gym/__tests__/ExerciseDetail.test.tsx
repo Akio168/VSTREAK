@@ -235,6 +235,8 @@ test('a bodyweight exercise with added weight also shows the heaviest set', asyn
   const records = within(screen.getByTestId('records'));
   expect(records.getByText('8')).toBeTruthy();
   expect(records.getByText('10 kg × 5')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Rep maxes'));
+  expect(screen.getByText('5 reps: 10 kg')).toBeTruthy();
 });
 
 test('a set dated today reads Today', async () => {

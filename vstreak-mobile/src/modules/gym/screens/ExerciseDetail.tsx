@@ -77,7 +77,8 @@ export function ExerciseDetail() {
   if (weighted && summary.bestE1rm !== null) cards.push({ label: 'Est. 1RM', value: formatWeight(summary.bestE1rm, unit) });
   if (!weighted && summary.bestReps !== null) cards.push({ label: 'Best reps', value: String(summary.bestReps) });
   if (heaviest) cards.push({ label: 'Heaviest set', value: `${formatWeight(heaviest.weightKg, unit)} × ${heaviest.reps}` });
-  const repMaxes = weighted ? summary.repMaxes : [];
+  // Not limited to weighted exercises: pull-ups and dips with added weight have rep maxes too.
+  const { repMaxes } = summary;
 
   return (
     <Screen>
