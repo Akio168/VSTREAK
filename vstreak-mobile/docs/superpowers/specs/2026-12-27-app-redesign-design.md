@@ -246,6 +246,10 @@ The results are written into this document. If it fails, Stage 3 stops there and
 
 Drag sideways to turn, tap a muscle to select it, Front and Back buttons with a short turn (instant with reduce motion). A frame is drawn only when something changes. `three` is loaded only when the view first appears, so it does not slow the app start. An error inside the graphics callback is not caught by React's error boundaries, so the view reports it itself and switches to the flat map.
 
+**Test result (2026-12-27, passed):** Redmi 23124RA7EO, Android 15, Expo Go 58.0.7, expo-gl 58.0.4, three 0.170.0, production bundle. First picture 1.45 s; turning 16.9 ms per frame (merged parts, 46 draw calls; 24 ms unmerged); tap 8 ms median, 19 ms worst, by colour-ID render (raycast failed at about 220 ms); 20 tab switches passed. Background return and appearance passed on the development bundle. Turning feel, tap accuracy, scrolling from the body and the system appearance toggle are not yet confirmed by hand. iOS is untested.
+
+Needed by the build: set `navigator.userAgent` before `GLTFLoader` parses; merge each part's meshes; find the tapped muscle by a warmed-up colour-ID render; on every tab return the graphics context is new, so show the flat map again until it is ready and dispose of the old scene; pan and tap gestures run on the JavaScript thread.
+
 ## 7. Credits
 
 Settings gets a "Credits" list. Modules supply their entries through the manifest, so the core does not know about RepDB. The muscle model's entry belongs to the gym module and is added in Stage 3.
