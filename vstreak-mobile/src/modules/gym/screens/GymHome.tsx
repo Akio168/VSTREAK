@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import { Alert, AppState, Pressable, StyleSheet, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { localDateString, resolveTimeZone } from '@/core/dates';
 import { useProfile } from '@/core/profile/profile';
 import { describePr } from '@/modules/gym/describe';
@@ -8,10 +8,8 @@ import { recentExerciseIds } from '@/modules/gym/exercises';
 import { useExercises } from '@/modules/gym/hooks/useExercises';
 import { ActiveWorkoutCard } from '@/modules/gym/components/ActiveWorkoutCard';
 import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
-import { useGymSessions } from '@/modules/gym/hooks/useGymSessions';
-import { useWorkout } from '@/modules/gym/hooks/useWorkout';
-import { activeWorkout } from '@/modules/gym/workout';
 import { useWeeklyPrs } from '@/modules/gym/hooks/useWeeklyPrs';
+import { useWorkoutControls } from '@/modules/gym/hooks/useWorkoutControls';
 import { href } from '@/modules/gym/href';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -37,38 +35,7 @@ export function GymHome() {
     return recentExerciseIds(history ?? [], 5, archivedIds);
   }, [history, exercises]);
 
-  const { data: sessions } = useGymSessions();
-  const { start, finish, closeStale } = useWorkout();
-  const active = useMemo(() => activeWorkout(sessions ?? []), [sessions]);
-
-  // Forgotten workouts are closed or discarded whenever this screen gains focus (and once the data first
-  // arrives) and whenever the app returns to the foreground. closeStale is safe to call repeatedly.
-  const loaded = sessions !== undefined && history !== undefined;
-  useFocusEffect(
-    useCallback(() => {
-      if (loaded) closeStale();
-    }, [loaded, closeStale]),
-  );
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') closeStale();
-    });
-    return () => subscription.remove();
-  }, [closeStale]);
-
-  function onFinish() {
-    if (!active) return;
-    const hasSets = (history ?? []).some((s) => s.sessionId === active.id);
-    if (history !== undefined && !hasSets) {
-      Alert.alert('Discard workout?', 'This workout has no sets.', [
-        { text: 'Keep going', style: 'cancel' },
-        { text: 'Discard', style: 'destructive', onPress: () => finish(active.id) },
-      ]);
-      return;
-    }
-    const result = finish(active.id);
-    if (result.ok && result.outcome === 'finished') router.push(href(`/gym/workout/${active.id}`));
-  }
+  const { active, start, logSet, finish } = useWorkoutControls();
 
   return (
     <Screen>
@@ -84,11 +51,11 @@ export function GymHome() {
       </Card>
 
       {active ? (
-        <ActiveWorkoutCard session={active} onLogSet={() => router.push(href('/gym/log'))} onFinish={onFinish} />
+        <ActiveWorkoutCard session={active} onLogSet={logSet} onFinish={finish} />
       ) : (
         <>
-          <Button title="Log a set" onPress={() => router.push(href('/gym/log'))} />
-          {sessions !== undefined ? <Button title="Start workout" variant="ghost" onPress={() => void start()} /> : null}
+          <Button title="Log a set" onPress={logSet} />
+          {active === null ? <Button title="Start workout" variant="ghost" onPress={start} /> : null}
         </>
       )}
       <Button title="Browse exercises" variant="ghost" onPress={() => router.push(href('/gym/library'))} />

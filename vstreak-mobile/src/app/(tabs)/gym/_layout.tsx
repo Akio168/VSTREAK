@@ -1,6 +1,9 @@
 import { Stack } from 'expo-router';
 import { useTheme } from '@/ui/theme';
 
+// The Gym list lies below a screen opened from a deep link or with `withAnchor`.
+export const unstable_settings = { anchor: 'index' };
+
 export default function GymLayout() {
   const { colors } = useTheme();
   return (
