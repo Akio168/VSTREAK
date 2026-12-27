@@ -1,19 +1,6 @@
 import { StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
 export const theme = {
-  colors: {
-    background: '#0B0F1A',
-    surface: 'rgba(255,255,255,0.06)',
-    surfaceStrong: 'rgba(255,255,255,0.10)',
-    /** `surface` composited over `background`; used for rings around chart dots. */
-    chartSurface: '#1A1D28',
-    border: 'rgba(255,255,255,0.12)',
-    text: '#F5F7FA',
-    textMuted: '#9AA4B2',
-    accent: '#7C5CFF',
-    danger: '#FF4D5E',
-    success: '#2ECC71',
-  },
   spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
   radius: { sm: 8, md: 12, lg: 12 },
   font: {

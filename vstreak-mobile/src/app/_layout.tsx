@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { SplashScreen, Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
 import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
-import { theme } from '@/ui/theme';
+import { useTheme } from '@/ui/theme';
 
 // Keep the splash screen up until the stored session has been read.
 void SplashScreen.preventAutoHideAsync();
@@ -14,6 +15,24 @@ function Gate() {
   const { status } = useAuth();
   const queryClient = useQueryClient();
   const isRestoring = useIsRestoring();
+  const { scheme, colors } = useTheme();
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.tint,
+      background: colors.background,
+      card: colors.background,
+      text: colors.text,
+      border: colors.separator,
+    },
+  };
+
+  // Paint the window behind the app, so the keyboard and transitions do not flash.
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.background);
+  }, [colors.background]);
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hide();
@@ -26,9 +45,9 @@ function Gate() {
   }, [status, isRestoring, queryClient]);
 
   return (
-    <>
-      <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }}>
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={status === 'signedIn'}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
@@ -36,8 +55,10 @@ function Gate() {
             options={{
               headerShown: true,
               title: 'Body stats',
-              headerStyle: { backgroundColor: theme.colors.background },
-              headerTintColor: theme.colors.text,
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.tint,
+              headerTitleStyle: { color: colors.text },
+              headerShadowVisible: false,
             }}
           />
         </Stack.Protected>
@@ -45,7 +66,7 @@ function Gate() {
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
-    </>
+    </ThemeProvider>
   );
 }
 

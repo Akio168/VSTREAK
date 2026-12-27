@@ -1,18 +1,21 @@
 import { Stack } from 'expo-router';
-import { theme } from '@/ui/theme';
+import { useTheme } from '@/ui/theme';
 
 export default function GymLayout() {
+  const { colors } = useTheme();
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: theme.colors.background },
-        headerTintColor: theme.colors.text,
-        contentStyle: { backgroundColor: theme.colors.background },
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.tint,
+        headerTitleStyle: { color: colors.text },
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: colors.background },
       }}
     >
       <Stack.Screen name="index" options={{ title: 'Gym', headerShown: false }} />
       <Stack.Screen name="log" options={{ title: 'Log a set' }} />
-      <Stack.Screen name="library" options={{ title: 'Exercises' }} />
+      <Stack.Screen name="library" options={{ title: 'Choose an exercise' }} />
       <Stack.Screen name="history" options={{ title: 'History' }} />
       <Stack.Screen name="progress" options={{ title: 'Progress' }} />
       <Stack.Screen name="exercise/new" options={{ title: 'Exercise' }} />

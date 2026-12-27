@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { TextInput, StyleSheet } from 'react-native';
+import { TextInput } from 'react-native';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { validateCredentials } from '@/core/auth/validate';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
-import { theme } from '@/ui/theme';
+import { createStyles, theme, useTheme } from '@/ui/theme';
 
 export default function SignIn() {
   const { signIn, signUp } = useAuth();
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,7 +41,7 @@ export default function SignIn() {
         <TextInput
           style={styles.input}
           placeholder="Email"
-          placeholderTextColor={theme.colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
@@ -49,7 +51,7 @@ export default function SignIn() {
         <TextInput
           style={styles.input}
           placeholder="Password"
-          placeholderTextColor={theme.colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           secureTextEntry
           autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
           value={password}
@@ -70,14 +72,13 @@ export default function SignIn() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   input: {
     minHeight: 48,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderRadius: 10,
+    fontSize: theme.font.body.fontSize,
     paddingHorizontal: theme.spacing.md,
-    color: theme.colors.text,
-    backgroundColor: theme.colors.surface,
+    color: colors.text,
+    backgroundColor: colors.fill,
   },
-});
+}));
