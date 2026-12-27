@@ -64,7 +64,7 @@ export function ListScreen<T>({ data, keyExtractor, renderItem, header, search, 
         ListEmptyComponent={empty}
         // Keeps room to stay scrolled to the field when a search leaves few rows.
         contentContainerStyle={[styles.content, search && { minHeight: searchOffset + viewport }]}
-        // iOS draws the keyboard over the list; Android shrinks the screen instead.
+        // For iOS, where the keyboard covers the list. Android ignores it.
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
