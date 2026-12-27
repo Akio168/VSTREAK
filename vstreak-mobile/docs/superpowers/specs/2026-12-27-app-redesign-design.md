@@ -1,7 +1,7 @@
 # App Redesign Design: Appearance, Gym Tab, Dashboard, Muscle Map
 
 Date: 2026-12-27
-Status: approved; Stages 1 and 2 are built, Stage 3 is not
+Status: approved; Stages 1 to 3 are built; the Stage 3 phone check of the finished screen is still to be done
 Builds on: `2026-12-20-vstreak-mobile-design.md` (main design), `2026-12-21-gym-module-design.md` and `2026-12-21-gym-plan-b-design.md`. Where this document differs from them, this document wins; section 9 lists the differences.
 
 Approved mockups:
@@ -248,11 +248,20 @@ Drag sideways to turn, tap a muscle to select it, Front and Back buttons with a 
 
 **Test result (2026-12-27, passed):** Redmi 23124RA7EO, Android 15, Expo Go 58.0.7, expo-gl 58.0.4, three 0.170.0, production bundle. First picture 1.45 s; turning 16.9 ms per frame (merged parts, 46 draw calls; 24 ms unmerged); tap 8 ms median, 19 ms worst, by colour-ID render (raycast failed at about 220 ms); 20 tab switches passed. Background return and appearance passed on the development bundle. Turning feel, tap accuracy, scrolling from the body and the system appearance toggle are not yet confirmed by hand. iOS is untested.
 
+**Bundle size (2026-12-28).** Production `expo export` with the exercise images imported, before Stage 3 (`29bbe5d`) and with it. Sizes are in MB of 1,000,000 bytes. Both were measured with the same installed packages.
+
+| | JavaScript bundle before | after | Whole export before | after |
+|---|---|---|---|---|
+| Android | 4.68 | 7.10 | 12.28 | 16.69 |
+| iOS | 4.34 | 6.90 | 10.95 | 15.51 |
+
+The model itself is 1.99 MB of the growth; most of the rest is JavaScript, added for the 3D view. `three` is loaded lazily but is still part of the one bundle.
+
 Needed by the build: set `navigator.userAgent` before `GLTFLoader` parses; merge each part's meshes; find the tapped muscle by a warmed-up colour-ID render; on every tab return the graphics context is new, so show the flat map again until it is ready and dispose of the old scene; pan and tap gestures run on the JavaScript thread.
 
 ## 7. Credits
 
-Settings gets a "Credits" list. Modules supply their entries through the manifest, so the core does not know about RepDB. The muscle model's entry belongs to the gym module and is added in Stage 3.
+Settings gets a "Credits" list. Modules supply their entries through the manifest, so the core does not know about RepDB. The muscle model's entries belong to the gym module: the credit with a link to the licence, and a link to the model's source.
 
 ## 8. Testing
 

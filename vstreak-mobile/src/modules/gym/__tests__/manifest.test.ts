@@ -34,3 +34,15 @@ test('the dashboard shows the gym widgets in the designed order', () => {
 test('the gym manifest credits the exercise data', () => {
   expect(gymManifest.credits).toContainEqual(REPDB_CREDIT);
 });
+
+// CC BY-SA asks for the adaptation chain, the licence and its link.
+test('the gym manifest credits the muscle model, its licence and its source', () => {
+  expect(gymManifest.credits).toContainEqual({
+    text: 'Muscle model: hoik-muscle-model, adapted from Z-Anatomy and BodyParts3D, © The Database Center for Life Science. CC BY-SA 4.0',
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  });
+  expect(gymManifest.credits).toContainEqual({
+    text: 'Muscle model source',
+    url: 'https://github.com/kalibismail/hoik-muscle-model',
+  });
+});

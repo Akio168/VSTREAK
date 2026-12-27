@@ -1,5 +1,5 @@
 import type { ModuleManifest } from '@/core/modules/registry';
-import { REPDB_CREDIT } from '@/modules/gym/credits';
+import { MUSCLE_MODEL_CREDIT, MUSCLE_MODEL_SOURCE_CREDIT, REPDB_CREDIT } from '@/modules/gym/credits';
 import { MusclesWidget } from '@/modules/gym/widgets/MusclesWidget';
 import { NumbersWidget } from '@/modules/gym/widgets/NumbersWidget';
 import { RecordsWidget } from '@/modules/gym/widgets/RecordsWidget';
@@ -19,5 +19,5 @@ export const gymManifest: ModuleManifest = {
     { id: 'gym-muscles', order: 40, title: 'Muscles', Component: MusclesWidget },
     { id: 'gym-records', order: 50, title: 'Records', Component: RecordsWidget },
   ],
-  credits: [REPDB_CREDIT],
+  credits: [REPDB_CREDIT, MUSCLE_MODEL_CREDIT, MUSCLE_MODEL_SOURCE_CREDIT],
 };
