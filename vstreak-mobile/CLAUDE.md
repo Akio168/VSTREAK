@@ -18,7 +18,7 @@ A cross-platform (iOS and Android) personal life-tracking app. It is a new proje
 - Expo (React Native) with TypeScript and Expo Router
 - Supabase: Postgres with row-level security, Auth, Edge Functions
 - TanStack Query for data fetching, caching and the offline write queue
-- `react-native-svg` for the muscle map
+- `expo-gl` and `three` for the 3D muscle map, with `react-native-svg` for its flat fallback and the charts
 - An OpenAI-compatible model API (a cheap provider such as DeepSeek first, swappable), called only from an Edge Function so the key never ships in the app
 - Jest for unit tests, SQL tests for row-level security
 
