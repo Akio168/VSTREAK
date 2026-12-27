@@ -2,7 +2,7 @@ import Svg, { Line, Path } from 'react-native-svg';
 import { ChartFrame, PLOT_HEIGHT } from '@/ui/charts/ChartFrame';
 import { barPath, type ChartPoint } from '@/ui/charts/points';
 import { Text } from '@/ui/Text';
-import { theme } from '@/ui/theme';
+import { useTheme } from '@/ui/theme';
 
 const BASELINE = PLOT_HEIGHT - 1;
 
@@ -17,6 +17,7 @@ export function BarChart({
   summary: string;
   emptyText: string;
 }) {
+  const { colors } = useTheme();
   const max = Math.max(0, ...points.map((p) => p.value));
   if (max === 0) return <Text tone="muted">{emptyText}</Text>;
   const centres = (width: number) => points.map((_, i) => ((i + 0.5) * width) / points.length);
@@ -34,11 +35,11 @@ export function BarChart({
                   key={p.label}
                   testID="chart-bar"
                   d={barPath(xs[i] - barWidth / 2, BASELINE, barWidth, (p.value / max) * (BASELINE - 1))}
-                  fill={theme.colors.accent}
+                  fill={colors.tint}
                 />
               ) : null,
             )}
-            <Line x1={0} x2={width} y1={BASELINE + 0.5} y2={BASELINE + 0.5} stroke={theme.colors.border} strokeWidth={1} />
+            <Line x1={0} x2={width} y1={BASELINE + 0.5} y2={BASELINE + 0.5} stroke={colors.separator} strokeWidth={1} />
           </Svg>
         );
       }}

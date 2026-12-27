@@ -19,9 +19,10 @@ import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { theme } from '@/ui/theme';
+import { useTheme } from '@/ui/theme';
 
 export function QuickLog() {
+  const { colors } = useTheme();
   const { exerciseId, setId } = useLocalSearchParams<{ exerciseId?: string; setId?: string }>();
   const router = useRouter();
   const { data: exercises = [] } = useExercises();
@@ -141,7 +142,7 @@ export function QuickLog() {
               touched.current.warmup = true;
               setWarmup(v);
             }}
-            trackColor={{ true: theme.colors.accent, false: theme.colors.border }}
+            trackColor={{ true: colors.tintFill, false: colors.fill }}
           />
         </View>
         {message ? (
