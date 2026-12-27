@@ -16,5 +16,6 @@ from unnest(array['profiles','exercises','exercise_regions','workout_sessions','
 select ok(not has_table_privilege('authenticated', 'public.' || t, 'delete'), 'authenticated cannot delete from ' || t)
 from unnest(array['profiles','exercises','exercise_regions','workout_sessions','gym_sets','body_measurements','food_meals','food_items','food_photos','food_settings']) as t;
 
-select * from finish();
+-- Raises an error if any check failed, so that a failure cannot be overlooked.
+select * from finish(true);
 rollback;
