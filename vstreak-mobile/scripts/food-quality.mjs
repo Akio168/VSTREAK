@@ -13,10 +13,11 @@ import { score } from './food-quality-score.mjs';
 const folder = '.media/meals';
 
 async function ask(question, hidden = false) {
-  process.stdout.write(question);
+  // readline redraws its line, which would erase a question written before it. A hidden one has no visible readline.
+  if (hidden) process.stdout.write(question);
   const output = new Writable({ write: (chunk, _encoding, done) => (hidden ? done() : process.stdout.write(chunk, () => done())) });
   const rl = readline.createInterface({ input: process.stdin, output, terminal: true });
-  const answer = await rl.question('');
+  const answer = await rl.question(hidden ? '' : question);
   rl.close();
   if (hidden) process.stdout.write('\n');
   return answer.trim();
