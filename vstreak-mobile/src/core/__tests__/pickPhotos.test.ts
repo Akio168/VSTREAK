@@ -1,4 +1,4 @@
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 import { pickPhotos, recoverPhotos, takePhoto } from '@/core/photos/pickPhotos';
@@ -145,5 +145,42 @@ describe('recoverPhotos', () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     await expect(recoverPhotos()).resolves.toEqual([]);
     expect(pending).not.toHaveBeenCalled();
+  });
+});
+
+describe("the picker's own copies", () => {
+  // They are the originals, which may still hold the location.
+  function original(n: number) {
+    new Directory(Paths.cache, 'ImagePicker').create({ intermediates: true, idempotent: true });
+    const file = new File(Paths.cache, 'ImagePicker', `${n}.jpg`);
+    file.create({ overwrite: true });
+    return { file, asset: { uri: file.uri, width: 100, height: 100 } };
+  }
+
+  test.each([
+    ['a photo from the camera', () => takePhoto(), camera],
+    ['photos from the library', () => pickPhotos(1), library],
+  ])('are deleted after preparing %s, the ones over the limit too', async (_name, pick, launch) => {
+    const [first, second] = [original(1), original(2)];
+    launch.mockResolvedValue({ canceled: false, assets: [first.asset, second.asset] });
+    await pick();
+    expect(first.file.exists).toBe(false);
+    expect(second.file.exists).toBe(false);
+  });
+
+  test('are deleted when preparing fails', async () => {
+    const { file, asset: chosenAsset } = original(1);
+    library.mockResolvedValue({ canceled: false, assets: [chosenAsset] });
+    prepare.mockRejectedValue(new Error('x'));
+    await pickPhotos(4);
+    expect(file.exists).toBe(false);
+  });
+
+  test('are deleted after recovering a photo', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const { file, asset: chosenAsset } = original(1);
+    pending.mockResolvedValue({ canceled: false, assets: [chosenAsset] });
+    await recoverPhotos();
+    expect(file.exists).toBe(false);
   });
 });

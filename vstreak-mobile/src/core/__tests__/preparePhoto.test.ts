@@ -18,7 +18,7 @@ const rendered = [0xff, 0xd8, ...exif, ...picture];
 const clean = [0xff, 0xd8, ...picture];
 
 const intermediate = new File(Paths.cache, 'manipulated.jpg');
-const prepared = new File(Paths.cache, 'photo-1.jpg');
+const prepared = new File(Paths.cache, 'prepared-photos', 'photo-1.jpg');
 const asset = { uri: 'file:///picked.jpg', width: 4000, height: 3000 };
 
 function save(bytes: number[]) {

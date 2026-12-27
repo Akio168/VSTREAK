@@ -1,7 +1,8 @@
-import { File, Paths } from 'expo-file-system';
+import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { newId } from '@/core/offline/ids';
 import { stripJpegMetadata } from '@/core/photos/jpeg';
+import { preparedFolder } from '@/core/photos/photoCache';
 
 export type PreparedPhoto = { id: string; uri: string };
 
@@ -33,7 +34,9 @@ async function cleanCopy(uri: string): Promise<PreparedPhoto> {
     const clean = stripJpegMetadata(await source.bytes());
     if (!clean) throw new Error('The photo could not be read.');
     const id = newId();
-    const target = new File(Paths.cache, `${id}.jpg`);
+    const folder = preparedFolder();
+    folder.create({ intermediates: true, idempotent: true });
+    const target = new File(folder, `${id}.jpg`);
     target.create();
     await target.write(clean);
     return { id, uri: target.uri };
