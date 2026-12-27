@@ -110,3 +110,25 @@ test('says nothing when the view is gone before the model has been read', async 
   expect(report.onReady).not.toHaveBeenCalled();
   expect(report.onFail).not.toHaveBeenCalled();
 });
+
+// Android can destroy the surface while the model loads, then make another one.
+test('a context destroyed during loading is not a failure, and the next one is used', async () => {
+  let alive = true;
+  const gl = Object.assign(new FakeWebGL2(), {
+    VERTEX_SHADER: 1,
+    HIGH_FLOAT: 2,
+    getShaderPrecisionFormat: () => (alive ? { precision: 23 } : undefined),
+  });
+  mockCreate.mockImplementationOnce(() => {
+    alive = false;
+    return Promise.reject(new TypeError("Cannot read property 'precision' of undefined"));
+  });
+  await show();
+  await createContext(gl);
+  expect(report.onFail).not.toHaveBeenCalled();
+  expect(report.onReady).not.toHaveBeenCalled();
+
+  mockCreate.mockResolvedValueOnce(scene());
+  await createContext();
+  expect(report.onReady).toHaveBeenCalledTimes(1);
+});

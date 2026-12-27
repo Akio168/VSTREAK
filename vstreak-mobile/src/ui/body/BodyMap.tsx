@@ -47,7 +47,11 @@ function TurningBody(props: BodyViewProps): ReactElement {
     <View style={styles.map}>
       {Body3D && focused ? (
         // Hidden from screen readers until there is something to see.
+        // Kept as a real view: if it were flattened away when the props below change, Android would move the 3D
+        // view to a new parent and destroy its graphics context, again after every draw.
         <View
+          collapsable={false}
+          testID="body-3d-frame"
           accessibilityElementsHidden={!ready}
           importantForAccessibility={ready ? 'auto' : 'no-hide-descendants'}
         >

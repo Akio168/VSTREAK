@@ -30,6 +30,14 @@ type Props = BodyViewProps & {
   onFail: (error: unknown) => void;
 };
 
+/**
+ * True once the surface behind a context has been destroyed: every native call then returns nothing. Android can
+ * do this while the model is still loading, and makes a new context afterwards.
+ */
+const isLost = (gl: ExpoWebGLRenderingContext) =>
+  typeof gl.getShaderPrecisionFormat === 'function' &&
+  gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT) === undefined;
+
 /** The body as a model that turns. Every frame is drawn on demand: nothing runs while nothing changes. */
 export function Body3D({ levels, selected, onSelect, summary, onLoading, onReady, onFail }: Props): ReactElement {
   const styles = useStyles();
@@ -97,7 +105,7 @@ export function Body3D({ levels, selected, onSelect, summary, onLoading, onReady
         throw new Error('This device has no WebGL2');
       }
       const model = await loadBodyModel();
-      if (mine !== generation.current) return;
+      if (mine !== generation.current || isLost(gl)) return;
       const built = await createBodyScene(gl, model, () => mine === generation.current);
       if (!built) return;
       scene.current = built;
@@ -110,7 +118,8 @@ export function Body3D({ levels, selected, onSelect, summary, onLoading, onReady
     } catch (error) {
       if (mine !== generation.current) return;
       release();
-      onFail(error);
+      // A lost context is not a device that cannot draw: the flat map stays until the next one.
+      if (!isLost(gl)) onFail(error);
     }
   };
 

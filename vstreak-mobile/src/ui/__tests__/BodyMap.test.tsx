@@ -119,3 +119,13 @@ test('uses only the flat map on the web', async () => {
   expect(flat()).toBeTruthy();
   expect(threeD()).toBeNull();
 });
+
+// Its accessibility props change when the body is ready. A flattened view would move the 3D view on Android,
+// which destroys the graphics context and starts an endless rebuild.
+test('keeps the 3D body in a view that is never flattened away', async () => {
+  await render(<Map />);
+  const frame = () => screen.getByTestId('body-3d-frame', { includeHiddenElements: true });
+  expect(frame().props.collapsable).toBe(false);
+  await act(() => callbacks().onReady());
+  expect(frame().props.collapsable).toBe(false);
+});
