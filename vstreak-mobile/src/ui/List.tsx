@@ -97,7 +97,10 @@ export function ListRow({ title, value, onPress, accessory }: RowProps) {
   );
 }
 
-/** A row that opens to show its content below it. The content is padded to line up with the title. */
+/**
+ * A row that opens to show its content below it. The content is padded to line up with the title. With nothing
+ * to show, it is a plain row without a chevron.
+ */
 export function DisclosureRow({
   title,
   subtitle,
@@ -111,6 +114,13 @@ export function DisclosureRow({
 }) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
+  if (Children.toArray(children).length === 0) {
+    return (
+      <View accessible style={[styles.main, styles.disclosure, subtitle ? styles.tall : null]}>
+        <RowText title={title} subtitle={subtitle} value={value} />
+      </View>
+    );
+  }
   return (
     <View>
       <Pressable

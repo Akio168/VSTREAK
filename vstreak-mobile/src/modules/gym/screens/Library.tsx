@@ -1,43 +1,53 @@
-import { useMemo, useState } from 'react';
-import { Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { equipmentLabel, filterExercises } from '@/modules/gym/exercises';
-import { useExercises } from '@/modules/gym/hooks/useExercises';
+import { ExerciseRow } from '@/modules/gym/components/ExerciseRow';
+import { RepDbCredit } from '@/modules/gym/components/RepDbCredit';
+import { useExerciseList } from '@/modules/gym/hooks/useExerciseList';
 import { href } from '@/modules/gym/href';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
-import { Screen } from '@/ui/Screen';
+import { ChipRow } from '@/ui/ChipRow';
+import { ListScreen } from '@/ui/ListScreen';
+import { SearchField } from '@/ui/SearchField';
 import { Text } from '@/ui/Text';
-import { TextField } from '@/ui/TextField';
+import { createStyles, theme } from '@/ui/theme';
 
+/** The exercise picker for logging. */
 export function Library() {
+  const styles = useStyles();
   const router = useRouter();
-  const { data: exercises } = useExercises();
-  const [query, setQuery] = useState('');
-  const visible = useMemo(() => filterExercises((exercises ?? []).filter((e) => !e.archived), query), [exercises, query]);
+  const list = useExerciseList();
 
   return (
-    <Screen>
-      <Button title="Add custom exercise" variant="ghost" onPress={() => router.push(href('/gym/exercise/new'))} />
-      <TextField value={query} onChangeText={setQuery} placeholder="Search exercises" accessibilityLabel="Search exercises" />
-      {exercises === undefined ? (
-        <Text tone="muted">Loading exercises…</Text>
-      ) : visible.length === 0 ? (
-        <Text tone="muted">No exercises match your search.</Text>
-      ) : (
-        visible.map((e) => (
-          <Pressable key={e.id} accessibilityRole="button" onPress={() => router.replace(href(`/gym/log?exerciseId=${e.id}`))}>
-            <Card>
-              <Text testID="exercise-name" variant="label">
-                {e.name}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {equipmentLabel(e.equipment)}
-              </Text>
-            </Card>
-          </Pressable>
-        ))
+    <ListScreen
+      inStack
+      data={list.visible}
+      keyExtractor={(e) => e.id}
+      renderItem={(e, index) => (
+        <ExerciseRow
+          exercise={e}
+          regions={list.regions}
+          position={{ first: index === 0, last: index === list.visible.length - 1 }}
+          onPress={() => router.replace(href(`/gym/log?exerciseId=${e.id}`))}
+        />
       )}
-    </Screen>
+      header={
+        <View style={styles.header}>
+          <Button title="Add custom exercise" variant="ghost" onPress={() => router.push(href('/gym/exercise/new'))} />
+          <SearchField value={list.query} onChangeText={list.setQuery} placeholder="Search exercises" />
+          <ChipRow label="Equipment" options={list.filters} value={list.filter} onChange={list.setFilter} />
+        </View>
+      }
+      footer={<RepDbCredit />}
+      empty={
+        <Text tone="muted" style={styles.empty}>
+          {list.loading ? 'Loading exercises…' : 'No exercises match your search.'}
+        </Text>
+      }
+    />
   );
 }
+
+const useStyles = createStyles(() => ({
+  header: { gap: theme.spacing.sm },
+  empty: { textAlign: 'center', paddingVertical: theme.spacing.lg },
+}));

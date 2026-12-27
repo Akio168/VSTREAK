@@ -70,6 +70,16 @@ test('a disclosure row shows its content after a press', async () => {
   expect(screen.getByRole('button', { name: /PRs this week/ }).props.accessibilityState.expanded).toBe(true);
 });
 
+test('a disclosure row with nothing to show is not a button', async () => {
+  await render(
+    <DisclosureRow title="PRs this week" subtitle="No PRs yet this week.">
+      {[]}
+    </DisclosureRow>,
+  );
+  expect(screen.getByText('No PRs yet this week.')).toBeTruthy();
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
 test('a section header has an optional action', async () => {
   const onPress = jest.fn();
   await render(<SectionHeader title="Exercises" action={{ label: 'Add', onPress }} />);

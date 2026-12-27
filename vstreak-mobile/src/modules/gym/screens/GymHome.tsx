@@ -1,100 +1,160 @@
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { localDateString, resolveTimeZone } from '@/core/dates';
 import { useProfile } from '@/core/profile/profile';
+import { ActiveWorkoutCard } from '@/modules/gym/components/ActiveWorkoutCard';
+import { ExerciseRow } from '@/modules/gym/components/ExerciseRow';
+import { RepDbCredit } from '@/modules/gym/components/RepDbCredit';
 import { describePr } from '@/modules/gym/describe';
 import { recentExerciseIds } from '@/modules/gym/exercises';
+import { useExerciseList } from '@/modules/gym/hooks/useExerciseList';
 import { useExercises } from '@/modules/gym/hooks/useExercises';
-import { ActiveWorkoutCard } from '@/modules/gym/components/ActiveWorkoutCard';
 import { useGymHistory } from '@/modules/gym/hooks/useGymHistory';
 import { useWeeklyPrs } from '@/modules/gym/hooks/useWeeklyPrs';
 import { useWorkoutControls } from '@/modules/gym/hooks/useWorkoutControls';
 import { href } from '@/modules/gym/href';
 import { Button } from '@/ui/Button';
-import { Card } from '@/ui/Card';
-import { Screen } from '@/ui/Screen';
+import { ChipRow } from '@/ui/ChipRow';
+import { DisclosureRow, List, ListRow } from '@/ui/List';
+import { ListScreen } from '@/ui/ListScreen';
+import { SearchField } from '@/ui/SearchField';
+import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
-import { theme } from '@/ui/theme';
+import { createStyles, theme } from '@/ui/theme';
 
 export function GymHome() {
+  const styles = useStyles();
   const router = useRouter();
   const { data: history } = useGymHistory();
   const { data: exercises } = useExercises();
   const { data: profile } = useProfile();
   const { prs, ready } = useWeeklyPrs();
+  const list = useExerciseList();
   const unit = profile?.weight_unit ?? 'kg';
   const timeZone = resolveTimeZone(profile?.timezone);
 
   const today = localDateString(new Date(), timeZone);
   const todaySets = useMemo(() => (history ?? []).filter((s) => s.localDate === today), [history, today]);
   const todayExercises = new Set(todaySets.map((s) => s.exerciseId)).size;
+  const todayLine =
+    history === undefined
+      ? 'Loading…'
+      : todaySets.length === 0
+        ? 'No sets logged today.'
+        : `${todaySets.length} ${todaySets.length === 1 ? 'set' : 'sets'} across ${todayExercises} ${todayExercises === 1 ? 'exercise' : 'exercises'}`;
   const nameOf = (id: string) => exercises?.find((e) => e.id === id)?.name ?? 'Exercise';
   const recent = useMemo(() => {
-    const archivedIds = new Set((exercises ?? []).filter((e) => e.archived).map((e) => e.id));
+    // Waits for the exercises, so no row appears without its name or for an archived one.
+    if (exercises === undefined) return [];
+    const archivedIds = new Set(exercises.filter((e) => e.archived).map((e) => e.id));
     return recentExerciseIds(history ?? [], 5, archivedIds);
   }, [history, exercises]);
 
   const { active, start, logSet, finish } = useWorkoutControls();
+  const open = (path: string) => router.push(href(path));
 
-  return (
-    <Screen>
-      <Text variant="title">Gym</Text>
-
-      <Card>
-        <Text variant="label">Today</Text>
-        {todaySets.length === 0 ? (
-          <Text tone="muted">No sets logged today.</Text>
-        ) : (
-          <Text>{`${todaySets.length} ${todaySets.length === 1 ? 'set' : 'sets'} across ${todayExercises} ${todayExercises === 1 ? 'exercise' : 'exercises'}`}</Text>
-        )}
-      </Card>
+  const header = (
+    <View style={styles.header}>
+      <View>
+        <Text variant="largeTitle" accessibilityRole="header">
+          Gym
+        </Text>
+        <Text tone="muted">{todayLine}</Text>
+      </View>
 
       {active ? (
         <ActiveWorkoutCard session={active} onLogSet={logSet} onFinish={finish} />
       ) : (
-        <>
-          <Button title="Log a set" onPress={logSet} />
-          {active === null ? <Button title="Start workout" variant="ghost" onPress={start} /> : null}
-        </>
+        <View style={styles.tight}>
+          {active === null ? <Button title="Start workout" onPress={start} /> : null}
+          <Button title="Log a set" variant="ghost" onPress={logSet} />
+        </View>
       )}
-      <Button title="Browse exercises" variant="ghost" onPress={() => router.push(href('/gym/library'))} />
-      <Button title="History" variant="ghost" onPress={() => router.push(href('/gym/history'))} />
-      <Button title="Progress" variant="ghost" onPress={() => router.push(href('/gym/progress'))} />
-      <Button title="Body stats" variant="ghost" onPress={() => router.push(href('/body-stats'))} />
+
+      <List>
+        <ListRow title="History" onPress={() => open('/gym/history')} />
+        <ListRow title="Progress" onPress={() => open('/gym/progress')} />
+        <ListRow title="Body stats" onPress={() => open('/body-stats')} />
+      </List>
 
       {recent.length > 0 ? (
-        <Card>
-          <Text variant="label">Recent</Text>
-          {recent.map((id) => (
-            <View key={id} style={styles.recentRow}>
-              <Pressable accessibilityRole="button" onPress={() => router.push(href(`/gym/log?exerciseId=${id}`))}>
-                <Text>{nameOf(id)}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => router.push(href(`/gym/exercise/${id}`))}>
-                <Text tone="accent">Details</Text>
-              </Pressable>
-            </View>
-          ))}
-        </Card>
+        <View testID="recent" style={styles.tight}>
+          <SectionHeader title="Recent" />
+          <List>
+            {recent.map((id) => (
+              <ListRow
+                key={id}
+                title={nameOf(id)}
+                onPress={() => open(`/gym/log?exerciseId=${id}`)}
+                accessory={
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Details for ${nameOf(id)}`}
+                    onPress={() => open(`/gym/exercise/${id}`)}
+                    style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+                  >
+                    <Text tone="accent">Details</Text>
+                  </Pressable>
+                }
+              />
+            ))}
+          </List>
+        </View>
       ) : null}
 
-      <Card>
-        <Text variant="label">PRs this week</Text>
-        {!ready ? (
-          <Text tone="muted">Loading…</Text>
-        ) : prs.length === 0 ? (
-          <Text tone="muted">No PRs yet this week.</Text>
-        ) : (
-          prs.map((pr, i) => (
-            <Text key={`${pr.setId}-${pr.kind}-${i}`} tone="accent">{`${nameOf(pr.exerciseId)}: ${describePr(pr, unit)}`}</Text>
-          ))
-        )}
-      </Card>
-    </Screen>
+      <List>
+        <DisclosureRow
+          title="PRs this week"
+          subtitle={!ready ? 'Loading…' : prs.length === 0 ? 'No PRs yet this week.' : undefined}
+          value={ready && prs.length > 0 ? String(prs.length) : undefined}
+        >
+          {ready
+            ? prs.map((pr, i) => (
+                <Text key={`${pr.setId}-${pr.kind}-${i}`} variant="label" tone="accent">{`${nameOf(pr.exerciseId)}: ${describePr(pr, unit)}`}</Text>
+              ))
+            : null}
+        </DisclosureRow>
+      </List>
+
+      <View style={styles.tight}>
+        <SectionHeader
+          title="Exercises"
+          action={{ label: 'Add', accessibilityLabel: 'Add custom exercise', onPress: () => open('/gym/exercise/new') }}
+        />
+        <SearchField value={list.query} onChangeText={list.setQuery} placeholder="Search exercises" />
+        <ChipRow label="Equipment" options={list.filters} value={list.filter} onChange={list.setFilter} />
+      </View>
+    </View>
+  );
+
+  return (
+    <ListScreen
+      data={list.visible}
+      keyExtractor={(e) => e.id}
+      renderItem={(e, index) => (
+        <ExerciseRow
+          exercise={e}
+          regions={list.regions}
+          position={{ first: index === 0, last: index === list.visible.length - 1 }}
+          onPress={() => open(`/gym/exercise/${e.id}`)}
+        />
+      )}
+      header={header}
+      footer={<RepDbCredit />}
+      empty={
+        <Text tone="muted" style={styles.empty}>
+          {list.loading ? 'Loading exercises…' : 'No exercises match your search.'}
+        </Text>
+      }
+    />
   );
 }
 
-const styles = StyleSheet.create({
-  recentRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.sm },
-});
+const useStyles = createStyles(() => ({
+  header: { gap: theme.spacing.lg },
+  tight: { gap: theme.spacing.sm },
+  details: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  pressed: { opacity: 0.6 },
+  empty: { textAlign: 'center', paddingVertical: theme.spacing.lg },
+}));

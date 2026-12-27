@@ -11,6 +11,10 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
 jest.mock('@/modules/gym/hooks/useExercises', () => ({ useExercises: () => mockExercises() }));
+jest.mock('@/modules/gym/hooks/useRegionMap', () => ({
+  useRegionMap: () => ({ data: { '2': [{ region: 'quads', weight: 1 }, { region: 'glutes', weight: 0.5 }] } }),
+}));
+jest.mock('@/modules/gym/demos/demo', () => ({ demoFor: () => null, hasDemos: false }));
 
 const ex = (id: string, name: string, equipment: Exercise['equipment'] = 'free_weight'): Exercise => ({
   id,
@@ -26,11 +30,11 @@ beforeEach(() => {
   mockExercises.mockReturnValue({ data: [ex('1', 'Back squat'), ex('2', 'Leg press', 'machine'), ex('3', 'Bench press')] });
 });
 
-test('lists exercises sorted by name with their equipment', async () => {
+test('lists exercises sorted by name with their muscles', async () => {
   await render(<Library />);
   const names = screen.getAllByTestId('exercise-name').map((n) => n.props.children);
   expect(names).toEqual(['Back squat', 'Bench press', 'Leg press']);
-  expect(screen.getByText('machine')).toBeTruthy();
+  expect(screen.getByText('Quads, Glutes')).toBeTruthy();
 });
 
 test('typing in the search box filters the list', async () => {
