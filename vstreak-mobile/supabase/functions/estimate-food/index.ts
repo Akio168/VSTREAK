@@ -1,5 +1,6 @@
 import { json, serveUser } from '../_shared/auth.ts';
 import { readModelConfig, requestJson } from '../_shared/modelClient.ts';
+import { readBody } from './body.ts';
 import { estimateFood } from './handler.ts';
 import { MAX_BODY_CHARS } from './request.ts';
 
@@ -11,8 +12,9 @@ function wholeNumber(name: string, fallback: number): number {
 }
 
 serveUser(async (req, admin, userId) => {
-  // Refused before it is read into memory.
-  if (Number(req.headers.get('Content-Length')) > MAX_BODY_CHARS) return json(400, { error: 'invalid_request' });
+  // Capped while it is read. The photos are base64, one byte per character, so the character limit serves as the byte cap.
+  const rawBody = await readBody(req, MAX_BODY_CHARS);
+  if (rawBody === null) return json(400, { error: 'invalid_request' });
 
   let config: ReturnType<typeof readModelConfig>;
   try {
@@ -26,7 +28,7 @@ serveUser(async (req, admin, userId) => {
   }
   const model = config;
 
-  const { status, body } = await estimateFood(await req.text(), {
+  const { status, body } = await estimateFood(rawBody, {
     reserve: async () => {
       const limit = wholeNumber('FOOD_DAILY_LIMIT', 20);
       const { data, error } = await admin.rpc('reserve_ai_use', { p_user_id: userId, p_feature: 'food', p_limit: limit });
