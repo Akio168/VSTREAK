@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('41111111-1111-1111-1111-111111111111', 'f1@test.com'),
@@ -41,6 +41,7 @@ select is_empty($$update public.food_items set kcal = 1 where id = 'f2000000-000
 select throws_ok($$update public.food_meals set user_id = '42222222-2222-2222-2222-222222222222' where id = 'f1000000-0000-0000-0000-000000000001'$$, '42501', null, 'user 1 cannot give their meal to user 2');
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('food-photos', '42222222-2222-2222-2222-222222222222/b.jpg')$$, '42501', null, 'user 1 cannot add a file to user 2''s folder');
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('food-photos', 'loose.jpg')$$, '42501', null, 'user 1 cannot add a file outside a user folder');
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('food-photos', '41111111-1111-1111-1111-111111111111/sub/c.jpg')$$, '42501', null, 'user 1 cannot add a file in a subfolder');
 
 select throws_ok($$insert into public.food_items (id, user_id, meal_id, position, name, kcal) values ('f1000000-0000-0000-0000-000000000007', '41111111-1111-1111-1111-111111111111', 'f1000000-0000-0000-0000-000000000001', 1, 'X', 10001)$$, '23514', null, 'more than 10000 kcal is rejected');
 select throws_ok($$insert into public.food_items (id, user_id, meal_id, position, name, kcal) values ('f1000000-0000-0000-0000-000000000008', '41111111-1111-1111-1111-111111111111', 'f1000000-0000-0000-0000-000000000001', 1, '', 1)$$, '23514', null, 'an empty name is rejected');

@@ -1484,7 +1484,7 @@ The order matters: account deletion must handle files before any photo can be st
 - [ ] **Step 5 (approval): Deploy account deletion, directly afterwards.** `npx --no-install supabase functions deploy delete-account --use-api`.
 - [ ] **Step 6 (approval): Check the database rules** against the hosted database. Each test file runs in one transaction that ends in `rollback`, so nothing stays:
   1. Prove that a failure shows: copy `ai_usage_test.sql` to a temporary file, change one expected value, and run it with `npx --no-install supabase db query --remote --file <file>`. It must end with an error.
-  2. Run `food_rls_test.sql` and `ai_usage_test.sql` in the same way. Both must end without an error. `finish(true)` raises one if any check failed or was not run.
+  2. Run `food_rls_test.sql`, `ai_usage_test.sql` and `table_grants_test.sql` in the same way. All must end without an error. `finish(true)` raises one if a check failed; also read the output for a "planned N tests but ran M" line.
   3. Check that no `@test.com` user is left in Authentication.
 
   If the CLI cannot run several statements at once, use the dashboard's SQL editor with the same three steps. The alternative is `npx supabase test db` with Docker, which needs memory.

@@ -87,9 +87,14 @@ create policy "food photos select own" on storage.objects
   for select to authenticated
   using (bucket_id = 'food-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
+-- One folder level only: account deletion lists a user's folder without going into subfolders.
 create policy "food photos insert own" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'food-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  with check (
+    bucket_id = 'food-photos'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and array_length(storage.foldername(name), 1) = 1
+  );
 
 create policy "food photos delete own" on storage.objects
   for delete to authenticated
