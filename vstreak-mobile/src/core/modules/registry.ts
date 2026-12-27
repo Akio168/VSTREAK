@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { BurnedTodaySource } from '@/core/energy/burnedToday';
 
 /** Third-party material that must be credited. Settings lists them. */
 export type ModuleCredit = { text: string; url: string };
@@ -17,17 +18,24 @@ export type ModuleManifest = {
   tabOrder: number;
   widgets?: readonly ModuleWidget[];
   credits?: readonly ModuleCredit[];
+  /** Supplies the calories burned today to other modules' widgets. At most one module may. */
+  BurnedToday?: BurnedTodaySource;
 };
 
 export function createRegistry(manifests: readonly ModuleManifest[]) {
   const ids = new Set<string>();
   const routes = new Set<string>();
   const widgetIds = new Set<string>();
+  let burnedToday: BurnedTodaySource | undefined;
   for (const m of manifests) {
     if (ids.has(m.id)) throw new Error(`Duplicate module id: ${m.id}`);
     if (routes.has(m.route)) throw new Error(`Duplicate module route: ${m.route}`);
     ids.add(m.id);
     routes.add(m.route);
+    if (m.BurnedToday) {
+      if (burnedToday) throw new Error('Two modules supply BurnedToday');
+      burnedToday = m.BurnedToday;
+    }
     for (const w of m.widgets ?? []) {
       if (widgetIds.has(w.id)) throw new Error(`Duplicate widget id: ${w.id}`);
       widgetIds.add(w.id);
@@ -39,6 +47,7 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
   return {
     all: (): ModuleManifest[] => [...manifests],
     tabs,
+    burnedToday: (): BurnedTodaySource | undefined => burnedToday,
     credits: (): ModuleCredit[] => tabs().flatMap((m) => m.credits ?? []),
     widgets: (): ModuleWidget[] =>
       manifests.flatMap((m) => m.widgets ?? []).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),

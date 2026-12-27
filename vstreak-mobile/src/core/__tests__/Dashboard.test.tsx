@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { Dashboard } from '@/core/dashboard/Dashboard';
+import { BurnedTodayValue } from '@/core/energy/burnedToday';
 import { createRegistry } from '@/core/modules/registry';
 
 jest.mock('@/core/offline/SyncIndicator', () => ({ SyncIndicator: () => null }));
@@ -85,4 +86,16 @@ test('Retry re-renders the widget', async () => {
   await fireEvent.press(screen.getByText('Retry'));
   expect(screen.getByText('Recovered widget')).toBeTruthy();
   expect(screen.queryByText('Something went wrong.')).toBeNull();
+});
+
+test('widgets can read the burned calories of the module that supplies them', async () => {
+  const supplier = {
+    ...manifest('supplier', 1, () => <Text>Supplier widget</Text>),
+    BurnedToday: ({ children }: React.ComponentProps<typeof BurnedTodayValue>) => <>{children({ kcal: 280, missing: 'none' })}</>,
+  };
+  const reader = manifest('reader', 2, () => (
+    <BurnedTodayValue>{(burned) => <Text>{`${burned?.kcal} kcal burned`}</Text>}</BurnedTodayValue>
+  ));
+  await render(<Dashboard registry={createRegistry([supplier, reader])} />);
+  expect(screen.getByText('280 kcal burned')).toBeTruthy();
 });

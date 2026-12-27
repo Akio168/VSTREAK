@@ -2,7 +2,7 @@ import type { BodyMeasurement } from '@/core/body/types';
 import type { PrEvent } from '@/modules/gym/pr';
 import type { RegionMap } from '@/modules/gym/regionMap';
 import type { GymSession, GymSet } from '@/modules/gym/types';
-import { weekDays, weekNumbers, type WeekInput } from '@/modules/gym/week';
+import { dayCalories, weekDays, weekNumbers, type WeekInput } from '@/modules/gym/week';
 
 // Wednesday of the week Monday 21 to Sunday 27 December.
 const today = '2026-12-23';
@@ -135,5 +135,42 @@ describe('weekNumbers', () => {
     const sessions = [hour('a', '2026-12-21'), aSession('empty', '2026-12-22')];
     expect(numbers(sessions, [], [weight('2026-12-01')])).toMatchObject({ kcal: 280, missing: 'none' });
     expect(numbers([aSession('empty', '2026-12-22')], [], [])).toMatchObject({ missing: 'none' });
+  });
+});
+
+describe('dayCalories', () => {
+  const weight = (localDate: string): BodyMeasurement => ({
+    id: localDate, measuredAt: at(localDate, '07:00'), localDate, weightKg: 80,
+  });
+  // One hour, so 3.5 MET x 80 kg = 280 kcal.
+  const hour = (id: string, localDate: string, over: Partial<GymSession> = {}) =>
+    aSession(id, localDate, { mode: 'manual', endedAt: at(localDate, '11:00'), ...over });
+  const burned = (sessions: GymSession[], measurements: BodyMeasurement[], sets: GymSet[] = []) =>
+    dayCalories(sessions, sets, measurements, today, now);
+
+  test('counts only the workouts of that day', () => {
+    const sessions = [hour('before', '2026-12-22'), hour('a', today), hour('after', '2026-12-24')];
+    expect(burned(sessions, [weight('2026-12-01')])).toEqual({ kcal: 280, missing: 'none' });
+  });
+
+  test('a day without workouts is a known zero', () => {
+    expect(burned([hour('before', '2026-12-22')], [])).toEqual({ kcal: 0, missing: 'none' });
+  });
+
+  test('says when no workout can be estimated', () => {
+    expect(burned([hour('a', today), hour('b', today)], [])).toEqual({ kcal: 0, missing: 'all' });
+  });
+
+  test('says when only some workouts can be estimated', () => {
+    const typed = hour('b', today, { caloriesKcal: 300, caloriesSource: 'manual' });
+    expect(burned([hour('a', today), typed], [])).toEqual({ kcal: 300, missing: 'some' });
+  });
+
+  test('an entered value counts without a bodyweight', () => {
+    expect(burned([hour('a', today, { caloriesKcal: 300, caloriesSource: 'manual' })], [])).toEqual({ kcal: 300, missing: 'none' });
+  });
+
+  test('an empty leftover session does not count', () => {
+    expect(burned([aSession('empty', today)], [])).toEqual({ kcal: 0, missing: 'none' });
   });
 });

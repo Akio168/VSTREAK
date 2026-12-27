@@ -66,3 +66,16 @@ test('an empty registry is valid', () => {
   expect(r.widgets()).toEqual([]);
   expect(r.credits()).toEqual([]);
 });
+
+test('hands out the module that supplies today\'s burned calories', () => {
+  const BurnedToday = () => null;
+  expect(createRegistry([base({ id: 'a', route: 'a' }), base({ id: 'b', route: 'b', BurnedToday })]).burnedToday()).toBe(BurnedToday);
+  expect(createRegistry([base({})]).burnedToday()).toBeUndefined();
+});
+
+test('rejects a second supplier of burned calories', () => {
+  const BurnedToday = () => null;
+  expect(() => createRegistry([base({ id: 'a', route: 'a', BurnedToday }), base({ id: 'b', route: 'b', BurnedToday })])).toThrow(
+    'Two modules supply BurnedToday',
+  );
+});

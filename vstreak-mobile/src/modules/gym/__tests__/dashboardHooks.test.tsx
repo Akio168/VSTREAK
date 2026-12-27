@@ -3,7 +3,7 @@ import type { BodyMeasurement } from '@/core/body/types';
 import { useMuscleWeek } from '@/modules/gym/hooks/useMuscleWeek';
 import { useRecords } from '@/modules/gym/hooks/useRecords';
 import { useWeeklyPrs } from '@/modules/gym/hooks/useWeeklyPrs';
-import { useWeekNumbers, useWeekSummary } from '@/modules/gym/hooks/useWeekSummary';
+import { useTodayCalories, useWeekNumbers, useWeekSummary } from '@/modules/gym/hooks/useWeekSummary';
 import { weekRecords } from '@/modules/gym/records';
 import type { RegionMap } from '@/modules/gym/regionMap';
 import type { Exercise, GymSession, GymSet } from '@/modules/gym/types';
@@ -80,6 +80,7 @@ const inputs = {
 test.each([
   ['useWeekSummary', () => useWeekSummary(wednesday), ['sessions', 'history', 'regions', 'exercises', 'profile']],
   ['useWeekNumbers', () => useWeekNumbers(wednesday), ['sessions', 'history', 'measurements', 'profile']],
+  ['useTodayCalories', () => useTodayCalories(wednesday), ['sessions', 'history', 'measurements', 'profile']],
   ['useMuscleWeek', () => useMuscleWeek(wednesday), ['history', 'regions', 'profile']],
   ['useRecords', () => useRecords(wednesday), ['history', 'exercises', 'profile']],
 ] as const)('%s is null until every input has loaded', async (_name, useHook, needed) => {
@@ -187,4 +188,16 @@ test('an open workout keeps getting longer', async () => {
   });
   expect(result.current.summary?.days[1].durationMs).toBe(60 * 60_000);
   expect(result.current.numbers!.kcal).toBeGreaterThan(kcal);
+});
+
+test('useTodayCalories counts the workouts of today in the profile time zone', async () => {
+  // Monday evening in UTC is already Tuesday, the day of the workout, in Tokyo.
+  const mondayEvening = { now: () => new Date('2026-12-21T20:00:00.000Z') };
+  mockProfile.mockReturnValue({ timezone: 'Asia/Tokyo' });
+  const tokyo = await renderHook(() => useTodayCalories(mondayEvening));
+  expect(tokyo.result.current?.kcal).toBeGreaterThan(0);
+  await tokyo.unmount();
+  mockProfile.mockReturnValue({ timezone: 'UTC' });
+  const utc = await renderHook(() => useTodayCalories(mondayEvening));
+  expect(utc.result.current).toEqual({ kcal: 0, missing: 'none' });
 });

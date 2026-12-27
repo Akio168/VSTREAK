@@ -67,11 +67,37 @@ export function weekNumbers(
   const { start, end } = weekRange(today);
   const inWeek = (localDate: string) => localDate >= start && localDate <= end;
 
+  return {
+    workingSets: sets.filter((s) => !s.isWarmup && inWeek(s.localDate)).length,
+    ...caloriesOf(sessions, sets, measurements, inWeek, now),
+  };
+}
+
+export type Calories = Pick<WeekNumbers, 'kcal' | 'missing'>;
+
+/** Calories of one day. `missing` says how many of its workouts lack a bodyweight for an estimate. */
+export function dayCalories(
+  sessions: readonly GymSession[],
+  sets: readonly GymSet[],
+  measurements: readonly BodyMeasurement[],
+  localDate: string,
+  now: Date,
+): Calories {
+  return caloriesOf(sessions, sets, measurements, (date) => date === localDate, now);
+}
+
+function caloriesOf(
+  sessions: readonly GymSession[],
+  sets: readonly GymSet[],
+  measurements: readonly BodyMeasurement[],
+  includes: (localDate: string) => boolean,
+  now: Date,
+): Calories {
   let kcal = 0;
   let workouts = 0;
   let unknown = 0;
   for (const session of sessions) {
-    if (!inWeek(session.localDate)) continue;
+    if (!includes(session.localDate)) continue;
     const own = sets.filter((s) => s.sessionId === session.id);
     if (isEmptyRemnant(session, own)) continue;
     workouts += 1;
@@ -79,10 +105,5 @@ export function weekNumbers(
     if (calories.needsBodyweight) unknown += 1;
     else kcal += calories.kcal ?? 0;
   }
-
-  return {
-    workingSets: sets.filter((s) => !s.isWarmup && inWeek(s.localDate)).length,
-    kcal,
-    missing: unknown === 0 ? 'none' : unknown === workouts ? 'all' : 'some',
-  };
+  return { kcal, missing: unknown === 0 ? 'none' : unknown === workouts ? 'all' : 'some' };
 }

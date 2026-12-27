@@ -1,5 +1,6 @@
 import { WidgetBoundary } from '@/core/dashboard/WidgetBoundary';
 import { localDateString, longDate, resolveTimeZone } from '@/core/dates';
+import { BurnedTodayProvider } from '@/core/energy/burnedToday';
 import type { ModuleRegistry } from '@/core/modules/registry';
 import { SyncIndicator } from '@/core/offline/SyncIndicator';
 import { useProfile } from '@/core/profile/profile';
@@ -28,11 +29,13 @@ export function Dashboard({ registry }: { registry: ModuleRegistry }) {
           </Text>
         </Card>
       ) : (
-        widgets.map(({ id, title, Component }) => (
-          <WidgetBoundary key={id} title={title}>
-            <Component />
-          </WidgetBoundary>
-        ))
+        <BurnedTodayProvider source={registry.burnedToday()}>
+          {widgets.map(({ id, title, Component }) => (
+            <WidgetBoundary key={id} title={title}>
+              <Component />
+            </WidgetBoundary>
+          ))}
+        </BurnedTodayProvider>
       )}
     </Screen>
   );

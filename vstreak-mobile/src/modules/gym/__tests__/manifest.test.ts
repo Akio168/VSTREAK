@@ -1,4 +1,5 @@
 import { createRegistry } from '@/core/modules/registry';
+import { GymBurnedToday } from '@/modules/gym/BurnedToday';
 import { REPDB_CREDIT } from '@/modules/gym/credits';
 import { gymManifest } from '@/modules/gym/manifest';
 import { MusclesWidget } from '@/modules/gym/widgets/MusclesWidget';
@@ -45,4 +46,8 @@ test('the gym manifest credits the muscle model, its licence and its source', ()
     text: 'Muscle model source',
     url: 'https://github.com/kalibismail/hoik-muscle-model',
   });
+});
+
+test('the gym supplies the burned calories of today', () => {
+  expect(registry.burnedToday()).toBe(GymBurnedToday);
 });
