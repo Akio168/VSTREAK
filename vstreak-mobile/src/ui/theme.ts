@@ -1,12 +1,20 @@
-import { StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
+
+/**
+ * Weight for titles and headings. Some Android system fonts (seen on Xiaomi HyperOS, Android 15)
+ * draw 700 with the regular face, while 600 renders bold.
+ */
+export const boldWeight = (os: string) => (os === 'android' ? ('600' as const) : ('700' as const));
+
+const bold = boldWeight(Platform.OS);
 
 export const theme = {
   spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
   radius: { sm: 8, md: 12, lg: 12 },
   font: {
-    largeTitle: { fontSize: 34, fontWeight: '700' as const },
-    title: { fontSize: 28, fontWeight: '700' as const },
-    heading: { fontSize: 20, fontWeight: '700' as const },
+    largeTitle: { fontSize: 34, fontWeight: bold },
+    title: { fontSize: 28, fontWeight: bold },
+    heading: { fontSize: 20, fontWeight: bold },
     headline: { fontSize: 17, fontWeight: '600' as const },
     body: { fontSize: 17, fontWeight: '400' as const },
     label: { fontSize: 15, fontWeight: '600' as const },
