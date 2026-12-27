@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { Text } from 'react-native';
 import { Screen } from '@/ui/Screen';
@@ -32,4 +33,32 @@ test.each([
   );
   expect(edges().includes('top')).toBe(hasTop);
   expect(edges()).toEqual(expect.arrayContaining(['right', 'bottom', 'left']));
+});
+
+test.each([
+  ['keeps', 0, true],
+  ['drops', 80, false],
+])('%s the bottom inset when the tab bar height is %i', async (_, height, hasBottom) => {
+  await render(
+    <BottomTabBarHeightContext.Provider value={height}>
+      <Screen>
+        <Text>content</Text>
+      </Screen>
+    </BottomTabBarHeightContext.Provider>,
+  );
+  expect(edges().includes('bottom')).toBe(hasBottom);
+  expect(edges()).toEqual(expect.arrayContaining(['top', 'right', 'left']));
+});
+
+test('keeps only the sides under a header and above a tab bar', async () => {
+  await render(
+    <BottomTabBarHeightContext.Provider value={80}>
+      <HeaderHeightContext.Provider value={56}>
+        <Screen>
+          <Text>content</Text>
+        </Screen>
+      </HeaderHeightContext.Provider>
+    </BottomTabBarHeightContext.Provider>,
+  );
+  expect(edges()).toEqual(['right', 'left']);
 });

@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { headerOptions } from '@/ui/headerOptions';
 import { useTheme } from '@/ui/theme';
 
 // The Gym list lies below a screen opened from a deep link or with `withAnchor`.
@@ -9,10 +10,7 @@ export default function GymLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.tint,
-        headerTitleStyle: { color: colors.text },
-        headerShadowVisible: false,
+        ...headerOptions(colors),
         contentStyle: { backgroundColor: colors.background },
       }}
     >

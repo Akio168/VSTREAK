@@ -6,6 +6,7 @@ import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
 import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
+import { headerOptions } from '@/ui/headerOptions';
 import { useTheme } from '@/ui/theme';
 
 // Keep the splash screen up until the stored session has been read.
@@ -55,10 +56,7 @@ function Gate() {
             options={{
               headerShown: true,
               title: 'Body stats',
-              headerStyle: { backgroundColor: colors.background },
-              headerTintColor: colors.tint,
-              headerTitleStyle: { color: colors.text },
-              headerShadowVisible: false,
+              ...headerOptions(colors),
             }}
           />
         </Stack.Protected>
