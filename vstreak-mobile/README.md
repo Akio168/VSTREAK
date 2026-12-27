@@ -9,6 +9,8 @@ A cross-platform (iOS and Android) personal life-tracking app: gym PRs, finance,
 3. `cp .env.example .env` and fill in your Supabase project URL and publishable key.
 4. `npx expo start` and open the app in Expo Go or an emulator.
 
+Optional: put the RepDB free-tier stills in `.media/stills/` as `<slug>-start.webp` and `<slug>-peak.webp`, run `npm run import-demos` and restart Expo. Without them the app shows 'No demo yet'. The images may not be committed. A cloud build that follows `.gitignore` leaves them out.
+
 ## Scripts
 
 - `npm test`: unit and component tests

@@ -55,7 +55,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "import-demos": "node scripts/import-exercise-demos.mjs"
   },
   "private": true,
   "jest": {
