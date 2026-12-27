@@ -61,7 +61,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "import-demos": "node scripts/import-exercise-demos.mjs"
+    "import-demos": "node scripts/import-exercise-demos.mjs",
+    "food-quality": "node --env-file=.env scripts/food-quality.mjs"
   },
   "private": true,
   "jest": {
@@ -71,7 +72,8 @@
     },
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "<rootDir>/supabase/functions/"
+      "<rootDir>/supabase/functions/",
+      "<rootDir>/scripts/"
     ]
   }
 }
