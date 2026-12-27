@@ -105,6 +105,7 @@ export function Body3D({ levels, selected, onSelect, summary, onLoading, onReady
       built.paint(now.appTheme, now.levels, now.selected);
       built.draw();
       built.pick(0.5, 0.5); // compiles the picking shader now, not at the first tap
+      built.draw();
       onReady();
     } catch (error) {
       if (mine !== generation.current) return;

@@ -50,7 +50,7 @@ export async function createBodyScene(
   const gltf = await new GLTFLoader().parseAsync(model, '');
   if (!isWanted()) return null;
 
-  let { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
+  const { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
   // three only needs a size, a style and event methods from the canvas.
   const canvas = {
     width, height, style: {}, clientWidth: width, clientHeight: height,
