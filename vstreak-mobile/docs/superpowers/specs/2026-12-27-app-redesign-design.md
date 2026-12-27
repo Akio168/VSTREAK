@@ -1,7 +1,7 @@
 # App Redesign Design: Appearance, Gym Tab, Dashboard, Muscle Map
 
 Date: 2026-12-27
-Status: approved; Stage 1 is built, Stages 2 and 3 are not
+Status: approved; Stages 1 and 2 are built, Stage 3 is not
 Builds on: `2026-12-20-vstreak-mobile-design.md` (main design), `2026-12-21-gym-module-design.md` and `2026-12-21-gym-plan-b-design.md`. Where this document differs from them, this document wins; section 9 lists the differences.
 
 Approved mockups:
