@@ -31,12 +31,14 @@ export function Library() {
         />
       )}
       header={
-        <View style={styles.header}>
-          <Button title="Add custom exercise" variant="ghost" onPress={() => router.push(href('/gym/exercise/new'))} />
-          <SearchField value={list.query} onChangeText={list.setQuery} placeholder="Search exercises" />
+        <Button title="Add custom exercise" variant="ghost" onPress={() => router.push(href('/gym/exercise/new'))} />
+      }
+      search={(onFocus) => (
+        <View style={styles.search}>
+          <SearchField value={list.query} onChangeText={list.setQuery} onFocus={onFocus} placeholder="Search exercises" />
           <ChipRow label="Equipment" options={list.filters} value={list.filter} onChange={list.setFilter} />
         </View>
-      }
+      )}
       footer={<RepDbCredit />}
       empty={
         <Text tone="muted" style={styles.empty}>
@@ -48,6 +50,6 @@ export function Library() {
 }
 
 const useStyles = createStyles(() => ({
-  header: { gap: theme.spacing.sm },
+  search: { gap: theme.spacing.sm },
   empty: { textAlign: 'center', paddingVertical: theme.spacing.lg },
 }));

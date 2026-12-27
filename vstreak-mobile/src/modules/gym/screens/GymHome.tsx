@@ -117,14 +117,10 @@ export function GymHome() {
         </DisclosureRow>
       </List>
 
-      <View style={styles.tight}>
-        <SectionHeader
-          title="Exercises"
-          action={{ label: 'Add', accessibilityLabel: 'Add custom exercise', onPress: () => open('/gym/exercise/new') }}
-        />
-        <SearchField value={list.query} onChangeText={list.setQuery} placeholder="Search exercises" />
-        <ChipRow label="Equipment" options={list.filters} value={list.filter} onChange={list.setFilter} />
-      </View>
+      <SectionHeader
+        title="Exercises"
+        action={{ label: 'Add', accessibilityLabel: 'Add custom exercise', onPress: () => open('/gym/exercise/new') }}
+      />
     </View>
   );
 
@@ -141,6 +137,12 @@ export function GymHome() {
         />
       )}
       header={header}
+      search={(onFocus) => (
+        <View style={styles.tight}>
+          <SearchField value={list.query} onChangeText={list.setQuery} onFocus={onFocus} placeholder="Search exercises" />
+          <ChipRow label="Equipment" options={list.filters} value={list.filter} onChange={list.setFilter} />
+        </View>
+      )}
       footer={<RepDbCredit />}
       empty={
         <Text tone="muted" style={styles.empty}>

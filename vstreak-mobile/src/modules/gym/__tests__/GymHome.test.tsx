@@ -1,6 +1,7 @@
-import { Alert, AppState } from 'react-native';
+import { Alert, AppState, FlatList, StyleSheet } from 'react-native';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { GymHome } from '@/modules/gym/screens/GymHome';
+import { theme } from '@/ui/theme';
 import type { Exercise, GymSession, GymSet } from '@/modules/gym/types';
 
 const mockPush = jest.fn();
@@ -298,4 +299,21 @@ test('claims nothing about today while the history loads', async () => {
   await render(<GymHome />);
   expect(screen.queryByText('No sets logged today.')).toBeNull();
   expect(screen.queryByTestId('recent')).toBeNull();
+});
+
+// What the keyboard does cannot be run here; this covers the scroll that keeps the field and results above it.
+test('focusing the search scrolls the field to the top and keeps room for it', async () => {
+  const scroll = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => undefined);
+  await render(<GymHome />);
+  const layout = (y: number, height: number) => ({ nativeEvent: { layout: { x: 0, y, width: 390, height } } });
+  await fireEvent(screen.getByTestId('list'), 'layout', layout(0, 700));
+  // The keyboard makes the list shorter, which must not shrink the room below the results.
+  await fireEvent(screen.getByTestId('list'), 'layout', layout(0, 400));
+  await fireEvent(screen.getByTestId('search-area'), 'layout', layout(500, 88));
+  await fireEvent(screen.getByPlaceholderText('Search exercises'), 'focus');
+  const offset = 500 + theme.spacing.md - theme.spacing.sm;
+  expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ offset }));
+  await fireEvent.changeText(screen.getByPlaceholderText('Search exercises'), 'zzz');
+  expect(StyleSheet.flatten(screen.getByTestId('list').props.contentContainerStyle).minHeight).toBe(offset + 700);
+  scroll.mockRestore();
 });

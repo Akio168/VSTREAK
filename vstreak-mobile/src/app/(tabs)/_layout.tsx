@@ -13,6 +13,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Android lifts the bar above the keyboard, where it covers what is being typed about.
+        tabBarHideOnKeyboard: true,
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator },
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.textMuted,

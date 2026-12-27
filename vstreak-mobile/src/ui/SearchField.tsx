@@ -2,9 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, TextInput, View } from 'react-native';
 import { createStyles, theme, useTheme } from '@/ui/theme';
 
-type Props = { value: string; onChangeText: (text: string) => void; placeholder: string };
+type Props = { value: string; onChangeText: (text: string) => void; placeholder: string; onFocus?: () => void };
 
-export function SearchField({ value, onChangeText, placeholder }: Props) {
+export function SearchField({ value, onChangeText, placeholder, onFocus }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   return (
@@ -16,6 +16,7 @@ export function SearchField({ value, onChangeText, placeholder }: Props) {
         style={styles.input}
         value={value}
         onChangeText={onChangeText}
+        onFocus={onFocus}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         accessibilityLabel={placeholder}
