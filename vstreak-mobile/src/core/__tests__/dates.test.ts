@@ -1,4 +1,4 @@
-import { addDays, dayLabel, isValidTimeZone, localDateString, resolveTimeZone, weekRange } from '@/core/dates';
+import { addDays, dayLabel, isValidTimeZone, localDateString, longDate, resolveTimeZone, weekRange } from '@/core/dates';
 
 describe('localDateString', () => {
   const instant = new Date('2026-01-01T02:00:00Z');
@@ -78,4 +78,11 @@ describe('dayLabel', () => {
   test('names the weekday across a year boundary', () => {
     expect(dayLabel('2026-12-31', '2027-01-02')).toBe('Thursday');
   });
+});
+
+test.each([
+  ['2026-12-25', 'Friday 25 December'],
+  ['2027-01-03', 'Sunday 3 January'],
+])('longDate(%s) is %s', (date, text) => {
+  expect(longDate(date)).toBe(text);
 });

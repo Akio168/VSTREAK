@@ -1,15 +1,24 @@
-import type { ModuleRegistry } from '@/core/modules/registry';
 import { WidgetBoundary } from '@/core/dashboard/WidgetBoundary';
+import { localDateString, longDate, resolveTimeZone } from '@/core/dates';
+import type { ModuleRegistry } from '@/core/modules/registry';
 import { SyncIndicator } from '@/core/offline/SyncIndicator';
+import { useProfile } from '@/core/profile/profile';
+import { useNow } from '@/core/useNow';
 import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 
 export function Dashboard({ registry }: { registry: ModuleRegistry }) {
   const widgets = registry.widgets();
+  const { data: profile } = useProfile();
+  // Tabs stay mounted, so the date is read again each minute to roll over at midnight.
+  const today = localDateString(useNow(60_000), resolveTimeZone(profile?.timezone));
   return (
     <Screen>
-      <Text variant="title">Dashboard</Text>
+      <Text variant="footnote" tone="muted">
+        {longDate(today).toUpperCase()}
+      </Text>
+      <Text variant="largeTitle">Summary</Text>
       <SyncIndicator />
       {widgets.length === 0 ? (
         <Card>
@@ -19,9 +28,9 @@ export function Dashboard({ registry }: { registry: ModuleRegistry }) {
           </Text>
         </Card>
       ) : (
-        widgets.map(({ id, title, DashboardWidget }) => (
+        widgets.map(({ id, title, Component }) => (
           <WidgetBoundary key={id} title={title}>
-            {DashboardWidget ? <DashboardWidget /> : null}
+            <Component />
           </WidgetBoundary>
         ))
       )}

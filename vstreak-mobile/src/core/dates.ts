@@ -78,3 +78,9 @@ export function dayLabel(localDate: string, today: string): string {
   const date = `${d} ${MONTHS[m - 1]}`;
   return y === ty ? date : `${date} ${y}`;
 }
+
+/** "Friday 25 December". */
+export function longDate(localDate: string): string {
+  const [y, m, d] = parse(localDate);
+  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`;
+}

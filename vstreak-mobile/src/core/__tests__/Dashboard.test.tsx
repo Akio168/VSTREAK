@@ -8,18 +8,26 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
 
-const manifest = (id: string, widgetOrder: number, Widget: () => React.ReactElement) => ({
+const mockProfile = jest.fn();
+jest.mock('@/core/profile/profile', () => ({ useProfile: () => mockProfile() }));
+// useFocusEffect runs its callback while the screen is focused; in tests the screen is always focused.
+jest.mock('expo-router', () => {
+  const React = require('react');
+  return { useFocusEffect: (callback: () => void | (() => void)) => React.useEffect(callback, [callback]) };
+});
+
+const manifest = (id: string, order: number, Widget: () => React.ReactElement) => ({
   id,
   title: id,
   icon: 'x',
   route: id,
   tabOrder: 0,
-  widgetOrder,
-  DashboardWidget: Widget,
+  widgets: [{ id, order, title: id, Component: Widget }],
 });
 
 let consoleError: jest.SpyInstance;
 beforeEach(() => {
+  mockProfile.mockReturnValue({ data: { timezone: 'UTC' } });
   consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => consoleError.mockRestore());
@@ -29,7 +37,18 @@ test('shows an empty state when no module has a widget', async () => {
   expect(screen.getByText('No trackers yet')).toBeTruthy();
 });
 
-test('renders widgets in widgetOrder', async () => {
+test('shows the title and the date in the profile time zone', async () => {
+  jest.useFakeTimers();
+  // Already Saturday in Tokyo.
+  jest.setSystemTime(new Date('2026-12-25T20:00:00.000Z'));
+  mockProfile.mockReturnValue({ data: { timezone: 'Asia/Tokyo' } });
+  await render(<Dashboard registry={createRegistry([])} />);
+  expect(screen.getByText('Summary')).toBeTruthy();
+  expect(screen.getByText('SATURDAY 26 DECEMBER')).toBeTruthy();
+  jest.useRealTimers();
+});
+
+test('renders widgets by order', async () => {
   const registry = createRegistry([
     manifest('second', 2, () => <Text>Second widget</Text>),
     manifest('first', 1, () => <Text>First widget</Text>),
