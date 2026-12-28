@@ -10,6 +10,7 @@ const mockPush = jest.fn();
 const mockDay = jest.fn();
 const mockSettings = jest.fn();
 const mockCleanup = jest.fn();
+const mockLoad = jest.fn();
 // Jest's own window has a font scale of 2; the tests start at the normal size.
 let mockFontScale = 1;
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
@@ -18,6 +19,7 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/modules/food/hooks/useFoodDay', () => ({ useFoodDay: () => mockDay() }));
+jest.mock('@/modules/food/hooks/useFoodLoad', () => ({ useFoodLoad: () => mockLoad() }));
 jest.mock('@/modules/food/hooks/useFoodSettings', () => ({ useFoodSettings: () => mockSettings() }));
 jest.mock('@/modules/food/hooks/usePhotoCleanup', () => ({ usePhotoCleanup: () => mockCleanup() }));
 jest.mock('@/core/offline/OfflineProvider', () => ({ createAppQueryClient: jest.fn() }));
@@ -47,6 +49,7 @@ const show = (burned: BurnedToday | null = { kcal: 380.4, missing: 'none' }) => 
 beforeEach(() => {
   jest.clearAllMocks();
   mockFontScale = 1;
+  mockLoad.mockReturnValue({ failed: false, retry: jest.fn() });
   mockDay.mockReturnValue(eaten());
   mockSettings.mockReturnValue(targets(2200, 120));
 });
@@ -63,6 +66,30 @@ test.each([
   expect(screen.queryByRole('button')).toBeNull();
   expect(screen.queryByRole('link')).toBeNull();
   expect(mockCleanup).toHaveBeenCalled();
+});
+
+test.each([
+  ['the meals', () => mockDay.mockReturnValue(null)],
+  ['the targets', () => mockSettings.mockReturnValue({ data: undefined })],
+])('offers to try again when %s could not be loaded', async (_name, unload) => {
+  unload();
+  const retry = jest.fn();
+  mockLoad.mockReturnValue({ failed: true, retry });
+  await show();
+  expect(screen.getByRole('header', { name: 'Food today' })).toBeTruthy();
+  expect(screen.getByText('Couldn’t load your food. Check your connection.')).toBeTruthy();
+  expect(screen.queryByText('Loading…')).toBeNull();
+  expect(screen.queryByText(/kcal/)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
+  expect(retry).toHaveBeenCalled();
+  expect(mockCleanup).toHaveBeenCalled();
+});
+
+test('keeps showing what it has when a later load fails', async () => {
+  mockLoad.mockReturnValue({ failed: true, retry: jest.fn() });
+  await show();
+  expect(screen.getByText('1,020 kcal')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
 });
 
 test('cleans up leftover photos while it is shown', async () => {

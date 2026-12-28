@@ -3,6 +3,7 @@ import { Pressable, useWindowDimensions, View } from 'react-native';
 import { BurnedTodayValue, type BurnedToday } from '@/core/energy/burnedToday';
 import { href } from '@/core/href';
 import { useFoodDay } from '@/modules/food/hooks/useFoodDay';
+import { useFoodLoad } from '@/modules/food/hooks/useFoodLoad';
 import { useFoodSettings } from '@/modules/food/hooks/useFoodSettings';
 import { usePhotoCleanup } from '@/modules/food/hooks/usePhotoCleanup';
 import { progressOf } from '@/modules/food/totals';
@@ -129,6 +130,7 @@ export function FoodWidget() {
   const { fontScale } = useWindowDimensions();
   const day = useFoodDay();
   const { data: settings } = useFoodSettings();
+  const load = useFoodLoad();
   // Mounted here because the dashboard is always the first screen.
   usePhotoCleanup();
 
@@ -137,7 +139,14 @@ export function FoodWidget() {
       <View style={styles.section}>
         <SectionHeader title="Food today" />
         <Card>
-          <Text tone="muted">Loading…</Text>
+          {load.failed ? (
+            <>
+              <Text tone="muted">Couldn’t load your food. Check your connection.</Text>
+              <Button title="Retry" variant="ghost" onPress={load.retry} />
+            </>
+          ) : (
+            <Text tone="muted">Loading…</Text>
+          )}
         </Card>
       </View>
     );
