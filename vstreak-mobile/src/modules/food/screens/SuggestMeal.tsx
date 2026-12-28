@@ -138,9 +138,10 @@ export function SuggestMeal() {
               <ListRow
                 key={s.meal.id}
                 title={s.name}
+                strong
                 subtitle={describe(s)}
                 accessory={
-                  <LinkButton title="Log" accessibilityLabel={`Log ${s.name}`} onPress={once(() => void log(s.meal))} />
+                  <LinkButton end title="Log" accessibilityLabel={`Log ${s.name}`} onPress={once(() => void log(s.meal))} />
                 }
               />
             ))}

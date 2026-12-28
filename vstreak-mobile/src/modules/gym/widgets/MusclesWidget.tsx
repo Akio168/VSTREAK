@@ -69,18 +69,7 @@ export function MusclesWidget() {
           onPress: () => setDetails((v) => !v),
         }}
       />
-      <Card>
-        <BodyMap levels={levels} selected={selected} onSelect={toggle} summary={bodySummary(list, picked)} />
-        <HeatLegend />
-        <Text
-          accessibilityLiveRegion="polite"
-          variant={picked ? 'label' : 'footnote'}
-          tone={picked ? 'default' : 'muted'}
-          style={styles.centred}
-        >
-          {picked ? `${muscleGroupLabel(picked.group)} · ${setCount(picked.sets)} this week` : 'Tap a muscle to see its sets.'}
-        </Text>
-      </Card>
+      {/* Over the map, which is tall enough to hide a list under it. */}
       {details ? (
         <Card>
           <Text variant="label">{trained ? headline(list) : 'No sets yet this week'}</Text>
@@ -116,6 +105,18 @@ export function MusclesWidget() {
           </Text>
         </Card>
       ) : null}
+      <Card>
+        <BodyMap levels={levels} selected={selected} onSelect={toggle} summary={bodySummary(list, picked)} />
+        <HeatLegend />
+        <Text
+          accessibilityLiveRegion="polite"
+          variant={picked ? 'label' : 'footnote'}
+          tone={picked ? 'default' : 'muted'}
+          style={styles.centred}
+        >
+          {picked ? `${muscleGroupLabel(picked.group)} · ${setCount(picked.sets)} this week` : 'Tap a muscle to see its sets.'}
+        </Text>
+      </Card>
     </View>
   );
 }

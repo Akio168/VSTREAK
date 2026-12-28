@@ -5,6 +5,8 @@ import { registry } from '@/modules';
 import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
 
+const ICON_SIZE = 26;
+
 export default function TabsLayout() {
   useTimezoneSync();
   const { colors } = useTheme();
@@ -20,12 +22,12 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator, display: adding ? 'none' : 'flex' },
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: { fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Today', tabBarIcon: ({ color, size }) => <Icon icon={icons.today} color={color} size={size} /> }}
+        options={{ title: 'Today', tabBarIcon: ({ color }) => <Icon icon={icons.today} color={color} size={ICON_SIZE} /> }}
       />
       {registry.tabs().map((m) => (
         <Tabs.Screen
@@ -33,7 +35,7 @@ export default function TabsLayout() {
           name={m.route}
           options={{
             title: m.title,
-            tabBarIcon: ({ color, size }) => <Icon icon={{ ion: m.icon, symbol: m.symbol }} color={color} size={size} />,
+            tabBarIcon: ({ color }) => <Icon icon={{ ion: m.icon, symbol: m.symbol }} color={color} size={ICON_SIZE} />,
           }}
         />
       ))}

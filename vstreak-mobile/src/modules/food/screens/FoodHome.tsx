@@ -1,13 +1,12 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Pressable, View } from 'react-native';
-import { longDate, resolveTimeZone } from '@/core/dates';
+import { Alert, Linking, View } from 'react-native';
+import { resolveTimeZone } from '@/core/dates';
 import { href } from '@/core/href';
 import { discardPhotos } from '@/core/photos/photoCache';
 import { pickPhotos, recoverPhotos, takePhoto } from '@/core/photos/pickPhotos';
 import type { PreparedPhoto } from '@/core/photos/preparePhoto';
 import { useProfile } from '@/core/profile/profile';
-import { useToday } from '@/core/useToday';
 import { DayHero } from '@/modules/food/components/DayHero';
 import { MealRow } from '@/modules/food/components/MealRow';
 import { MAX_PHOTOS } from '@/modules/food/config';
@@ -89,7 +88,6 @@ export function FoodHome() {
   const styles = useStyles();
   const router = useRouter();
   const large = useLargeText();
-  const { today } = useToday();
   const day = useFoodDay();
   const { data: settings } = useFoodSettings();
   const { data: profile } = useProfile();

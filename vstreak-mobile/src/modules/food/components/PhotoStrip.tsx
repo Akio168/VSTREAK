@@ -48,7 +48,7 @@ export function SavedPhoto({ photo, label, size, fill }: { photo: FoodPhoto; lab
   const source = usePhotoSource(photo);
   // Which address failed, so a new one is tried again.
   const [failed, setFailed] = useState<string | null>(null);
-  const box = fill ? styles.fill : size === undefined ? styles.large : { width: size, height: size };
+  const box = fill ? styles.fill : size === undefined ? styles.large : [styles.sized, { width: size, height: size }];
   // A small box has no room for words.
   const small = fill || size !== undefined;
 
@@ -117,6 +117,8 @@ const useStyles = createStyles(({ colors }) => ({
   saved: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: theme.spacing.sm },
   cell: { width: '48.5%' },
   large: { width: '100%', aspectRatio: 1 },
+  // A thumbnail in a row.
+  sized: { borderRadius: theme.radius.tile },
   // The holder rounds its own corners.
   fill: { width: '100%', height: '100%', borderRadius: 0 },
   placeholder: {

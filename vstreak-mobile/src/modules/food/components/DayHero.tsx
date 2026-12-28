@@ -98,14 +98,14 @@ export function DayHero({ meals, settings, onSetTarget }: Props) {
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  card: { padding: theme.spacing.gutter },
+  card: { padding: theme.spacing.gutter, gap: theme.spacing.md },
   centre: { alignItems: 'center' },
   text: { textAlign: 'center' },
   numeric: { fontVariant: ['tabular-nums'] },
   macros: {
     flexDirection: 'row',
     gap: theme.spacing.md,
-    marginTop: theme.spacing.sm,
+    marginTop: theme.spacing.xs,
     paddingTop: theme.spacing.md,
     borderTopWidth: 0.5,
     borderTopColor: colors.separator,

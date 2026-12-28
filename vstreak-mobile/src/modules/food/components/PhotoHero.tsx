@@ -34,9 +34,9 @@ export function PhotoHero({ photo, height, onClose }: { photo: PreparedPhoto; he
 
 const useStyles = createStyles(({ colors }) => ({
   // Out through the padding of the screen, to its edges.
-  hero: { marginHorizontal: -theme.spacing.md, marginTop: -theme.spacing.md, backgroundColor: colors.fill },
+  hero: { marginHorizontal: -theme.spacing.gutter, marginTop: -theme.spacing.md, backgroundColor: colors.fill },
   image: { width: '100%', height: '100%' },
-  corner: { position: 'absolute', top: theme.spacing.sm, left: theme.spacing.md },
+  corner: { position: 'absolute', top: theme.spacing.sm, left: theme.spacing.gutter },
   close: {
     width: 44,
     height: 44,

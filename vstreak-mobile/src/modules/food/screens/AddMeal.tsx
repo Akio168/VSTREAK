@@ -554,7 +554,7 @@ const useStyles = createStyles(({ colors }) => ({
   pressed: { opacity: 0.6 },
   footer: {
     gap: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.spacing.gutter,
     paddingVertical: theme.spacing.sm,
     borderTopWidth: 0.5,
     borderTopColor: colors.separator,

@@ -95,9 +95,11 @@ type RowProps = {
   onPress?: () => void;
   /** Replaces the chevron. It stays a separate target, so it may be a control of its own. */
   accessory?: ReactNode;
+  /** The smaller, heavier title of a row with a tile, for one without. */
+  strong?: boolean;
 };
 
-export function ListRow({ title, icon, subtitle, value, onPress, accessory }: RowProps) {
+export function ListRow({ title, icon, subtitle, value, onPress, accessory, strong = !!icon }: RowProps) {
   const styles = useStyles();
   if (!onPress) {
     return (
@@ -105,7 +107,7 @@ export function ListRow({ title, icon, subtitle, value, onPress, accessory }: Ro
         {/* Title and value are read together. */}
         <View accessible style={[styles.main, icon ? styles.tile : null]}>
           <Leading icon={icon} />
-          <RowText title={title} subtitle={subtitle} value={value} strong={!!icon} />
+          <RowText title={title} subtitle={subtitle} value={value} strong={strong} />
         </View>
         <Accessory>{accessory}</Accessory>
       </View>
@@ -120,7 +122,7 @@ export function ListRow({ title, icon, subtitle, value, onPress, accessory }: Ro
         style={({ pressed }) => [styles.main, icon ? styles.tile : null, pressed && styles.pressed]}
       >
         <Leading icon={icon} />
-        <RowText title={title} subtitle={subtitle} value={value} strong={!!icon} />
+        <RowText title={title} subtitle={subtitle} value={value} strong={strong} />
         {accessory ? null : <Chevron />}
       </Pressable>
       <Accessory>{accessory}</Accessory>
