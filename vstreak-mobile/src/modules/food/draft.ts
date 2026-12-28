@@ -44,7 +44,7 @@ export const draftOf = (item: FoodItem): ItemDraft => ({
 const THOUSANDS = /^[1-9]\d{0,2}[.,]\d{3}$/;
 
 /** A whole number, null when empty, or undefined when it is not a number in range. */
-function amount(value: string, max: number): number | null | undefined {
+export function amount(value: string, max: number): number | null | undefined {
   const typed = value.trim();
   const cleaned = THOUSANDS.test(typed) ? typed.replace(/[.,]/, '') : typed.replace(',', '.');
   if (cleaned === '') return null;

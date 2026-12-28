@@ -1,4 +1,4 @@
-import { TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { TextInput, View, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
 
@@ -10,9 +10,32 @@ type Props = {
   keyboardType?: KeyboardTypeOptions;
   error?: string | null;
   accessibilityLabel?: string;
+  /** Several lines that grow with their text. */
+  multiline?: boolean;
+  maxLength?: number;
+  autoCapitalize?: TextInputProps['autoCapitalize'];
+  autoCorrect?: boolean;
+  /** False shows the text without letting it be changed. */
+  editable?: boolean;
+  /** Also marks the field itself, not only the line under it, when there is an error. */
+  outlineError?: boolean;
 };
 
-export function TextField({ label, value, onChangeText, placeholder, keyboardType, error, accessibilityLabel }: Props) {
+export function TextField({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType,
+  error,
+  accessibilityLabel,
+  multiline,
+  maxLength,
+  autoCapitalize = 'none',
+  autoCorrect = false,
+  editable = true,
+  outlineError,
+}: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   return (
@@ -23,15 +46,18 @@ export function TextField({ label, value, onChangeText, placeholder, keyboardTyp
         </Text>
       ) : null}
       <TextInput
-        style={styles.input}
+        style={[styles.input, multiline && styles.multiline, outlineError && error ? styles.outline : null, !editable && styles.locked]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         keyboardType={keyboardType}
         accessibilityLabel={accessibilityLabel ?? label}
-        autoCapitalize="none"
-        autoCorrect={false}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={autoCorrect}
+        multiline={multiline}
+        maxLength={maxLength}
+        editable={editable}
       />
       {error ? (
         <Text variant="caption" tone="danger">
@@ -52,4 +78,7 @@ const useStyles = createStyles(({ colors }) => ({
     color: colors.text,
     backgroundColor: colors.fill,
   },
+  multiline: { minHeight: 72, paddingVertical: theme.spacing.sm + theme.spacing.xs, textAlignVertical: 'top' },
+  outline: { borderWidth: 1, borderColor: colors.danger },
+  locked: { opacity: 0.5 },
 }));
