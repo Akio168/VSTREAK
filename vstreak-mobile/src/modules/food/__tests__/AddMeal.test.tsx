@@ -435,3 +435,11 @@ test('keeps a typed food open while its fields are filled in', async () => {
   await press('Add food');
   expect(screen.getAllByLabelText('Name')).toHaveLength(2);
 });
+
+test('removing the last food keeps the form', async () => {
+  await open('a');
+  await fireEvent.press(screen.getByRole('button', { name: /^Fried rice/ }));
+  await press('Remove Fried rice');
+  expect(screen.getByRole('button', { name: 'Save meal' })).toBeTruthy();
+  expect(screen.queryByText('This photo has not been estimated.')).toBeNull();
+});

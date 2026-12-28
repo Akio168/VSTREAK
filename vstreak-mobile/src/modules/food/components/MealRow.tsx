@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
-import { EstimatedLabel } from '@/modules/food/components/EstimatedLabel';
 import { SavedPhoto } from '@/modules/food/components/PhotoStrip';
 import { mealName, mealTime } from '@/modules/food/describe';
 import { totalsOf } from '@/modules/food/totals';
@@ -43,11 +42,15 @@ export function MealRow({ meal, timeZone, onPress }: { meal: Meal; timeZone: str
       <View style={[styles.body, large && styles.stacked]}>
         <View style={!large && styles.titles}>
           <Text numberOfLines={large ? undefined : 2}>{name}</Text>
-          <Text variant="footnote" tone="muted">{`${time} · ${protein}`}</Text>
+          <Text variant="footnote" tone="muted">{`${time} · ${protein}${totals.isEstimate ? ' · estimated' : ''}`}</Text>
         </View>
         <View style={!large && styles.figure}>
-          <Text style={styles.numeric}>{kcal}</Text>
-          {totals.isEstimate ? <EstimatedLabel /> : null}
+          <Text variant="headline" style={styles.numeric}>
+            {grouped(totals.kcal)}
+          </Text>
+          <Text variant="footnote" tone="muted">
+            kcal
+          </Text>
         </View>
       </View>
       <Chevron />

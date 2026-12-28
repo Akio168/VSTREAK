@@ -43,12 +43,14 @@ export function PhotoStrip({ photos, onRemove }: { photos: readonly PreparedPhot
 }
 
 /** One photo of a saved meal, from this phone or from storage. */
-export function SavedPhoto({ photo, label, size }: { photo: FoodPhoto; label: string; size?: number }) {
+export function SavedPhoto({ photo, label, size, fill }: { photo: FoodPhoto; label: string; size?: number; fill?: boolean }) {
   const styles = useStyles();
   const source = usePhotoSource(photo);
   // Which address failed, so a new one is tried again.
   const [failed, setFailed] = useState<string | null>(null);
-  const box = size === undefined ? styles.large : { width: size, height: size };
+  const box = fill ? styles.fill : size === undefined ? styles.large : { width: size, height: size };
+  // A small box has no room for words.
+  const small = fill || size !== undefined;
 
   if (source === undefined) {
     return (
@@ -60,7 +62,7 @@ export function SavedPhoto({ photo, label, size }: { photo: FoodPhoto; label: st
   if (source === null || failed === source.uri) {
     return (
       <View accessible accessibilityLabel={`${label} not available`} style={[styles.placeholder, box]}>
-        {size === undefined ? (
+        {!small ? (
           <Text variant="footnote" tone="muted" style={styles.gone}>
             Photo not available
           </Text>
@@ -115,6 +117,8 @@ const useStyles = createStyles(({ colors }) => ({
   saved: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: theme.spacing.sm },
   cell: { width: '48.5%' },
   large: { width: '100%', aspectRatio: 1 },
+  // The holder rounds its own corners.
+  fill: { width: '100%', height: '100%', borderRadius: 0 },
   placeholder: {
     borderRadius: theme.radius.sm,
     backgroundColor: colors.fill,

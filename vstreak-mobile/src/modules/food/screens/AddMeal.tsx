@@ -240,7 +240,10 @@ export function AddMeal() {
 
   const close = () => router.back();
   const settingsFailed = !settings.data && (settings.isError || settings.fetchStatus === 'paused');
-  const hasFoods = form.drafts.length > 0;
+  // Once there are foods the form stays, also when the last one is removed.
+  const [hadFoods, setHadFoods] = useState(false);
+  if (form.drafts.length > 0 && !hadFoods) setHadFoods(true);
+  const hasFoods = hadFoods || form.drafts.length > 0;
   const photo: PreparedPhoto | undefined = photos[0];
   const message = !online ? OFFLINE_MESSAGE : failure ? ESTIMATE_MESSAGES[failure] : null;
 
@@ -266,6 +269,187 @@ export function AddMeal() {
     </Card>
   ) : null;
 
+  const view = () => {
+    // About to be sent counts as analyzing, so that nothing else flashes up first.
+    if (photo && (running || (arrived && online && !settingsFailed && filled === 0))) {
+      return (
+        <Analyzing
+          photo={photo}
+          sent={running && sent}
+          onCancel={() => {
+            setArrived(false);
+            cancel();
+          }}
+        />
+      );
+    }
+
+    if (!hasFoods && !photo) {
+      return (
+        <Screen edges={EDGES}>
+          <CloseButtonRow onClose={close} />
+          <Text variant="largeTitle" accessibilityRole="header">
+            Add meal
+          </Text>
+          <Text tone="muted">
+            {online ? 'Take a photo of your plate. You check the estimate before anything is saved.' : OFFLINE_MESSAGE}
+          </Text>
+          {pickCard}
+          <CaptureDock busy={picking} onCamera={() => void add('camera')} onLibrary={() => void add('library')} onType={startTyping} />
+        </Screen>
+      );
+    }
+
+    const heroHeight = large || refining ? 168 : 232;
+
+    if (!hasFoods && photo) {
+      const retake = online && (failure === 'no_food' || failure === 'invalid_request');
+      const exhausted = online && failure === 'limit_reached';
+      const typeInstead = (variant: 'primary' | 'ghost') => <Button title="Enter it myself" variant={variant} onPress={startTyping} />;
+      const estimateAgain = (title: string, variant: 'primary' | 'ghost') => (
+        <Button title={title} variant={variant} disabled={!online || !settings.data || picking} onPress={askToEstimate} />
+      );
+      return (
+        <Screen edges={EDGES}>
+          <PhotoHero photo={photo} height={heroHeight} onClose={close} />
+          <Card>
+            <View style={[styles.banner, large && styles.stacked]}>
+              <View style={styles.sign}>
+                <Ionicons name={!online ? 'cloud-offline-outline' : 'alert-circle-outline'} size={22} color={colors.text} />
+              </View>
+              <Text style={!large && styles.grow}>{message ?? NOT_ESTIMATED}</Text>
+            </View>
+          </Card>
+          {pickCard}
+          <View style={styles.actions}>
+            {!online ? (
+              <>
+                {typeInstead('primary')}
+                {estimateAgain('Try again', 'ghost')}
+              </>
+            ) : exhausted ? (
+              typeInstead('primary')
+            ) : retake ? (
+              <>
+                <Button title="Retake photo" loading={picking} onPress={() => void add('camera', true)} />
+                {typeInstead('ghost')}
+              </>
+            ) : (
+              <>
+                {estimateAgain(failure ? 'Try again' : 'Estimate', 'primary')}
+                {typeInstead('ghost')}
+              </>
+            )}
+            {retrySettings}
+          </View>
+          <Text variant="footnote" tone="muted" style={styles.center}>
+            Your photo is kept until you save or close.
+          </Text>
+        </Screen>
+      );
+    }
+
+    const locked = saving;
+    const estimatedBefore = form.drafts.some((draft) => draft.original?.isEstimate);
+    // After a failure the way to try again is in view.
+    const refineOpen = refining || failure !== null;
+    const items = formItems(form);
+    const refineTitle = estimatedBefore ? 'Add a note or photo and re-estimate' : 'Estimate from a photo';
+
+    return (
+      <Screen
+        keyboard
+        edges={EDGES}
+        footer={
+          <View style={styles.footer}>
+            <FormProblem form={form} />
+            {saveError ? (
+              <Text variant="footnote" tone="danger">
+                {saveError}
+              </Text>
+            ) : null}
+            <Button title="Save meal" loading={saving} disabled={picking} onPress={() => void submit()} />
+          </View>
+        }
+      >
+        {photo ? <PhotoHero photo={photo} height={heroHeight} onClose={close} /> : <CloseButtonRow onClose={close} />}
+        {estimatedBefore && items.length > 0 ? (
+          <TotalCard hero title="This meal" items={items} style={photo ? styles.lift : undefined} />
+        ) : (
+          <Text variant="title" accessibilityRole="header">
+            Enter it yourself
+          </Text>
+        )}
+        {message && photos.length > 0 ? (
+          <Card>
+            <Text>{message}</Text>
+          </Card>
+        ) : null}
+        <MealForm
+          form={form}
+          total={false}
+          portions
+          hint={estimatedBefore ? 'Check these before you save. Tap one to change it.' : undefined}
+        />
+        {refineOpen ? (
+          <Card>
+            <Text variant="headline" accessibilityRole="header">
+              {estimatedBefore ? 'Improve the estimate' : 'Estimate from a photo'}
+            </Text>
+            <TextField
+              label="Note (optional)"
+              value={note}
+              onChangeText={setNote}
+              placeholder="For example: cooked in two spoons of oil"
+              multiline
+              maxLength={MAX_NOTE}
+              autoCapitalize="sentences"
+              autoCorrect
+              editable={!locked}
+            />
+            {photos.length > 0 ? <PhotoStrip photos={photos} onRemove={locked ? undefined : removePhoto} /> : null}
+            {photos.length >= MAX_PHOTOS ? (
+              <Text variant="footnote" tone="muted">
+                4 of 4 photos
+              </Text>
+            ) : (
+              <View style={styles.sources}>
+                <SourceButton icon="camera-outline" label="Take photo" disabled={locked || picking} onPress={() => void add('camera')} />
+                <SourceButton icon="images-outline" label="Library" disabled={locked || picking} onPress={() => void add('library')} />
+              </View>
+            )}
+            {picking ? <ActivityIndicator accessibilityLabel="Adding photos" color={colors.textMuted} /> : null}
+            {pickCard}
+            <Text variant="footnote" tone="muted">
+              Up to 4 photos: another angle, or a label. Uses one of today’s estimates.
+            </Text>
+            <Button
+              title={estimatedBefore ? 'Estimate again' : 'Estimate'}
+              variant="ghost"
+              disabled={photos.length === 0 || !online || locked || picking || !settings.data}
+              onPress={askToEstimate}
+            />
+            {retrySettings}
+          </Card>
+        ) : (
+          <List>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={refineTitle}
+              onPress={() => setRefining(true)}
+              style={({ pressed }) => [styles.refine, pressed && styles.pressed]}
+            >
+              <Ionicons name="add" size={22} color={colors.tint} />
+              <Text tone="accent" style={styles.grow}>
+                {refineTitle}
+              </Text>
+            </Pressable>
+          </List>
+        )}
+      </Screen>
+    );
+  };
+
   const consent = (
     <ConsentNotice
       visible={askingConsent}
@@ -282,185 +466,11 @@ export function AddMeal() {
     />
   );
 
-  // About to be sent counts as analyzing, so that nothing else flashes up first.
-  if (photo && (running || (arrived && online && !settingsFailed && filled === 0))) {
-    return (
-      <Analyzing
-        photo={photo}
-        sent={running && sent}
-        onCancel={() => {
-          setArrived(false);
-          cancel();
-        }}
-      />
-    );
-  }
-
-  if (!hasFoods && !photo) {
-    return (
-      <Screen edges={EDGES}>
-        <CloseButtonRow onClose={close} />
-        <Text variant="largeTitle" accessibilityRole="header">
-          Add meal
-        </Text>
-        <Text tone="muted">
-          {online ? 'Take a photo of your plate. You check the estimate before anything is saved.' : OFFLINE_MESSAGE}
-        </Text>
-        {pickCard}
-        <CaptureDock busy={picking} onCamera={() => void add('camera')} onLibrary={() => void add('library')} onType={startTyping} />
-      </Screen>
-    );
-  }
-
-  const heroHeight = large || refining ? 168 : 232;
-
-  if (!hasFoods && photo) {
-    const retake = online && (failure === 'no_food' || failure === 'invalid_request');
-    const exhausted = online && failure === 'limit_reached';
-    const typeInstead = (variant: 'primary' | 'ghost') => <Button title="Enter it myself" variant={variant} onPress={startTyping} />;
-    const estimateAgain = (title: string, variant: 'primary' | 'ghost') => (
-      <Button title={title} variant={variant} disabled={!online || !settings.data || picking} onPress={askToEstimate} />
-    );
-    return (
-      <Screen edges={EDGES}>
-        <PhotoHero photo={photo} height={heroHeight} onClose={close} />
-        <Card>
-          <View style={[styles.banner, large && styles.stacked]}>
-            <View style={styles.sign}>
-              <Ionicons name={!online ? 'cloud-offline-outline' : 'alert-circle-outline'} size={22} color={colors.text} />
-            </View>
-            <Text style={!large && styles.grow}>{message ?? NOT_ESTIMATED}</Text>
-          </View>
-        </Card>
-        {pickCard}
-        <View style={styles.actions}>
-          {!online ? (
-            <>
-              {typeInstead('primary')}
-              {estimateAgain('Try again', 'ghost')}
-            </>
-          ) : exhausted ? (
-            typeInstead('primary')
-          ) : retake ? (
-            <>
-              <Button title="Retake photo" loading={picking} onPress={() => void add('camera', true)} />
-              {typeInstead('ghost')}
-            </>
-          ) : (
-            <>
-              {estimateAgain(failure ? 'Try again' : 'Estimate', 'primary')}
-              {typeInstead('ghost')}
-            </>
-          )}
-          {retrySettings}
-        </View>
-        <Text variant="footnote" tone="muted" style={styles.center}>
-          Your photo is kept until you save or close.
-        </Text>
-        {consent}
-      </Screen>
-    );
-  }
-
-  const locked = saving;
-  const estimatedBefore = form.drafts.some((draft) => draft.original?.isEstimate);
-  // After a failure the way to try again is in view.
-  const refineOpen = refining || failure !== null;
-  const items = formItems(form);
-  const refineTitle = estimatedBefore ? 'Add a note or photo and re-estimate' : 'Estimate from a photo';
-
   return (
-    <Screen
-      keyboard
-      edges={EDGES}
-      footer={
-        <View style={styles.footer}>
-          <FormProblem form={form} />
-          {saveError ? (
-            <Text variant="footnote" tone="danger">
-              {saveError}
-            </Text>
-          ) : null}
-          <Button title="Save meal" loading={saving} disabled={picking} onPress={() => void submit()} />
-        </View>
-      }
-    >
-      {photo ? <PhotoHero photo={photo} height={heroHeight} onClose={close} /> : <CloseButtonRow onClose={close} />}
-      {estimatedBefore && items.length > 0 ? (
-        <TotalCard hero title="This meal" items={items} style={photo ? styles.lift : undefined} />
-      ) : (
-        <Text variant="title" accessibilityRole="header">
-          Enter it yourself
-        </Text>
-      )}
-      {message && photos.length > 0 ? (
-        <Card>
-          <Text>{message}</Text>
-        </Card>
-      ) : null}
-      <MealForm
-        form={form}
-        total={false}
-        portions
-        hint={estimatedBefore ? 'Check these before you save. Tap one to change it.' : undefined}
-      />
-      {refineOpen ? (
-        <Card>
-          <Text variant="headline" accessibilityRole="header">
-            {estimatedBefore ? 'Improve the estimate' : 'Estimate from a photo'}
-          </Text>
-          <TextField
-            label="Note (optional)"
-            value={note}
-            onChangeText={setNote}
-            placeholder="For example: cooked in two spoons of oil"
-            multiline
-            maxLength={MAX_NOTE}
-            autoCapitalize="sentences"
-            autoCorrect
-            editable={!locked}
-          />
-          {photos.length > 0 ? <PhotoStrip photos={photos} onRemove={locked ? undefined : removePhoto} /> : null}
-          {photos.length >= MAX_PHOTOS ? (
-            <Text variant="footnote" tone="muted">
-              4 of 4 photos
-            </Text>
-          ) : (
-            <View style={styles.sources}>
-              <SourceButton icon="camera-outline" label="Take photo" disabled={locked || picking} onPress={() => void add('camera')} />
-              <SourceButton icon="images-outline" label="Library" disabled={locked || picking} onPress={() => void add('library')} />
-            </View>
-          )}
-          {picking ? <ActivityIndicator accessibilityLabel="Adding photos" color={colors.textMuted} /> : null}
-          {pickCard}
-          <Text variant="footnote" tone="muted">
-            Up to 4 photos: another angle, or a label. Uses one of today’s estimates.
-          </Text>
-          <Button
-            title={estimatedBefore ? 'Estimate again' : 'Estimate'}
-            variant="ghost"
-            disabled={photos.length === 0 || !online || locked || picking || !settings.data}
-            onPress={askToEstimate}
-          />
-          {retrySettings}
-        </Card>
-      ) : (
-        <List>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={refineTitle}
-            onPress={() => setRefining(true)}
-            style={({ pressed }) => [styles.refine, pressed && styles.pressed]}
-          >
-            <Ionicons name="add" size={22} color={colors.tint} />
-            <Text tone="accent" style={styles.grow}>
-              {refineTitle}
-            </Text>
-          </Pressable>
-        </List>
-      )}
+    <>
+      {view()}
       {consent}
-    </Screen>
+    </>
   );
 }
 
