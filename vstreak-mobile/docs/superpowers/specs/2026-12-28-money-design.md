@@ -1,8 +1,8 @@
 # Money Module Design
 
 Date: 2026-12-28
-Status: draft. The gaps in the mockup (section 3) must be drawn and approved before any screen is built.
-Builds on: `2026-12-20-vstreak-mobile-design.md` (main design) and `docs/design/ink-modules-mockup.html` (the Money phone is the constant `money2`; `money` and `bank` in that file are earlier drafts that are not drawn on the page). Section 12 lists the differences.
+Status: the mockup is complete and waits for approval before any screen is built. The choices of section 13 marked "decided" are approved.
+Builds on: `2026-12-20-vstreak-mobile-design.md` (main design) and `docs/design/ink-modules-mockup.html` (its Money phones show every part, screen and state of section 3; `?theme=` and `?show=` narrow the page). Section 12 lists the differences.
 
 ## 1. Scope
 
@@ -36,17 +36,22 @@ A segmented control (Month, 6 months, Year) sets the period. "Year" is the last 
 | Where it went | expenses by category | same, for the period |
 | Recent | newest 5 entries, "All" opens the list of the last 12 months | same |
 
-"Recent" and an Add button are missing from the drawn Money phone; without them an entry can be neither made nor corrected. The mockup's **Accounts** section is left out until phase 2 or 3 gives it something to show.
+Below these: "Recent" with "All", and one filled "Add entry" button above the tab bar. There is no **Accounts** section until statement import or a bank connection works (decided).
+
+- The top card holds the budget as a row that opens the budget sheet ("Set a monthly budget" when there is none). No figure appears twice on the screen.
+- With no budget the top card shows "Spent this month" and Earned.
+- Add and edit: Expense or Income, amount with the decimal keypad, category chips, title and date; "Save S$12.50" sits above the keyboard and is off until the amount and category are valid. Delete asks first.
+- Currency is a new row in Settings that opens a list.
 
 **Calculations**
 - Left = budget − spent. Income does not raise it. Over budget reads "Over by S$20", in words as well as colour.
-- Pace = `floor(budget × day / days in month) − spent`: at or above zero "S$20 under pace", below "S$20 over pace". The solid line is spending added up day by day to today; the dashed line runs from zero to the budget at month end. Its scale starts at zero and covers the whole month. The mockup's sample figure (204) does not follow from this formula and is only a sample.
+- Pace = `floor(budget × day / days in month) − spent`: at or above zero "S$20 under pace", below "S$20 over pace". The solid line is spending added up day by day to today; the dashed line runs from zero to the budget at month end. Its scale starts at zero and covers the whole month. Sample: S$900 budget, S$588 spent on day 28 of 31 is S$224.90 under pace.
 - Category bars are relative to the largest category.
 - Minor units are shown only when they are not zero: S$9, S$9.50.
 
-**Colour.** One new token, `money`: dark `#35D07F`, light `#12804A`. Calculated contrast on a card is 9.0 and 5.0, and on the bar track 7.8 and 4.2. Against the grey bar beside it, it is only 1.4 and 1.3, so paired bars need a gap, a fixed order (earned left) and a text legend; colour alone cannot separate them. The mockup uses green for earned in one chart and for spent everywhere else, while a colour must keep one meaning. Proposed: green is spending everywhere, earned is neutral. Decided with the mockup.
+**Colour (decided).** One new token, `money`: dark `#35D07F`, light `#12804A`. **Green means spending only**, on every screen; earnings are drawn in the text colour (white in dark, black in light). Calculated contrast on a card is 9.0 and 5.0. Between the paired bars it is 2.0 and 3.9, so they keep a gap, a fixed order (earned left) and a text legend; colour alone cannot separate them. Over budget uses the existing `danger` colour, with words.
 
-**States to draw:** nothing logged, no budget, over budget, income only, loading ("Loading…", never zeros), failed with retry, offline with waiting entries, entries in another currency, largest text size. **Screens to draw:** add and edit entry, all entries, budget, currency, and the price field on the meal form and meal page.
+**States drawn:** nothing logged, no budget, over budget, income only, loading ("Loading…", never zeros), failed with retry, offline with waiting entries, entries in another currency, largest text size. **Screens drawn:** add and edit entry, all entries, budget, currency, and the price field on the meal form and meal page.
 
 ## 4. Amounts and currency
 
@@ -81,7 +86,7 @@ Index on `(user_id, local_date)`.
 
 **`money_budgets`**: primary key `(user_id, currency)`, `monthly_minor bigint` null or 1 to 999,999,999,999, timestamps. Null means no budget. It applies to every month; past budgets are not kept, and no past month is compared with one.
 
-Categories. Expense: food, transport, health, home, shopping, fun, bills, study, other. Income: salary, allowance, gift, refund, other.
+Categories (decided). Expense: food, transport, health, study, shopping, bills, other. Income: salary, allowance, other.
 
 Totals are calculated in the app. The app loads the current month and the 11 before it, page by page.
 
@@ -95,7 +100,7 @@ Modules never import each other, so this follows `BurnedToday`: a contract in `s
 - A first price, also one added again after clearing, creates the entry: title from the foods' names, cut to 80 characters, and the meal's date. Changing an existing price changes only the amount, so a title, category or date corrected in Money stays.
 - The field starts from the saved expense. While that is loading it is disabled, not empty. Only a changed price is written, so saving a meal can never erase one unseen.
 - Emptying the field removes the expense. Changing a price keeps the expense's own currency.
-- Deleting the meal keeps the expense, because the money was spent; the question before deleting says so. (Proposed; owner decides.)
+- Deleting the meal keeps the expense, because the money was spent; the question before deleting says so. (Decided.)
 - In Money the entry says "From your meal log" and is edited like any other.
 - "What should I eat?" never copies a price. If no module supplies the contract, the field is not shown.
 
@@ -156,9 +161,9 @@ The order follows the dependencies: the assistant is only useful once it can rea
 
 ## 13. Decisions for the owner
 
-1. The completed mockup, including Recent, the Add button and no Accounts for now.
-2. Green for spending or for earned (section 3).
-3. Whether deleting a meal keeps its expense (proposed: yes).
-4. The category lists (section 5).
+1. **Open:** approval of the completed mockup.
+2. Decided: green means spending only; earnings are white or black (section 3).
+3. Decided: deleting a meal keeps its expense (section 6).
+4. Decided: the category lists (section 5). No Accounts section until import or bank connection works.
 5. The hosted migration, when it is ready.
 6. Later: sample statements and the file picker; whether to research bank access; a development build for the phone calendar; model credit; the daily spending figure.
