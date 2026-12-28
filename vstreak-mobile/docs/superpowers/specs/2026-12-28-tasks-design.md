@@ -23,7 +23,7 @@ Not included: subtasks, notes, shared tasks, monthly repeats, custom categories,
 - **Add a task:** title, day, optional time, category (General, Study, Coding, Fitness, Work, Personal), repeat (never, daily, chosen weekdays), and a reminder when there is a time. The day starts at the one selected and cannot be in the past.
 - **Tick and untick** a task of today or of a past day. A task of a later day cannot be ticked.
 - **Move, skip or delete** a missed task.
-- **Edit or delete** a task. For a repeating one the change is for all days from today on.
+- **Edit or delete** a task. For a repeating one the change is for the whole series; section 4 says what happens to past days.
 - **See a week or a month,** and choose a day.
 - **Let a finished workout tick a task,** with a switch in the form.
 
@@ -50,16 +50,18 @@ Not included: subtasks, notes, shared tasks, monthly repeats, custom categories,
 ## 4. Days, repeats and missed tasks
 
 - Day and time are stored as **local calendar date and minutes after midnight**, in the profile's time zone. "9:00 pm" stays 9:00 pm through clock changes.
-- An **occurrence** is a task on one day. Occurrences are calculated, not stored. Only what happened to one is stored: `done`, `open` (unticked), `moved` or `skipped`.
+- An **occurrence** is a task on one day. Occurrences are calculated, not stored. Only what happened to one is stored: `done`, `open` (unticked by the user), `moved` or `skipped`. Rows cannot be deleted, so there is also `none`, which is treated everywhere exactly like no row.
 - **Overdue:** the time has passed but it is still that day. The row says "Overdue". **Missed:** the day has ended and it is not done, moved or skipped.
 - Missed looks back 30 days for single tasks and 7 for repeating ones. A repeating task is **one** row with its latest missed day and "missed 3 times", so a neglected daily task does not fill the screen.
 - **Move** offers today, tomorrow or a chosen day, and a time.
-  - A task that is not yet missed simply gets the new day.
+  - A single task that is not yet missed simply gets the new day. If it was unticked, its old row becomes `none`.
+  - A day of a repeating task that is not yet missed cannot be moved; the app says to edit the series.
   - A missed single task gets the new day, and the old day keeps the record `moved`.
   - A missed repeating task keeps its series. The latest missed day is recorded as `moved` and a single copy is made for the new day. Its older missed days become `skipped`.
 - **Skip** clears a row; every missed day in it becomes `skipped`.
-- **Editing a repeating task:** title, category, time and reminder change in place. Changing the repeat ends the series yesterday and starts a new one today, so past days stay as they were.
-- **Deleting a repeating task** ends it yesterday. One that only starts today or later, and any single task, is soft-deleted; a missed one then no longer counts as missed.
+- **Editing a repeating task:** title, category, time and reminder change in place. These show on past days too, but change no result. Changing the repeat ends the series yesterday and starts a new one today, so past days keep their results. If today is already `done`, the old series ends today and the new one starts tomorrow; otherwise the same day could earn XP twice.
+- **Changing the day of a single task** in the form follows the rules of Move. A missed task can be corrected in other ways without choosing a new day.
+- **Deleting a repeating task** ends it yesterday, or today if today is `done`. An `open` row of a day that is cut off becomes `none`. A series that starts today or later and has nothing done, and any single task, is soft-deleted. A deleted task no longer counts as having been due, so deleting the only missed task of a day also removes the break in the streak. This is accepted: deleting says it was not to be done.
 
 ## 5. XP, levels and streak
 
@@ -67,7 +69,7 @@ XP and levels live in `src/core/xp/`, because later modules may give XP too. The
 
 - **+10 for a completed task,** once per occurrence. The reference is task id and day, so a retry, a second phone or ticking again cannot give it twice. Completing a missed task late also gives +10.
 - **+50 once per day,** when the last open task of today is ticked **on that day**. The reference is the day. Skipped tasks do not count as done: a day with a skipped task gives no bonus. A task moved to a later day before today ends is no longer one of today's.
-- **Unticking** changes nothing in the ledger. The total counts a +10 only while its occurrence is `done`, and a +50 only while no occurrence of that day is `open`. Ticking again makes them count again. Undo is therefore exact.
+- **Unticking** changes nothing in the ledger. The total counts a +10 only while its occurrence is `done`, and a +50 only while no occurrence of that day is `open`. Ticking again makes them count again. **Undo** is different from unticking: it restores the state before, `none` if there was none, so a +50 that counted before still counts.
 - A task added after the +50 was given does not take it away.
 - **A streak day** is a day whose +50 counts. A day with nothing due neither adds nor breaks. Today adds when it is won and does not break the streak before it ends. A day that had something due and was not won ends the streak, also when the task was moved or skipped afterwards.
 - The streak looks back 365 days, which is what the app loads.
@@ -95,7 +97,7 @@ Common rules as in every module: `user_id` referencing `auth.users on delete cas
 
 Index on `(user_id, local_date)`.
 
-**`task_days`**: primary key `(task_id, local_date)`, `user_id`, `status` (`done`, `open`, `moved`, `skipped`), `done_at` (UTC, set exactly when `done`), `created_at`, `updated_at`. `(task_id, user_id)` references `tasks (id, user_id)` on delete cascade, so a row can never point at another user's task. Index on `(user_id, local_date)`.
+**`task_days`**: primary key `(task_id, local_date)`, `user_id`, `status` (`done`, `open`, `moved`, `skipped`, `none`), `done_at` (UTC, set exactly when `done`), `created_at`, `updated_at`. `(task_id, user_id)` references `tasks (id, user_id)` on delete cascade, so a row can never point at another user's task. Index on `(user_id, local_date)`.
 
 **`xp_events`**: `id`, `user_id`, `source` (`task` or `day`), `ref_id`, `points`, `local_date`, `created_at`; unique `(user_id, source, ref_id)`; a check ties `task` to 10 and `day` to 50. `ref_id` is `<task id>:<date>` or the date. Signed-in users may only **select and insert**. There is no update grant or policy.
 
@@ -126,7 +128,7 @@ Uses `expo-notifications` (`~58.1.12`). Its documentation says local notificatio
 
 A contract through core like `BurnedToday`: gym supplies whether a workout was finished today, tasks reads it. A finished workout is one started by hand, ended, and holding at least one set.
 
-When it becomes true, each task of today with `tick_on_workout` and **no** stored state is ticked, by the normal action with XP. An unticked one has the state `open`, so it is not ticked again. The part that listens is mounted in the tabs layout, so the tab need not be open.
+When it becomes true, each task of today with `tick_on_workout` and no stored state (or `none`) is ticked, by the normal action with XP. An unticked one has the state `open`, so it is not ticked again. The part that listens is mounted in the tabs layout, so the tab need not be open.
 
 ## 9. Functions for the assistant
 
