@@ -16,9 +16,10 @@ export const task = (id: string, extra: Partial<Task> = {}): Task => ({
   ...extra,
 });
 
-export const day = (taskId: string, localDate: string, status: DayStatus): TaskDay => ({
+export const day = (taskId: string, localDate: string, status: DayStatus, dropped = status === 'moved' || status === 'skipped'): TaskDay => ({
   taskId,
   localDate,
   status,
   doneAt: status === 'done' ? `${localDate}T12:00:00.000Z` : null,
+  dropped,
 });

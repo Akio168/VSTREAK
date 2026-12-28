@@ -114,7 +114,7 @@ describe('ticking', () => {
   test('a tick stores the day and earns +10, and the last one of today +50', () => {
     const first = ok(completeTask(two, 'a', TODAY, ctx));
     expect(rows(first.writes, 'task_days')).toEqual([
-      { task_id: 'a', local_date: TODAY, user_id: 'u1', status: 'done', done_at: NOW.toISOString() },
+      { task_id: 'a', local_date: TODAY, user_id: 'u1', status: 'done', done_at: NOW.toISOString(), dropped: false },
     ]);
     expect(first.writes[0].onConflict).toBe('task_id,local_date');
     expect(events(first)).toEqual([`a:${TODAY}`]);
@@ -183,20 +183,119 @@ describe('the +50 of a won day still counts', () => {
     expect(countedXp(undone(added, completeTask(added, 'new1', TODAY, ctx)))).toBe(60);
   });
 
-  test('after a task is unticked and moved to tomorrow before the day is finished', () => {
-    const s = state({ tasks: [task('a'), task('b')], days: [day('a', TODAY, 'done')] });
-    const ticked = after(s, completeTask(s, 'b', TODAY, ctx));
-    const unticked = after(ticked, reopenTask(ticked, 'b', TODAY, ctx));
-    const moved = after(unticked, moveTask(unticked, 'b', TODAY, { localDate: TOMORROW, timeMinutes: null }, ctx));
-    expect(statusOf(moved, 'b', TODAY)).toBe('none');
-    expect(countedXp(moved)).toBe(60);
+  test('after a task of a later day is moved or deleted', () => {
+    const s = state({ ...won, tasks: [task('a'), task('b', { localDate: TOMORROW })] });
+    for (const act of [
+      moveTask(s, 'b', TOMORROW, { localDate: '2026-12-30', timeMinutes: null }, ctx),
+      deleteTask(s, 'b', ctx),
+    ]) {
+      expect(ok(act).value.days).toEqual([]);
+      expect(countedXp(after(s, act))).toBe(60);
+    }
   });
 
-  test("after today's part of a series is unticked and the series deleted", () => {
-    const s = state({ tasks: [daily('a')], days: [day('a', TODAY, 'open')], wonDays: [TODAY] });
-    const gone = after(s, deleteTask(s, 'a', ctx));
-    expect(statusOf(gone, 'a', TODAY)).toBe('none');
-    expect(countedXp(gone)).toBe(50);
+  test('after a done task is deleted', () => {
+    expect(countedXp(after(won, deleteTask(won, 'a', ctx)))).toBe(60);
+  });
+
+  test('after only the time changes', () => {
+    const s = state({ ...won, tasks: [task('a'), task('late')] });
+    expect(countedXp(after(s, moveTask(s, 'late', TODAY, { localDate: TODAY, timeMinutes: 600 }, ctx)))).toBe(60);
+  });
+});
+
+describe('a day that an unfinished task was moved away from, skipped on or deleted from', () => {
+  type Act = (s: TaskState) => ActionResult<Change>;
+  const later = { localDate: TOMORROW, timeMinutes: null };
+  const tick = (id: string, date = TODAY): Act => (s) => completeTask(s, id, date, ctx);
+  const untick = (id: string, date = TODAY): Act => (s) => reopenTask(s, id, date, ctx);
+  const move = (id: string, from = TODAY, to = later): Act => (s) => moveTask(s, id, from, to, ctx);
+  const remove = (id: string): Act => (s) => deleteTask(s, id, ctx);
+  const edit = (id: string, changes: object): Act => (s) => editTask(s, id, changes, ctx);
+  const run = (s: TaskState, ...acts: Act[]) => acts.reduce((now, act) => after(now, act(now)), s);
+  const dayBonus = (s: TaskState) => countedXp(s) - 10 * s.days.filter((d) => d.status === 'done').length;
+  const streak = (s: TaskState, today = TODAY) => getProgress(s, { xp: 0, today }).streak;
+
+  const two = state({ tasks: [task('a'), task('b')] });
+  const withSeries = state({ tasks: [task('a'), daily('b', { localDate: TODAY })] });
+  const running = state({ tasks: [task('a'), daily('b')], days: [day('b', '2026-12-25', 'done'), day('b', '2026-12-26', 'done'), day('b', YESTERDAY, 'done')] });
+
+  test.each<[string, TaskState, Act[]]>([
+    ['tick A, move B', two, [tick('a'), move('b')]],
+    ['move B, tick A', two, [move('b'), tick('a')]],
+    ['tick A, change the day of B', two, [tick('a'), edit('b', { localDate: TOMORROW })]],
+    ['tick A, delete B', two, [tick('a'), remove('b')]],
+    ['delete B, tick A', two, [remove('b'), tick('a')]],
+    ['win, untick, move', two, [tick('a'), tick('b'), untick('b'), move('b')]],
+    ['win, untick, delete', two, [tick('a'), tick('b'), untick('b'), remove('b')]],
+    ['win, untick, move, delete', two, [tick('a'), tick('b'), untick('b'), move('b'), remove('b')]],
+    ['move B away and back, tick both', two, [move('b'), move('b', TOMORROW, { localDate: TODAY, timeMinutes: null }), tick('a'), tick('b')]],
+    ['win, untick and delete a new series', withSeries, [tick('a'), tick('b'), untick('b'), remove('b')]],
+    ['delete a running series, tick A', running, [remove('b'), tick('a')]],
+    ['win, untick and delete a running series', running, [tick('a'), tick('b'), untick('b'), remove('b')]],
+    ['repeat a running series on other days, tick A', running, [edit('b', { repeatDays: 2 }), tick('a')]],
+    ['repeat a new series on other days, tick A', withSeries, [edit('b', { repeatDays: 2 }), tick('a')]],
+    ['make B repeat on other days, tick A', two, [edit('b', { repeatDays: 2 }), tick('a')]],
+  ])('earns no +50 and is neutral: %s', (_, before, acts) => {
+    // The two days before were won, and tomorrow asks how today counts once it is over.
+    const s = run({ ...before, wonDays: ['2026-12-26', YESTERDAY] }, ...acts);
+    expect(dayBonus(s)).toBe(100);
+    expect(streak(s)).toBe(2);
+    expect(streak(s, TOMORROW)).toBe(2);
+  });
+
+  test('no +50 is written for it, and the +10 stays', () => {
+    const moved = run(two, move('b'));
+    expect(events(tick('a')(moved))).toEqual([`a:${TODAY}`]);
+    expect(countedXp(run(moved, tick('a')))).toBe(10);
+  });
+
+  test.each<[string, Act]>([
+    ['skip', (s) => skipTask(s, 'b', ctx)],
+    ['move', move('b', YESTERDAY)],
+    ['delete', remove('b')],
+  ])('a won day that is unticked once it is over: %s', (_, act) => {
+    const won = state({
+      tasks: [task('a', { localDate: YESTERDAY }), task('b', { localDate: YESTERDAY })],
+      days: [day('a', YESTERDAY, 'done'), day('b', YESTERDAY, 'done')],
+      wonDays: ['2026-12-26', YESTERDAY],
+    });
+    const s = run(won, untick('b', YESTERDAY), act);
+    expect(dayBonus(s)).toBe(50);
+    expect(streak(s)).toBe(1);
+  });
+
+  test.each<[string, Act]>([
+    ['move', move('b')],
+    ['delete', remove('b')],
+  ])('undoing the %s lets the day be won again', (_, act) => {
+    const before = run(two, tick('a'));
+    const back = undone(before, act(before));
+    expect(events(tick('b')(back))).toEqual([`b:${TODAY}`, TODAY]);
+    expect(countedXp(run(back, tick('b')))).toBe(70);
+  });
+
+  test('undoing the delete after an untick leaves the day as unticked, and ticking makes the +50 count', () => {
+    const before = run(two, tick('a'), tick('b'), untick('b'));
+    const back = undone(before, remove('b')(before));
+    expect(countedXp(back)).toBe(10);
+    expect(countedXp(run(back, tick('b')))).toBe(70);
+  });
+
+  test('undoing a later tick does not clear it', () => {
+    const back = run(two, move('b'), move('b', TOMORROW, { localDate: TODAY, timeMinutes: null }), tick('a'));
+    const s = undone(back, tick('b')(back));
+    expect(dayBonus(run(s, tick('b')))).toBe(0);
+  });
+
+  test('a series that goes on today under a new repeat drops nothing, but stays unticked', () => {
+    const plain = run(running, edit('b', { repeatDays: 1 }), tick('a'));
+    expect(plain.days.some((d) => d.dropped)).toBe(false);
+    const won = run(running, tick('a'), tick('b'), untick('b'));
+    const next = run(won, edit('b', { repeatDays: 1 }));
+    expect(dayBonus(next)).toBe(0);
+    const id = next.tasks.at(-1)!.id;
+    expect(dayBonus(run(next, tick(id)))).toBe(50);
   });
 });
 
@@ -294,7 +393,7 @@ describe('moving', () => {
     const s = state({ tasks: [task('a')] });
     const next = after(s, moveTask(s, 'a', TODAY, to, ctx));
     expect(next.tasks).toEqual([task('a', { localDate: TOMORROW, timeMinutes: 600 })]);
-    expect(next.days).toEqual([]);
+    expect(next.days).toEqual([day('a', TODAY, 'none', true)]);
   });
 
   test('a missed single task leaves a record on the old day', () => {

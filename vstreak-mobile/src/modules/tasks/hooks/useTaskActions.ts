@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { ActionResult } from '@/core/actions';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { resolveTimeZone } from '@/core/dates';
@@ -29,7 +29,14 @@ import type { TaskSource } from '@/modules/tasks/types';
 const SIGNED_OUT = { ok: false, message: 'You are signed out. Sign in again to save.' } as const;
 const NO_PROFILE = { ok: false, message: 'Your settings are still loading. Try again in a moment.' } as const;
 const NOT_LOADED = { ok: false, message: 'Your tasks are still loading. Try again in a moment.' } as const;
+const TOO_LATE = { ok: false, message: 'Something has changed since, so this can no longer be undone.' } as const;
 const TABLES = new Set(['tasks', 'task_days', 'xp_events']);
+
+/**
+ * The last thing that was done, for every screen that uses the hook. Only that can be undone: putting back what an
+ * older action changed would also undo part of the newer ones.
+ */
+const latest = new WeakMap<QueryClient, ActionResult<Change>>();
 
 /**
  * The actions of `api.ts` for the signed-in user. Each changes the loaded tasks and XP total at once and writes
@@ -99,6 +106,7 @@ export function useTaskActions(options?: ClockOptions) {
       if (result.ok && result.writes.length > 0) {
         show(userId, result.value);
         save(userId, result.writes);
+        latest.set(queryClient, result);
       }
       return result;
     };
@@ -111,14 +119,17 @@ export function useTaskActions(options?: ClockOptions) {
       moveTask: (taskId: string, localDate: string, to: Destination) => act((s, ctx) => moveTask(s, taskId, localDate, to, ctx)),
       skipTask: (taskId: string) => act((s, ctx) => skipTask(s, taskId, ctx)),
       deleteTask: (taskId: string) => act((s, ctx) => deleteTask(s, taskId, ctx)),
-      /** Puts back what an action of this person changed. */
+      /** Puts back what the last action of this person changed. An older one is refused. */
       undo: (result: ActionResult<Change>): ActionResult<Change> => {
         if (!result.ok) return result;
         if (!userId || result.undo.some((w) => w.row.user_id !== userId)) return SIGNED_OUT;
+        if (latest.get(queryClient) !== result) return TOO_LATE;
         const change = changeOf(result.undo);
         show(userId, change);
         save(userId, result.undo);
-        return { ok: true, value: change, writes: result.undo, undo: result.writes };
+        const undone: ActionResult<Change> = { ok: true, value: change, writes: result.undo, undo: result.writes };
+        latest.set(queryClient, undone);
+        return undone;
       },
     };
   }, [userId, profile, queryClient, write]);

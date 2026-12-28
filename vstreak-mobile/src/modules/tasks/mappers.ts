@@ -4,7 +4,7 @@ import type { DayStatus, Task, TaskDay, TaskSource } from '@/modules/tasks/types
 
 export const TASK_COLUMNS =
   'id,title,category,local_date,time_minutes,repeat_days,repeat_until,remind_before,tick_on_workout,source';
-export const TASK_DAY_COLUMNS = 'task_id,local_date,status,done_at';
+export const TASK_DAY_COLUMNS = 'task_id,local_date,status,done_at,dropped';
 
 export type TaskRow = {
   id: string;
@@ -19,7 +19,7 @@ export type TaskRow = {
   source: TaskSource;
 };
 
-export type TaskDayRow = { task_id: string; local_date: string; status: DayStatus; done_at: string | null };
+export type TaskDayRow = { task_id: string; local_date: string; status: DayStatus; done_at: string | null; dropped: boolean };
 
 export const rowToTask = (r: TaskRow): Task => ({
   id: r.id,
@@ -40,6 +40,7 @@ export const rowToDay = (r: TaskDayRow): TaskDay => ({
   status: r.status,
   // The database writes "+00:00" and the app "Z".
   doneAt: r.done_at === null ? null : new Date(r.done_at).toISOString(),
+  dropped: r.dropped,
 });
 
 // Every column is named: Postgres checks the NOT NULL ones even for an update, and a missing `deleted_at` would stay.
@@ -63,7 +64,14 @@ export const taskWrite = (task: Task, userId: string, deletedAt: string | null):
 
 export const dayWrite = (day: TaskDay, userId: string): WriteRequest => ({
   table: 'task_days',
-  row: { task_id: day.taskId, local_date: day.localDate, user_id: userId, status: day.status, done_at: day.doneAt },
+  row: {
+    task_id: day.taskId,
+    local_date: day.localDate,
+    user_id: userId,
+    status: day.status,
+    done_at: day.doneAt,
+    dropped: day.dropped,
+  },
   onConflict: 'task_id,local_date',
 });
 

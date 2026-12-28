@@ -61,28 +61,29 @@ Not included: subtasks, notes, shared tasks, monthly repeats, custom categories,
 ## 4. Days, repeats and missed tasks
 
 - Day and time are stored as **local calendar date and minutes after midnight**, in the profile's time zone. "9:00 pm" stays 9:00 pm through clock changes.
-- An **occurrence** is a task on one day. Occurrences are calculated, not stored. Only what happened to one is stored: `done`, `open` (unticked by the user), `moved` or `skipped`. Rows cannot be deleted, so there is also `none`, which is treated everywhere exactly like no row.
+- An **occurrence** is a task on one day. Occurrences are calculated, not stored. Only what happened to one is stored: `done`, `open` (unticked by the user), `moved` or `skipped`. Rows cannot be deleted, so there is also `none`, a status that means exactly what no row means.
+- A stored occurrence can also be **dropped**: its task was moved to another day, skipped or deleted while it was unfinished, on that day or after it. The mark is separate from the status, because it stays when the task comes back and is ticked. Only undoing the move, skip or delete takes it away. A day that has not come yet is only planned: moving or deleting a task of a later day drops nothing, and neither does changing only the time.
 - **Overdue:** the time has passed but it is still that day. The row says "Overdue". **Missed:** the day has ended and it is not done, moved or skipped.
 - Missed looks back 30 days for single tasks and 7 for repeating ones. A repeating task is **one** row with its latest missed day and "missed 3 times", so a neglected daily task does not fill the screen.
 - **Move** offers today, tomorrow or a chosen day, and a time.
-  - A single task that is not yet missed simply gets the new day. If it was unticked, its old row becomes `none`.
+  - A single task that is not yet missed simply gets the new day. If it was due today, today's row becomes `none` and dropped.
   - A day of a repeating task that is not yet missed cannot be moved; the app says to edit the series.
   - A missed single task gets the new day, and the old day keeps the record `moved`.
   - A missed repeating task keeps its series. The latest missed day is recorded as `moved` and a single copy is made for the new day. Its older missed days become `skipped`.
 - **Skip** clears a row; every missed day in it becomes `skipped`.
-- **Editing a repeating task:** title, category, time and reminder change in place. These show on past days too, but change no result. Changing the repeat ends the series yesterday and starts a new one today, so past days keep their results. If today is already `done`, the old series ends today and the new one starts tomorrow; otherwise the same day could earn XP twice.
+- **Editing a repeating task:** title, category, time and reminder change in place. These show on past days too, but change no result. Changing the repeat ends the series yesterday and starts a new one today, so past days keep their results. If today is already `done`, the old series ends today and the new one starts tomorrow; otherwise the same day could earn XP twice. If today is not done and the new repeat leaves today out, today is dropped. If it was unticked and the new series includes today, it stays unticked there.
 - **Changing the day of a single task** in the form follows the rules of Move. A missed task can be corrected in other ways without choosing a new day.
-- **Deleting a repeating task** ends it yesterday, or today if today is `done`. An `open` row of a day that is cut off becomes `none`. A series that starts today or later and has nothing done, and any single task, is soft-deleted. A deleted task no longer counts as having been due, so deleting the only missed task of a day also removes the break in the streak. This is accepted: deleting says it was not to be done.
+- **Deleting a repeating task** ends it yesterday, or today if today is `done`. If today is cut off unfinished, its row becomes `none` and dropped. A series that starts today or later and has nothing done, and any single task, is soft-deleted. A deleted task no longer counts as having been due, and the day it was due unfinished is dropped.
 
 ## 5. XP, levels and streak
 
 XP and levels live in `src/core/xp/`, because later modules may give XP too. The ledger is append-only; totals and levels are derived from it.
 
 - **+10 for a completed task,** once per occurrence. The reference is task id and day, so a retry, a second phone or ticking again cannot give it twice. Completing a missed task late also gives +10.
-- **+50 once per day,** when the last open task of today is ticked **on that day**. The reference is the day. Skipped tasks do not count as done: a day with a skipped task gives no bonus. A task moved to a later day before today ends is no longer one of today's.
-- **Unticking** changes nothing in the ledger. The total counts a +10 only while its occurrence is `done`, and a +50 only while no occurrence of that day is `open`. Ticking again makes them count again. **Undo** is different from unticking: it restores the state before, `none` if there was none, so a +50 that counted before still counts.
+- **+50 once per day,** when the last open task of today is ticked **on that day**. The reference is the day. A **dropped** day (section 4) earns no +50, in whatever order things were done: unticking and then deleting, moving before or after the other ticks, or moving away and back. The +10 of its done tasks stay.
+- **Unticking** changes nothing in the ledger. The total counts a +10 only while its occurrence is `done`, and a +50 only while no occurrence of that day is `open` or dropped. Ticking again makes them count again. **Undo** is different from unticking: it restores the state before, `none` if there was none, so a +50 that counted before still counts. Undoing the tick that won the day leaves it `open`. Only the latest action can be undone; an older Undo is refused, because it would also undo part of the newer ones.
 - A task added after the +50 was given does not take it away.
-- **A streak day** is a day whose +50 counts. A day with nothing due neither adds nor breaks. Today adds when it is won and does not break the streak before it ends. A day that had something due and was not won ends the streak, also when the task was moved or skipped afterwards.
+- **A streak day** is a day whose +50 counts. A day with nothing due neither adds nor breaks, and neither does a dropped day, whatever else was missed on it. Today adds when it is won and does not break the streak before it ends. Any other day that had something due and was not won ends the streak. Skipping or moving a missed task therefore removes the break of that day; doing it late does not.
 - The streak looks back 365 days, which is what the app loads.
 - Levels and thresholds are those of `CLAUDE.md`. A new level is announced once, in words, on the Tasks screen.
 
@@ -108,7 +109,7 @@ Common rules as in every module: `user_id` referencing `auth.users on delete cas
 
 Index on `(user_id, local_date)`.
 
-**`task_days`**: primary key `(task_id, local_date)`, `user_id`, `status` (`done`, `open`, `moved`, `skipped`, `none`), `done_at` (UTC, set exactly when `done`), `created_at`, `updated_at`. `(task_id, user_id)` references `tasks (id, user_id)` on delete cascade, so a row can never point at another user's task. Index on `(user_id, local_date)`.
+**`task_days`**: primary key `(task_id, local_date)`, `user_id`, `status` (`done`, `open`, `moved`, `skipped`, `none`), `done_at` (UTC, set exactly when `done`), `dropped` (default false; always true with `moved` and `skipped`), `created_at`, `updated_at`. `(task_id, user_id)` references `tasks (id, user_id)` on delete cascade, so a row can never point at another user's task. Index on `(user_id, local_date)`.
 
 **`xp_events`**: `id`, `user_id`, `source` (`task` or `day`), `ref_id`, `points`, `local_date`, `created_at`; unique `(user_id, source, ref_id)`; a check ties `task` to 10 and `day` to 50. `ref_id` is `<task id>:<date>` or the date. Signed-in users may only **select and insert**. There is no update grant or policy.
 
@@ -172,7 +173,7 @@ Events are read when shown. They are not stored, uploaded or given to the assist
 - Everything except the first load works offline through the existing queue. A failed load keeps cached tasks and says so.
 - Never show zeros, "no tasks" or a level before the data has loaded.
 - Jest: occurrences, weekday bits, year and leap-day ends, missed, move, series changes, XP and streak cases, undo, the reminder plan, hooks, screens, workout link.
-- SQL: ownership, limits, a foreign task refused, no update or delete on the ledger, a repeated event ignored, the total before and after unticking. Unproven until run on the hosted project.
+- SQL: ownership, limits, a foreign task refused, no update or delete on the ledger, a repeated event ignored, the total before and after unticking and dropping. Unproven until run on the hosted project.
 - Phone: both appearances, largest text, a reminder with the app open, in the background and closed, a tap, sign-out.
 
 ## 12. Differences from earlier designs
@@ -194,4 +195,5 @@ Decisions 4 to 8 were approved as recommended on 2026-12-28.
 6. A missed task done late gives +10 but does not repair the streak (recommended).
 7. A 9:00 am notification about yesterday's missed tasks (recommended), or only the Missed section.
 8. Only workouts started and finished by hand tick a task (recommended), or any logged set.
-9. Later: a development build, with a paid Apple account if it must run on an iPhone, and `expo-calendar`.
+9. A day on which an unfinished task was moved away, skipped or deleted earns no +50, and neither breaks the streak nor adds to it. Approved.
+10. Later: a development build, with a paid Apple account if it must run on an iPhone, and `expo-calendar`.

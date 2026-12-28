@@ -1,4 +1,4 @@
-/** `none` is what a cleared row holds: it means exactly what no row means. */
+/** `none` is what a cleared row holds: as a status it means exactly what no row means. */
 export type DayStatus = 'done' | 'open' | 'moved' | 'skipped' | 'none';
 
 export type TaskSource = 'manual' | 'assistant';
@@ -19,8 +19,11 @@ export type Task = {
   source: TaskSource;
 };
 
-/** What happened to a task on one day. `doneAt` is set exactly when it is done. */
-export type TaskDay = { taskId: string; localDate: string; status: DayStatus; doneAt: string | null };
+/**
+ * What happened to a task on one day. `doneAt` is set exactly when it is done. `dropped` says that the task was moved
+ * away, skipped or deleted while it was unfinished. It stays whatever happens next, and only an undo takes it back.
+ */
+export type TaskDay = { taskId: string; localDate: string; status: DayStatus; doneAt: string | null; dropped: boolean };
 
 export type Occurrence = { task: Task; localDate: string; status: DayStatus | null };
 

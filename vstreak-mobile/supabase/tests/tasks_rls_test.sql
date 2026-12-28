@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(76);
+select plan(87);
 
 insert into auth.users (id, email) values
   ('61111111-1111-1111-1111-111111111111', 't1@test.com'),
@@ -82,13 +82,26 @@ select results_eq('select total from public.xp_totals', array[0::bigint], 'neith
 select lives_ok($$update public.task_days set status = 'done', done_at = now() where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'ticking again');
 select results_eq('select total from public.xp_totals', array[60::bigint], 'both events count again');
 
--- only open stops a day event; only done counts a task event
-select lives_ok($$update public.task_days set status = 'moved', done_at = null where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'moving');
-select results_eq('select total from public.xp_totals', array[50::bigint], 'moved leaves the day event counting');
-select lives_ok($$update public.task_days set status = 'skipped' where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'skipping');
-select results_eq('select total from public.xp_totals', array[50::bigint], 'skipped leaves the day event counting');
-select lives_ok($$update public.task_days set status = 'none' where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'clearing');
+-- a cleared day that was not dropped leaves the day event; only done counts a task event
+select lives_ok($$update public.task_days set status = 'none', done_at = null where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'clearing');
 select results_eq('select total from public.xp_totals', array[50::bigint], 'none leaves the day event counting');
+select throws_ok($$update public.task_days set status = 'moved' where task_id = 'a1000000-0000-0000-0000-000000000001'$$, '23514', null, 'moved without dropped is rejected');
+select throws_ok($$update public.task_days set status = 'skipped' where task_id = 'a1000000-0000-0000-0000-000000000001'$$, '23514', null, 'skipped without dropped is rejected');
+
+-- dropped stops the day event whatever the status, also after a tick or a delete, until it is taken back
+select lives_ok($$update public.task_days set status = 'moved', dropped = true where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'moving a missed task');
+select results_eq('select total from public.xp_totals', array[0::bigint], 'moved stops the day event');
+select lives_ok($$update public.task_days set status = 'skipped' where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'skipping');
+select results_eq('select total from public.xp_totals', array[0::bigint], 'skipped stops the day event');
+select lives_ok($$update public.task_days set status = 'none' where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'moving on the same day');
+select results_eq('select total from public.xp_totals', array[0::bigint], 'dropped alone stops the day event');
+select lives_ok($$update public.task_days set status = 'done', done_at = now() where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'ticking a dropped task');
+select results_eq('select total from public.xp_totals', array[10::bigint], 'a later tick earns the task event only');
+select lives_ok($$update public.tasks set deleted_at = now() where id = 'a1000000-0000-0000-0000-000000000001'$$, 'deleting the dropped task');
+select results_eq('select total from public.xp_totals', array[10::bigint], 'dropped counts after the task is deleted');
+select lives_ok($$update public.tasks set deleted_at = null where id = 'a1000000-0000-0000-0000-000000000001'$$, 'undoing the delete');
+select lives_ok($$update public.task_days set status = 'none', done_at = null, dropped = false where task_id = 'a1000000-0000-0000-0000-000000000001'$$, 'undoing the drop');
+select results_eq('select total from public.xp_totals', array[50::bigint], 'the day event counts again');
 
 -- a second, unticked task on the same day, then delete it
 select lives_ok($$insert into public.task_days (task_id, local_date, user_id, status) values ('a1000000-0000-0000-0000-000000000002', '2026-12-28', '61111111-1111-1111-1111-111111111111', 'open')$$, 'an open row of another task');

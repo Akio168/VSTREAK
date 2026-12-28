@@ -9,8 +9,8 @@ import { dayWrite, taskWrite } from '@/modules/tasks/mappers';
 import { missedDates, missedTasks } from '@/modules/tasks/missed';
 import { byTime, isDayFinished, occurrencesOn, occursOn, statusLookup } from '@/modules/tasks/occurrences';
 import { applyChange, type Change, type TaskState } from '@/modules/tasks/state';
-import { streakOf } from '@/modules/tasks/streak';
-import type { Missed, Occurrence, Task, TaskDay } from '@/modules/tasks/types';
+import { droppedDays, streakOf } from '@/modules/tasks/streak';
+import type { DayStatus, Missed, Occurrence, Task, TaskDay } from '@/modules/tasks/types';
 
 export type { Change, TaskState } from '@/modules/tasks/state';
 
@@ -90,6 +90,18 @@ function problemOf(task: Task, set: TaskChanges, ctx: ActionContext): string | n
   return null;
 }
 
+const rowOf = (state: TaskState, taskId: string, localDate: string) =>
+  state.days.find((d) => d.taskId === taskId && d.localDate === localDate);
+
+/** The new row of a day, without a done time. A day that was dropped before stays dropped. */
+const dayRow = (state: TaskState, taskId: string, localDate: string, status: DayStatus, dropped = false): TaskDay => ({
+  taskId,
+  localDate,
+  status,
+  doneAt: null,
+  dropped: dropped || (rowOf(state, taskId, localDate)?.dropped ?? false),
+});
+
 /**
  * The writes of a change, in the order they must arrive, and the writes that put things back. XP events have no
  * undo: putting the day back stops them counting. A day that had no row is put back as `unstored`.
@@ -102,8 +114,10 @@ function commit(
 ): ActionResult<Change> {
   const value: Change = { tasks: [], removed: [], days: [], xp: [], ...change };
   const removed = value.removed.map((id) => findTask(state, id)!);
-  const rowBefore = (d: TaskDay): TaskDay =>
-    state.days.find((b) => b.taskId === d.taskId && b.localDate === d.localDate && b.status !== 'none') ?? { ...d, status: unstored, doneAt: null };
+  const rowBefore = ({ taskId, localDate }: TaskDay): TaskDay => {
+    const before = rowOf(state, taskId, localDate);
+    return before && before.status !== 'none' ? before : dayRow(state, taskId, localDate, unstored);
+  };
   const writes: WriteRequest[] = [
     ...value.tasks.map((t) => taskWrite(t, ctx.userId, null)),
     ...removed.map((t) => taskWrite(t, ctx.userId, ctx.now.toISOString())),
@@ -147,10 +161,10 @@ export function completeTask(state: TaskState, taskId: string, localDate: string
   const status = statusLookup(state.days)(taskId, localDate);
   if (status === 'done') return commit(state, {}, ctx);
   if (status === 'moved' || !occursOn(task, localDate)) return refused('That task is not on this day.');
-  const days: TaskDay[] = [{ taskId, localDate, status: 'done', doneAt: ctx.now.toISOString() }];
+  const days: TaskDay[] = [{ ...dayRow(state, taskId, localDate, 'done'), doneAt: ctx.now.toISOString() }];
   const xp: XpEvent[] = [{ source: 'task', refId: `${taskId}:${localDate}`, localDate }];
   const after = applyChange(state, { tasks: [], removed: [], days, xp: [] });
-  const wins = localDate === today && isDayFinished(today, after.tasks, after.days);
+  const wins = localDate === today && !droppedDays(state.days).has(today) && isDayFinished(today, after.tasks, after.days);
   if (wins) xp.push({ source: 'day', refId: today, localDate: today });
   // Undoing the tick that won the day must leave it unticked, or the +50 would go on counting.
   return commit(state, { days, xp }, ctx, wins && !state.wonDays.includes(today) ? 'open' : 'none');
@@ -159,7 +173,27 @@ export function completeTask(state: TaskState, taskId: string, localDate: string
 export function reopenTask(state: TaskState, taskId: string, localDate: string, ctx: ActionContext): ActionResult<Change> {
   if (!findTask(state, taskId)) return refused(GONE);
   if (statusLookup(state.days)(taskId, localDate) !== 'done') return commit(state, {}, ctx);
-  return commit(state, { days: [{ taskId, localDate, status: 'open', doneAt: null }] }, ctx);
+  return commit(state, { days: [dayRow(state, taskId, localDate, 'open')] }, ctx);
+}
+
+/**
+ * The days of a task that `cut` takes away: its unticked ones, and today or a single task's own day when unfinished.
+ * They are cleared, and dropped unless the task `stays` on that day. A day that has not come yet is only planned, so
+ * nothing is dropped from it.
+ */
+function leaveDays(
+  state: TaskState,
+  task: Task,
+  today: string,
+  cut: (localDate: string) => boolean = () => true,
+  stays: (localDate: string) => boolean = () => false,
+): TaskDay[] {
+  const statusOf = statusLookup(state.days);
+  const open = state.days.filter((d) => d.taskId === task.id && d.status === 'open').map((d) => d.localDate);
+  const due = (task.repeatDays === null ? [task.localDate] : [today]).filter(
+    (date) => date <= today && occursOn(task, date) && statusOf(task.id, date) === null && !stays(date),
+  );
+  return [...open, ...due].filter(cut).map((date) => dayRow(state, task.id, date, 'none', date <= today && !stays(date)));
 }
 
 /** A single task gets another day. A missed one leaves the record `moved` on its old day. */
@@ -168,8 +202,9 @@ function moveSingle(state: TaskState, before: Task, after: Task, ctx: ActionCont
   const status = statusLookup(state.days)(before.id, before.localDate);
   if (status === 'done') return refused(UNTICK_FIRST);
   const missed = before.localDate < todayOf(ctx) && (status === null || status === 'open');
-  const left = missed ? 'moved' : status === 'open' ? 'none' : null;
-  const days: TaskDay[] = left ? [{ taskId: before.id, localDate: before.localDate, status: left, doneAt: null }] : [];
+  const days = missed
+    ? [dayRow(state, before.id, before.localDate, 'moved', true)]
+    : leaveDays(state, before, todayOf(ctx));
   return commit(state, { tasks: [after], days }, ctx);
 }
 
@@ -180,12 +215,6 @@ const endAt = (task: Task, last: string): Task => {
   return { ...task, repeatUntil: later(end, addDays(task.localDate, -1)) };
 };
 
-/** The unticked days of a task that `cut` takes away, cleared. */
-const clearOpen = (state: TaskState, taskId: string, cut: (localDate: string) => boolean): TaskDay[] =>
-  state.days
-    .filter((d) => d.taskId === taskId && d.status === 'open' && cut(d.localDate))
-    .map((d) => ({ ...d, status: 'none' }));
-
 /** The last day a series keeps when it is ended: today if that is done, so that it cannot earn twice. */
 function lastKept(state: TaskState, taskId: string, today: string): string {
   return statusLookup(state.days)(taskId, today) === 'done' ? today : addDays(today, -1);
@@ -193,16 +222,20 @@ function lastKept(state: TaskState, taskId: string, today: string): string {
 
 /** A new repeat or first day for a series: past days stay with the old one, and a new one takes over. */
 function reschedule(state: TaskState, before: Task, after: Task, ctx: ActionContext): ActionResult<Change> {
-  const cut = lastKept(state, before.id, todayOf(ctx));
+  const today = todayOf(ctx);
+  const cut = lastKept(state, before.id, today);
   if (before.localDate > cut) {
     const keepsEnd = after.repeatDays !== null && before.repeatUntil !== null && before.repeatUntil >= after.localDate;
     const next = { ...after, repeatUntil: keepsEnd ? before.repeatUntil : null };
-    return commit(state, { tasks: [next], days: clearOpen(state, before.id, (d) => !occursOn(next, d)) }, ctx);
+    return commit(state, { tasks: [next], days: leaveDays(state, before, today, (d) => !occursOn(next, d)) }, ctx);
   }
   const first = addDays(cut, 1);
   const localDate = after.localDate === before.localDate ? first : later(after.localDate, first);
   const next: Task = { ...after, id: ctx.newId(), localDate, repeatUntil: null, source: ctx.source };
-  return commit(state, { tasks: [endAt(before, cut), next], days: clearOpen(state, before.id, (d) => d > cut) }, ctx);
+  const days = leaveDays(state, before, today, (d) => d > cut, (d) => occursOn(next, d));
+  // Unticked today stays unticked in the new series, or the +50 would count again.
+  if (statusLookup(state.days)(before.id, today) === 'open' && occursOn(next, today)) days.push(dayRow(state, next.id, today, 'open'));
+  return commit(state, { tasks: [endAt(before, cut), next], days }, ctx);
 }
 
 /** A single task starts to repeat. A day that is past, or done and not part of the repeat, stays as it is. */
@@ -211,7 +244,7 @@ function startSeries(state: TaskState, before: Task, after: Task, ctx: ActionCon
   const done = statusLookup(state.days)(before.id, before.localDate) === 'done';
   const moved = after.localDate !== before.localDate;
   if (before.localDate >= today && (!done || (!moved && occursOn(after, before.localDate)))) {
-    return commit(state, { tasks: [after], days: clearOpen(state, before.id, (d) => !occursOn(after, d)) }, ctx);
+    return commit(state, { tasks: [after], days: leaveDays(state, before, today, (d) => !occursOn(after, d)) }, ctx);
   }
   const first = done && before.localDate === today ? addDays(today, 1) : today;
   const localDate = moved ? later(after.localDate, first) : first;
@@ -270,8 +303,8 @@ export function moveTask(
   // The row of Missed stands for its latest day, and with it the older ones.
   const older = localDate === missed[0] ? missed.slice(1) : [];
   const days: TaskDay[] = [
-    ...older.map((date): TaskDay => ({ taskId, localDate: date, status: 'skipped', doneAt: null })).reverse(),
-    { taskId, localDate, status: 'moved', doneAt: null },
+    ...older.map((date) => dayRow(state, taskId, date, 'skipped', true)).reverse(),
+    dayRow(state, taskId, localDate, 'moved', true),
   ];
   return commit(state, { tasks: [copy], days }, ctx);
 }
@@ -279,7 +312,7 @@ export function moveTask(
 /** The rows that clear a task from Missed. */
 const skipMissed = (state: TaskState, task: Task, today: string): TaskDay[] =>
   missedDates(task, statusLookup(state.days), today)
-    .map((localDate): TaskDay => ({ taskId: task.id, localDate, status: 'skipped', doneAt: null }))
+    .map((localDate) => dayRow(state, task.id, localDate, 'skipped', true))
     .reverse();
 
 export function skipTask(state: TaskState, taskId: string, ctx: ActionContext): ActionResult<Change> {
@@ -293,10 +326,12 @@ export function deleteTask(state: TaskState, taskId: string, ctx: ActionContext)
   if (!task) return refused(GONE);
   const today = todayOf(ctx);
   const nothingDone = !state.days.some((d) => d.taskId === taskId && d.status === 'done');
-  if (task.repeatDays === null || (task.localDate >= today && nothingDone)) return commit(state, { removed: [taskId] }, ctx);
+  if (task.repeatDays === null || (task.localDate >= today && nothingDone)) {
+    return commit(state, { removed: [taskId], days: leaveDays(state, task, today) }, ctx);
+  }
   const cut = lastKept(state, taskId, today);
   const ended = endAt(task, cut);
   // An ended series keeps its past days, so its missed ones would otherwise stay in Missed.
-  const days = [...skipMissed(state, task, today), ...clearOpen(state, taskId, (d) => d > cut)];
+  const days = [...skipMissed(state, task, today), ...leaveDays(state, task, today, (d) => d > cut)];
   return commit(state, { tasks: ended.repeatUntil === task.repeatUntil ? [] : [ended], days }, ctx);
 }

@@ -34,12 +34,16 @@ create table public.task_days (
   user_id uuid not null references auth.users (id) on delete cascade,
   status text not null check (status in ('done', 'open', 'moved', 'skipped', 'none')),
   done_at timestamptz,
+  -- The task was moved away, skipped or deleted while it was unfinished. It outlives a later tick,
+  -- so it is not a status.
+  dropped boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (task_id, local_date),
   -- With the user id, so that a row cannot point at another user's task.
   foreign key (task_id, user_id) references public.tasks (id, user_id) on delete cascade,
-  check ((status = 'done') = (done_at is not null))
+  check ((status = 'done') = (done_at is not null)),
+  check (dropped or status not in ('moved', 'skipped'))
 );
 
 create index task_days_user_date_idx on public.task_days (user_id, local_date);
@@ -86,7 +90,8 @@ revoke all on public.xp_events from anon, authenticated;
 grant select, insert on public.xp_events to authenticated;
 
 -- The XP that counts now: a task's while that day of it is done, a day's while nothing on it is
--- unticked. Unticking therefore changes the total without touching the ledger.
+-- unticked and nothing was dropped from it, not even by deleting it.
+-- Unticking therefore changes the total without touching the ledger.
 create view public.xp_totals with (security_invoker = true) as
 select
   e.user_id,
@@ -103,8 +108,7 @@ select
         join public.tasks t on t.id = d.task_id
         where d.user_id = e.user_id
           and d.local_date = e.local_date
-          and d.status = 'open'
-          and t.deleted_at is null
+          and (d.dropped or (d.status = 'open' and t.deleted_at is null))
       )
     end
   ), 0) as total

@@ -106,6 +106,30 @@ test('undo puts the list and the total back, and queues its writes', async () =>
   expect(cached(client)?.tasks.map((t) => t.id)).toEqual(['a', 'b']);
 });
 
+test('an older action cannot be undone, from any screen, and so today cannot earn a task twice', async () => {
+  const state = { tasks: [task('a', { localDate: '2026-12-01', repeatDays: 127 })], days: [], wonDays: [] };
+  const { client, wrapper, actions } = await start({ state });
+  const other = await renderHook(() => useTaskActions({ now }), { wrapper });
+  const edit = await run(() => actions().editTask('a', { repeatDays: 1 }));
+  const next = cached(client)!.tasks.at(-1)!.id;
+  const tick = await run(() => other.result.current.completeTask(next, TODAY));
+  const waiting = queued(client).length;
+  expect(await run(() => actions().undo(edit))).toMatchObject({ ok: false });
+  expect(queued(client)).toHaveLength(waiting);
+  expect(total(client)).toBe(260);
+
+  expect(await run(() => actions().undo(tick))).toMatchObject({ ok: true });
+  expect(await run(() => actions().undo(tick))).toMatchObject({ ok: false });
+  expect(total(client)).toBe(200);
+});
+
+test('an action that is refused or changes nothing leaves the last one to be undone', async () => {
+  const { actions } = await start();
+  const tick = await run(() => actions().completeTask('a', TODAY));
+  await run(() => [actions().completeTask('a', TODAY), actions().completeTask('z', TODAY)]);
+  expect(await run(() => actions().undo(tick))).toMatchObject({ ok: true });
+});
+
 test('deleting, moving, editing and skipping change the loaded state', async () => {
   const state = { tasks: [task('a'), task('old', { localDate: '2026-12-27' })], days: [], wonDays: [] };
   const { client, actions } = await start({ state });
@@ -113,7 +137,10 @@ test('deleting, moving, editing and skipping change the loaded state', async () 
   await run(() => actions().moveTask('a', TODAY, { localDate: '2026-12-29', timeMinutes: null }));
   await run(() => actions().skipTask('old'));
   expect(cached(client)?.tasks[0]).toMatchObject({ title: 'Read', localDate: '2026-12-29' });
-  expect(cached(client)?.days).toEqual([expect.objectContaining({ taskId: 'old', status: 'skipped' })]);
+  expect(cached(client)?.days).toEqual([
+    expect.objectContaining({ taskId: 'a', status: 'none', dropped: true }),
+    expect.objectContaining({ taskId: 'old', status: 'skipped', dropped: true }),
+  ]);
   await run(() => actions().deleteTask('a'));
   expect(cached(client)?.tasks.map((t) => t.id)).toEqual(['old']);
 });
