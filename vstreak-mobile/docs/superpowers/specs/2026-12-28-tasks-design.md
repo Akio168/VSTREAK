@@ -1,7 +1,7 @@
 # Tasks Module Design
 
 Date: 2026-12-28
-Status: draft. Nothing is approved yet; section 13 lists the owner's decisions. Until they are made, the text describes the recommended choice.
+Status: decisions 4 to 8 of section 13 approved on 2026-12-28; the others are open. Until they are made, the text describes the recommended choice.
 Builds on: `2026-12-20-vstreak-mobile-design.md` (main design), the Tasks phone of `docs/design/ink-modules-mockup.html`, and the XP rules in `CLAUDE.md`.
 
 ## 1. Scope
@@ -172,6 +172,8 @@ Events are read when shown. They are not stored, uploaded or given to the assist
 - The manifest gains an optional `WorkoutToday`, and one for a component that runs in the background.
 
 ## 13. Decisions for the owner
+
+Decisions 4 to 8 were approved as recommended on 2026-12-28.
 
 1. The completed mockup, when it is drawn.
 2. **Package `expo-notifications`** (reminders), before its download.
