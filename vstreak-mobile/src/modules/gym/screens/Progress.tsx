@@ -11,6 +11,7 @@ import { BarChart } from '@/ui/charts/BarChart';
 import { describeBars } from '@/ui/charts/describe';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { grouped } from '@/ui/format';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 
@@ -30,7 +31,7 @@ export function Progress() {
       ? null
       : weeklyCalories(sessions, history, measurements, today, now);
   const weight = (kg: number) => formatWeight(kg, unit);
-  const kcal = (v: number) => `${v} kcal`;
+  const kcal = (v: number) => `${grouped(Math.round(v))} kcal`;
 
   return (
     <Screen>
