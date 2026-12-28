@@ -63,9 +63,9 @@ export const palettes: Record<Scheme, Palette> = {
     danger: '#FF6961',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
-    heat: ['#2C2C2E', '#5C2B29', '#96302A', '#D03A31', '#FF5A4F'],
-    bodyNeutral: '#3A3A3D',
-    bodyBackdrop: '#57575C',
+    heat: ['#6C6C74', '#96605D', '#BF4A42', '#E8463B', '#FF7A6B'],
+    bodyNeutral: '#87878F',
+    bodyBackdrop: '#77777F',
   },
   light: {
     background: '#F2F2F7',
