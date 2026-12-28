@@ -74,7 +74,7 @@ function Form({ current, currency }: { current: number | null; currency: string 
         </View>
       }
     >
-      <AmountInput value={text} onChangeText={setText} currency={currency} autoFocus={current === null} />
+      <AmountInput value={text} onChangeText={setText} currency={currency} autoFocus />
       <Text variant="footnote" tone="muted" style={styles.center}>
         {`Applies to every month, for ${currency} entries.`}
       </Text>

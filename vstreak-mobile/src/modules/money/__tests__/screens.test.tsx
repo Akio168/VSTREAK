@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, Platform, type AlertButton } from 'react-native';
 import { entry } from '@/modules/money/fixtures';
 import { AllEntries } from '@/modules/money/screens/AllEntries';
 import { BudgetForm } from '@/modules/money/screens/BudgetForm';
@@ -16,7 +16,19 @@ jest.mock('expo-router', () => ({
   usePreventRemove: () => () => undefined,
   Stack: { Screen: () => null },
 }));
-jest.mock('@expo/ui/community/datetime-picker', () => () => null);
+// The props of the date picker, while one is on the screen.
+let mockPicker: any;
+jest.mock('@expo/ui/community/datetime-picker', () => (props: unknown) => {
+  const { useEffect } = require('react');
+  mockPicker = props;
+  useEffect(
+    () => () => {
+      mockPicker = undefined;
+    },
+    [],
+  );
+  return null;
+});
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/ui/useLargeText', () => ({ useLargeText: () => false }));
 jest.mock('@/core/useToday', () => ({ useToday: () => ({ today: '2026-12-28' }) }));
@@ -172,10 +184,8 @@ describe('adding and editing', () => {
     await type(amountField, '12.5');
     expect(save().props.accessibilityState.disabled).toBe(true);
     await fireEvent.press(screen.getByRole('radio', { name: 'Food' }));
-    await act(async () => {
-      void fireEvent.press(save());
-      void fireEvent.press(save());
-    });
+    await fireEvent.press(save());
+    await fireEvent.press(save());
     expect(save().props.accessibilityLabel).toBe('Save S$12.50');
     expect(mockActions.addEntry.mock.calls).toEqual([
       [{ kind: 'expense', amountMinor: 1250, category: 'food', title: '', localDate: '2026-12-28' }],
@@ -246,6 +256,53 @@ describe('adding and editing', () => {
     load(spent);
     await render(<EntryForm />);
     expect(screen.getByText('Entry not found.')).toBeTruthy();
+  });
+});
+
+describe('the date and the currency of an entry', () => {
+  const day = (date: Date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()];
+  const pick = (date: Date) => act(async () => mockPicker.onValueChange({}, date));
+  const fill = async () => {
+    await type(amountField, '5');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Food' }));
+  };
+  const saved = () => fireEvent.press(screen.getByRole('button', { name: 'Save S$5' }));
+  afterEach(() => jest.restoreAllMocks());
+
+  test('iOS has the picker in the row, from the first loaded day to today', async () => {
+    load([]);
+    await render(<EntryForm />);
+    expect(day(mockPicker.value)).toEqual([2026, 12, 28]);
+    expect(day(mockPicker.minimumDate)).toEqual([2026, 1, 1]);
+    expect(day(mockPicker.maximumDate)).toEqual([2026, 12, 28]);
+    await fill();
+    await pick(new Date(2026, 11, 26, 12));
+    await saved();
+    expect(mockActions.addEntry.mock.calls[0][0].localDate).toBe('2026-12-26');
+  });
+
+  test('Android opens a dialog from the row, and closing it keeps the date', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    load([]);
+    await render(<EntryForm />);
+    expect(mockPicker).toBeUndefined();
+    await press('Date, Today');
+    await act(async () => mockPicker.onDismiss());
+    expect(mockPicker).toBeUndefined();
+    await press('Date, Today');
+    await pick(new Date(2026, 11, 2, 12));
+    expect(mockPicker).toBeUndefined();
+    expect(screen.getByRole('button', { name: 'Date, 2 December 2026' })).toBeTruthy();
+  });
+
+  test('an entry is edited in its own currency, whatever the setting', async () => {
+    mockParams = { id: 'y' };
+    load([entry('y', { currency: 'JPY', amountMinor: 1200 })]);
+    await render(<EntryForm />);
+    expect(screen.getByLabelText('Amount in Japanese yen').props.value).toBe('1200');
+    await type('Amount in Japanese yen', '1500');
+    await press('Save ¥1,500');
+    expect(mockActions.editEntry.mock.calls[0][1]).toEqual({ amountMinor: 1500 });
   });
 });
 
