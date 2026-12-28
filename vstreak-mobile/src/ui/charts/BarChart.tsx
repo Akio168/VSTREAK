@@ -35,7 +35,7 @@ export function BarChart({
                   key={p.label}
                   testID="chart-bar"
                   d={barPath(xs[i] - barWidth / 2, BASELINE, barWidth, (p.value / max) * (BASELINE - 1))}
-                  fill={colors.tint}
+                  fill={colors.muscle}
                 />
               ) : null,
             )}

@@ -143,6 +143,8 @@ export function QuickLog() {
               setWarmup(v);
             }}
             trackColor={{ true: colors.tintFill, false: colors.fill }}
+            // The accent is white or near-black, so the thumb takes its inverse.
+            thumbColor={warmup ? colors.onTint : colors.textMuted}
           />
         </View>
         {message ? (

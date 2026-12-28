@@ -66,7 +66,7 @@ function Measure({ id, label, unit, eaten, target, isEstimate, note }: MeasurePr
           </Text>
           {/* The words around it say the same, so it is not read aloud. */}
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.track}>
-            <View testID={`bar-${id}`} style={[styles.bar, { width: `${progress.fraction * 100}%` }]} />
+            <View testID={`bar-${id}`} style={[styles.bar, id === 'protein' && styles.protein, { width: `${progress.fraction * 100}%` }]} />
           </View>
           <Text variant="label">
             {progress.over > 0 ? `${amount(progress.over)} over` : progress.left > 0 ? `${amount(progress.left)} left` : 'Target reached'}
@@ -247,7 +247,8 @@ const useStyles = createStyles(({ colors }) => ({
     overflow: 'hidden',
     marginVertical: theme.spacing.xs,
   },
-  bar: { height: '100%', borderRadius: 4, backgroundColor: colors.tintFill },
+  bar: { height: '100%', borderRadius: 4, backgroundColor: colors.calories },
+  protein: { backgroundColor: colors.protein },
   rule: {
     borderTopWidth: 0.5,
     borderTopColor: colors.separator,

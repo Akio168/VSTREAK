@@ -10,7 +10,7 @@ const bold = boldWeight(Platform.OS);
 
 export const theme = {
   spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
-  radius: { sm: 8, md: 12, lg: 12 },
+  radius: { sm: 12, md: 16, lg: 22 },
   font: {
     largeTitle: { fontSize: 34, fontWeight: bold },
     title: { fontSize: 28, fontWeight: bold },
@@ -39,8 +39,11 @@ export type Palette = {
   tintFill: string;
   onTint: string;
   danger: string;
-  /** The protein of food: its bar and its dot. */
+  /** Data colours, for bars, rings and dots but never for text. Each keeps its meaning on every screen. */
+  calories: string;
   protein: string;
+  /** Training: sets and trained days. */
+  muscle: string;
   /** Backdrop and text of exercise demos. The same in both appearances, because the images have this backdrop. */
   demoBackground: string;
   demoText: string;
@@ -54,16 +57,18 @@ export type Palette = {
 export const palettes: Record<Scheme, Palette> = {
   dark: {
     background: '#000000',
-    card: '#1C1C1E',
-    fill: '#2C2C2E',
+    card: '#161618',
+    fill: '#232326',
     text: '#FFFFFF',
-    textMuted: '#98989F',
-    separator: '#38383A',
-    tint: '#9D85FF',
-    tintFill: '#7450F5',
-    onTint: '#FFFFFF',
+    textMuted: '#9C9CA3',
+    separator: '#2C2C30',
+    tint: '#FFFFFF',
+    tintFill: '#FFFFFF',
+    onTint: '#000000',
     danger: '#FF6961',
-    protein: '#40D6B8',
+    calories: '#FF9F0A',
+    protein: '#40C8E0',
+    muscle: '#FF5A4F',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#6C6C74', '#96605D', '#BF4A42', '#E8463B', '#FF7A6B'],
@@ -71,17 +76,19 @@ export const palettes: Record<Scheme, Palette> = {
     bodyBackdrop: '#77777F',
   },
   light: {
-    background: '#F2F2F7',
+    background: '#F4F4F6',
     card: '#FFFFFF',
-    fill: '#E9E9EE',
-    text: '#000000',
-    textMuted: '#636366',
-    separator: '#D8D8DC',
-    tint: '#5B3DD6',
-    tintFill: '#6344E0',
+    fill: '#ECECEF',
+    text: '#0B0B0C',
+    textMuted: '#5C5C63',
+    separator: '#E3E3E7',
+    tint: '#111113',
+    tintFill: '#111113',
     onTint: '#FFFFFF',
     danger: '#C4000F',
-    protein: '#007A66',
+    calories: '#D06400',
+    protein: '#00869A',
+    muscle: '#C4231B',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#E5E5EA', '#FFD2CE', '#FF968E', '#F2483D', '#B80F12'],

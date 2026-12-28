@@ -54,7 +54,7 @@ function DayDetail({ day, nameOf }: { day: WeekDay; nameOf: (exerciseId: string)
         {line}
       </Text>
       {records.length > 0 ? (
-        <Text variant="footnote" tone="accent">{`${sentence(records)} ${records.length === 1 ? 'record' : 'records'}`}</Text>
+        <Text variant="footnote">{`${sentence(records)} ${records.length === 1 ? 'record' : 'records'}`}</Text>
       ) : null}
     </View>
   );
@@ -127,7 +127,7 @@ const useStyles = createStyles(({ colors }) => ({
     justifyContent: 'center',
     backgroundColor: colors.fill,
   },
-  trained: { backgroundColor: colors.tintFill },
+  trained: { backgroundColor: colors.muscle },
   chosen: { outlineWidth: 2, outlineOffset: 2, outlineColor: colors.text },
   today: { outlineWidth: 2, outlineOffset: 2, outlineColor: colors.tint },
   bold: { fontWeight: '600' },

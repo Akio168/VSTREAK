@@ -111,7 +111,7 @@ export function GymHome() {
         >
           {ready
             ? prs.map((pr, i) => (
-                <Text key={`${pr.setId}-${pr.kind}-${i}`} variant="label" tone="accent">{`${nameOf(pr.exerciseId)}: ${describePr(pr, unit)}`}</Text>
+                <Text key={`${pr.setId}-${pr.kind}-${i}`} variant="label">{`${nameOf(pr.exerciseId)}: ${describePr(pr, unit)}`}</Text>
               ))
             : null}
         </DisclosureRow>

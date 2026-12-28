@@ -142,7 +142,7 @@ const useStyles = createStyles(({ colors }) => ({
     backgroundColor: colors.fill,
   },
   segment: { flexBasis: 0, minWidth: 14, overflow: 'hidden' },
-  plain: { backgroundColor: colors.tintFill },
+  plain: { backgroundColor: colors.calories },
   free: { flexBasis: 0, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   center: { textAlign: 'center' },
   mark: { position: 'absolute', top: 0, bottom: 0, width: 3, backgroundColor: colors.text },

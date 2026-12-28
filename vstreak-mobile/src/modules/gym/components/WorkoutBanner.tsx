@@ -6,7 +6,7 @@ import { Text } from '@/ui/Text';
 export function WorkoutBanner({ session }: { session: GymSession }) {
   const now = useNow(1000);
   return (
-    <Text variant="caption" tone="accent">
+    <Text variant="caption">
       {`Workout in progress · ${formatDuration(now.getTime() - Date.parse(session.startedAt))}`}
     </Text>
   );
