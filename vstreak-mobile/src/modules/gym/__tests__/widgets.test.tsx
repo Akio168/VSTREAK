@@ -157,6 +157,12 @@ describe('numbers', () => {
     expect(screen.getByText('46')).toBeTruthy();
   });
 
+  test('separates thousands in the calories', async () => {
+    mockNumbers.mockReturnValue({ workingSets: 46, kcal: 1239.6, missing: 'none' });
+    await render(<NumbersWidget />);
+    expect(screen.getByText('1,240 kcal')).toBeTruthy();
+  });
+
   test('notes workouts that could not be counted', async () => {
     mockNumbers.mockReturnValue({ workingSets: 46, kcal: 300, missing: 'some' });
     await render(<NumbersWidget />);

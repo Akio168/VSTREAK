@@ -8,6 +8,7 @@ import { usePhotoCleanup } from '@/modules/food/hooks/usePhotoCleanup';
 import { progressOf } from '@/modules/food/totals';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { grouped } from '@/ui/format';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
 import { createStyles, theme } from '@/ui/theme';
@@ -16,8 +17,6 @@ import { createStyles, theme } from '@/ui/theme';
 const STACK_FONT_SCALE = 1.3;
 // Larger than this, "bodyweight" would break inside the word.
 const LINK_MAX_SCALE = 3;
-
-const grouped = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 function Link({ title, onPress, maxScale }: { title: string; onPress: () => void; maxScale?: number }) {
   const styles = useStyles();

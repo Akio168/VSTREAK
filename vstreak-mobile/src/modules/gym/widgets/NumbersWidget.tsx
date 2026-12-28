@@ -5,6 +5,7 @@ import { useWeekNumbers } from '@/modules/gym/hooks/useWeekSummary';
 import { href } from '@/modules/gym/href';
 import { LoadingCard } from '@/modules/gym/widgets/LoadingCard';
 import { Card } from '@/ui/Card';
+import { grouped } from '@/ui/format';
 import { Text } from '@/ui/Text';
 import { createStyles, theme } from '@/ui/theme';
 
@@ -39,7 +40,7 @@ export function NumbersWidget() {
         ) : (
           <StatCard
             label="Burned this week"
-            value={`${Math.round(numbers.kcal)} kcal`}
+            value={`${grouped(Math.round(numbers.kcal))} kcal`}
             note={numbers.missing === 'some' ? 'Some workouts are not counted' : 'approximate'}
           />
         )}
