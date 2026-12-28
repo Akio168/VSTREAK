@@ -37,8 +37,14 @@ const targets = (kcalTarget: number | null) => ({
 });
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
 
+let time = 0;
+/** Lets enough time pass for the next tap to count as a new one. */
+const pause = () => (time += 1000);
+
 beforeEach(() => {
   jest.clearAllMocks();
+  time = 10_000;
+  jest.spyOn(Date, 'now').mockImplementation(() => time);
   mockMeals.mockReturnValue({ data: [eggs, chicken, rice, eaten] });
   mockSettings.mockReturnValue(targets(2000));
   mockLoad.mockReturnValue({ failed: false, retry: jest.fn() });
@@ -64,6 +70,8 @@ test('logs a copy once however fast the taps are, then offers Undo', async () =>
   await render(<SuggestMeal />);
   await press('Log Chicken');
   await press('Log Chicken');
+  // Still saving, however long that takes.
+  pause();
   await press('Log Eggs');
   expect(mockAdd).toHaveBeenCalledTimes(1);
   const input = mockAdd.mock.calls[0][0];
@@ -73,18 +81,29 @@ test('logs a copy once however fast the taps are, then offers Undo', async () =>
   await act(async () => answer({ ok: true, meal: copy }));
   expect(screen.getByText('Logged Chicken')).toBeTruthy();
   expect(screen.queryByRole('button', { name: /^Log / })).toBeNull();
+  pause();
   await press('Done');
-  expect(mockBack).toHaveBeenCalled();
+  await press('Done');
+  expect(mockBack).toHaveBeenCalledTimes(1);
 });
 
 test('Undo deletes the copy once, and logging works again', async () => {
   await render(<SuggestMeal />);
   await press('Log Chicken');
-  const undo = screen.getByRole('button', { name: 'Undo' });
-  await fireEvent.press(undo);
-  await fireEvent.press(undo);
+  // The second tap of a double tap, on what has just appeared under the finger.
+  await press('Undo');
+  await press('Done');
+  expect(mockDelete).not.toHaveBeenCalled();
+  expect(mockBack).not.toHaveBeenCalled();
+
+  pause();
+  await press('Undo');
   expect(mockDelete).toHaveBeenCalledTimes(1);
   expect(mockDelete).toHaveBeenCalledWith(copy);
+  await press('Log Eggs');
+  expect(mockAdd).toHaveBeenCalledTimes(1);
+
+  pause();
   await press('Log Eggs');
   expect(mockAdd).toHaveBeenCalledTimes(2);
 });
@@ -95,6 +114,7 @@ test('a refused save is explained and can be tried again', async () => {
   await render(<SuggestMeal />);
   await press('Log Chicken');
   expect(alert).toHaveBeenCalledWith('You are signed out.');
+  pause();
   await press('Log Chicken');
   expect(mockAdd).toHaveBeenCalledTimes(2);
 });

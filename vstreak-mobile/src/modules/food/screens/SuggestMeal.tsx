@@ -22,6 +22,8 @@ import { createStyles, theme } from '@/ui/theme';
 
 // Fewer different meals than this make for a thin choice.
 const ENOUGH = 3;
+// Logging and Undo swap the buttons, so the second tap of a double tap would land on a different one.
+const TAP_GAP_MS = 500;
 
 const proteinText = ({ grams, atMost }: ProteinLeft) =>
   grams === null ? null : `${atMost ? 'at most ' : ''}${grouped(grams)} g protein`;
@@ -44,7 +46,13 @@ export function SuggestMeal() {
   const [logged, setLogged] = useState<Meal | null>(null);
   // One lock for the whole screen: logging reorders the list, so a second tap could land on another meal.
   const lock = useRef(false);
-  const undone = useRef<Meal | null>(null);
+  const lastTap = useRef(0);
+  const once = (action: () => void) => () => {
+    const now = Date.now();
+    if (now - lastTap.current < TAP_GAP_MS) return;
+    lastTap.current = now;
+    action();
+  };
   const logMeal = () => router.push(href('/food/add'));
 
   const log = async (source: Meal) => {
@@ -60,8 +68,6 @@ export function SuggestMeal() {
   };
 
   const undo = (meal: Meal) => {
-    if (undone.current === meal) return;
-    undone.current = meal;
     deleteMeal(meal);
     setLogged(null);
     lock.current = false;
@@ -121,8 +127,8 @@ export function SuggestMeal() {
       {logged ? (
         <Card>
           <Text variant="headline" accessibilityLiveRegion="polite">{`Logged ${mealName(logged.items)}`}</Text>
-          <Button title="Done" onPress={() => router.back()} />
-          <LinkButton centered title="Undo" onPress={() => undo(logged)} />
+          <Button title="Done" onPress={once(() => router.back())} />
+          <LinkButton centered title="Undo" onPress={once(() => undo(logged))} />
         </Card>
       ) : suggestions.length > 0 ? (
         <View style={styles.section}>
@@ -134,7 +140,7 @@ export function SuggestMeal() {
                 title={s.name}
                 subtitle={describe(s)}
                 accessory={
-                  <LinkButton title="Log" accessibilityLabel={`Log ${s.name}`} onPress={() => void log(s.meal)} />
+                  <LinkButton title="Log" accessibilityLabel={`Log ${s.name}`} onPress={once(() => void log(s.meal))} />
                 }
               />
             ))}
