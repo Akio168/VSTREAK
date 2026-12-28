@@ -5,6 +5,7 @@ import { clearPendingUploads, pendingUploadUri, stageUpload } from '@/core/offli
 import * as files from '@/core/offline/files';
 import { foodKeys } from '@/modules/food/keys';
 import { useMealActions } from '@/modules/food/hooks/useMealActions';
+import { copyOf } from '@/modules/food/suggest';
 import { flush, item, meal, setup } from '@/modules/food/testing';
 import type { Meal } from '@/modules/food/types';
 
@@ -151,4 +152,19 @@ test('deleting soft-deletes the meal and discards uploads that still wait', asyn
   expect(queued(client)[0].row).toMatchObject({ id: 'm1', user_id: 'u1', deleted_at: now().toISOString() });
   expect(cached(client)?.map((m) => m.id)).toEqual(['m2']);
   expect(pendingUploadUri('p1.jpg')).toBeNull();
+});
+
+test('logging a past meal again and undoing it offline queues in order and leaves the original', async () => {
+  const source = meal('old', { items: [item('a')] });
+  const { client, actions } = await start([source]);
+  let result!: Awaited<ReturnType<ReturnType<typeof actions>['addMeal']>>;
+  await act(async () => {
+    result = await actions().addMeal(copyOf(source));
+    if (result.ok) actions().deleteMeal(result.meal);
+    await flush();
+  });
+  expect(names(client)).toEqual(['food_meals', 'food_items', 'food_meals']);
+  expect(queued(client)[1].row?.id).not.toBe('a');
+  expect(queued(client)[2].row?.deleted_at).toBe('2026-12-21T20:00:00.000Z');
+  expect(cached(client)).toEqual([source]);
 });

@@ -135,6 +135,7 @@ export function FoodHome() {
       />
 
       {day ? <DayHero meals={day.meals} settings={settings} onSetTarget={targets} /> : null}
+      {day ? <Button title="What should I eat?" variant="ghost" onPress={() => open('/food/suggest')} /> : null}
       {large ? actions : null}
 
       {!day ? (

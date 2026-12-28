@@ -32,23 +32,23 @@ const row = (id: string, localDate: string, kcal: number) => ({
 beforeEach(() => {
   jest.clearAllMocks();
   for (const step of [query.select, query.is, query.gte, query.order]) step.mockReturnValue(query);
-  range.mockResolvedValue({ data: [row('a', '2026-12-16', 100), row('b', '2026-12-22', 300)], error: null });
+  range.mockResolvedValue({ data: [row('a', '2026-11-23', 100), row('b', '2026-12-22', 300)], error: null });
   (supabase.from as jest.Mock).mockReturnValue(query);
 });
 
-test('asks for the meals of the last 7 days, oldest first', async () => {
+test('asks for the meals of the last 30 days, oldest first', async () => {
   const { wrapper } = setup();
   const { result } = await renderHook(() => useMeals({ now }), { wrapper });
   await waitFor(() => expect(result.current.data).toHaveLength(2));
   expect(supabase.from).toHaveBeenCalledWith('food_meals');
   expect(query.is).toHaveBeenCalledWith('deleted_at', null);
-  expect(query.gte).toHaveBeenCalledWith('local_date', '2026-12-16');
+  expect(query.gte).toHaveBeenCalledWith('local_date', '2026-11-23');
   expect(query.order.mock.calls.map((c) => c[0])).toEqual(['eaten_at', 'id']);
 });
 
-test('leaves out a cached meal that has become older than 7 days', async () => {
+test('leaves out a cached meal that has become older than 30 days', async () => {
   const { wrapper } = setup();
-  range.mockResolvedValue({ data: [row('old', '2026-12-15', 1), row('b', '2026-12-22', 300)], error: null });
+  range.mockResolvedValue({ data: [row('old', '2026-11-22', 1), row('b', '2026-12-22', 300)], error: null });
   const { result } = await renderHook(() => useMeals({ now }), { wrapper });
   await waitFor(() => expect(result.current.data?.map((m) => m.id)).toEqual(['b']));
 });

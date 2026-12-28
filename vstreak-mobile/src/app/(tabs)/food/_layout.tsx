@@ -17,6 +17,7 @@ export default function FoodLayout() {
       <Stack.Screen name="index" options={{ title: 'Food', headerShown: false }} />
       {/* The photo reaches across the screen, which has its own way to close. */}
       <Stack.Screen name="add" options={{ title: 'Add meal', headerShown: false }} />
+      <Stack.Screen name="suggest" options={{ title: 'What should I eat?' }} />
       <Stack.Screen name="targets" options={{ title: 'Targets' }} />
       <Stack.Screen name="meal/[id]" options={{ title: 'Meal' }} />
       <Stack.Screen name="edit/[id]" options={{ title: 'Edit meal' }} />

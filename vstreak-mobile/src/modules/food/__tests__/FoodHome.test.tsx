@@ -159,6 +159,12 @@ test('deletes a photo that arrives after the screen has gone', async () => {
   expect(mockPush).not.toHaveBeenCalled();
 });
 
+test('asks what to eat', async () => {
+  await render(<FoodHome />);
+  await press('What should I eat?');
+  expect(mockPush).toHaveBeenCalledWith('/food/suggest');
+});
+
 test('never shows an empty day while loading', async () => {
   mockDay.mockReturnValue(null);
   mockSettings.mockReturnValue({ data: undefined });
