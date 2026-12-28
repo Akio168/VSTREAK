@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { Dashboard } from '@/core/dashboard/Dashboard';
+import { BurnedTodayValue } from '@/core/energy/burnedToday';
 import { createRegistry } from '@/core/modules/registry';
 
 jest.mock('@/core/offline/SyncIndicator', () => ({ SyncIndicator: () => null }));
@@ -8,18 +9,26 @@ jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
 
-const manifest = (id: string, widgetOrder: number, Widget: () => React.ReactElement) => ({
+const mockProfile = jest.fn();
+jest.mock('@/core/profile/profile', () => ({ useProfile: () => mockProfile() }));
+// useFocusEffect runs its callback while the screen is focused; in tests the screen is always focused.
+jest.mock('expo-router', () => {
+  const React = require('react');
+  return { useFocusEffect: (callback: () => void | (() => void)) => React.useEffect(callback, [callback]) };
+});
+
+const manifest = (id: string, order: number, Widget: () => React.ReactElement) => ({
   id,
   title: id,
   icon: 'x',
   route: id,
   tabOrder: 0,
-  widgetOrder,
-  DashboardWidget: Widget,
+  widgets: [{ id, order, title: id, Component: Widget }],
 });
 
 let consoleError: jest.SpyInstance;
 beforeEach(() => {
+  mockProfile.mockReturnValue({ data: { timezone: 'UTC' } });
   consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => consoleError.mockRestore());
@@ -29,7 +38,18 @@ test('shows an empty state when no module has a widget', async () => {
   expect(screen.getByText('No trackers yet')).toBeTruthy();
 });
 
-test('renders widgets in widgetOrder', async () => {
+test('shows the title and the date in the profile time zone', async () => {
+  jest.useFakeTimers();
+  // Already Saturday in Tokyo.
+  jest.setSystemTime(new Date('2026-12-25T20:00:00.000Z'));
+  mockProfile.mockReturnValue({ data: { timezone: 'Asia/Tokyo' } });
+  await render(<Dashboard registry={createRegistry([])} />);
+  expect(screen.getByText('Summary')).toBeTruthy();
+  expect(screen.getByText('SATURDAY 26 DECEMBER')).toBeTruthy();
+  jest.useRealTimers();
+});
+
+test('renders widgets by order', async () => {
   const registry = createRegistry([
     manifest('second', 2, () => <Text>Second widget</Text>),
     manifest('first', 1, () => <Text>First widget</Text>),
@@ -66,4 +86,16 @@ test('Retry re-renders the widget', async () => {
   await fireEvent.press(screen.getByText('Retry'));
   expect(screen.getByText('Recovered widget')).toBeTruthy();
   expect(screen.queryByText('Something went wrong.')).toBeNull();
+});
+
+test('widgets can read the burned calories of the module that supplies them', async () => {
+  const supplier = {
+    ...manifest('supplier', 1, () => <Text>Supplier widget</Text>),
+    BurnedToday: ({ children }: React.ComponentProps<typeof BurnedTodayValue>) => <>{children({ kcal: 280, missing: 'none' })}</>,
+  };
+  const reader = manifest('reader', 2, () => (
+    <BurnedTodayValue>{(burned) => <Text>{`${burned?.kcal} kcal burned`}</Text>}</BurnedTodayValue>
+  ));
+  await render(<Dashboard registry={createRegistry([supplier, reader])} />);
+  expect(screen.getByText('280 kcal burned')).toBeTruthy();
 });

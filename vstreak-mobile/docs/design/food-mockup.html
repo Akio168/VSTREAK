@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VSTREAK Food mockup</title>
+<style>
+/* Colours, spacing and type are those of src/ui/theme.ts. */
+[data-theme=dark]{--page:#161618;--bg:#000;--card:#1c1c1e;--fill:#2c2c2e;--text:#fff;--muted:#98989f;--sep:#38383a;--tint:#9d85ff;--tintFill:#7450f5;--danger:#ff6961;--plate:#3a3a3d;--h3:#d03a31;--h1:#5c2b29;--body:#57575c}
+[data-theme=light]{--page:#dcdce1;--bg:#f2f2f7;--card:#fff;--fill:#e9e9ee;--text:#000;--muted:#636366;--sep:#d8d8dc;--tint:#5b3dd6;--tintFill:#6344e0;--danger:#c4000f;--plate:#d6d6db;--h3:#f2483d;--h1:#ffd2ce;--body:#c4c4ca}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--text);padding:20px}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}button:active{opacity:.6}
+
+/* The page around the phones */
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top h1{font-size:20px}.note{font-size:13px;color:var(--muted);max-width:760px;line-height:1.45}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px}
+.seg button{min-height:40px;padding:0 18px;border-radius:7px;font-size:13px;font-weight:600}.seg [aria-pressed=true]{background:var(--card)}
+.toc{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0}.toc a{color:var(--tint);font-size:13px}
+section{margin-top:32px}section>h2{font-size:18px;margin-bottom:4px}
+.frames{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-top:12px}
+figure{width:377px}figcaption{font-size:13px;font-weight:600;margin-bottom:6px;min-height:34px}figcaption span{display:block;font-weight:400;color:var(--muted)}
+
+/* Phone: 375 pt wide. It grows to its content, so nothing is hidden below a scroll. */
+.phone{--fs:1;width:377px;background:var(--bg);border:1px solid var(--sep);border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;min-height:760px}
+.phone.part{min-height:0;border-radius:16px}
+.status{height:47px;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0;font-size:15px;font-weight:600;flex:none}
+.status i{display:block;width:24px;height:11px;border:1.5px solid currentColor;border-radius:3px;opacity:.6}
+.nav{height:44px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 8px;flex:none}
+.nav button{justify-self:start;min-height:44px;min-width:44px;display:flex;align-items:center;gap:2px;color:var(--tint);font-size:17px}
+.nav b{font-size:17px;font-weight:600}
+.body{padding:16px;display:flex;flex-direction:column;gap:16px;flex:1}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:.5px solid var(--sep);padding:6px 0 26px;flex:none}
+.tabs div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--muted)}.tabs .on{color:var(--tint)}
+
+/* Type: font sizes follow the text size, spacing does not, as in React Native. */
+.large{font-size:calc(34px*var(--fs));font-weight:700}
+.heading{font-size:calc(20px*var(--fs));font-weight:700}
+.headline{font-size:calc(17px*var(--fs));font-weight:600}
+.t{font-size:calc(17px*var(--fs))}
+.label{font-size:calc(15px*var(--fs));font-weight:600}
+.foot{font-size:calc(13px*var(--fs))}
+.cap{font-size:calc(12px*var(--fs))}
+.num{font-size:calc(28px*var(--fs));font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.muted{color:var(--muted)}.accent{color:var(--tint)}.danger{color:var(--danger)}.center{text-align:center}.right{text-align:right}
+p,div,span,button{overflow-wrap:break-word}
+
+/* Components */
+.card{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.list{background:var(--card);border-radius:12px;overflow:hidden}
+.list>*+*{position:relative}.list>*+*::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.row{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 16px;text-align:left}
+.row.tall{min-height:56px}.grow{flex:1;min-width:0}
+.chev{flex:none;color:var(--muted)}.open>.row .chev{transform:rotate(90deg)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;padding:8px 24px;text-align:center;font-size:calc(17px*var(--fs));font-weight:600;background:var(--tintFill);color:#fff}
+.btn.ghost{background:var(--fill);color:var(--text)}.btn.dangerb{background:var(--fill);color:var(--danger)}
+.btn[disabled]{opacity:.5}
+.link{display:flex;align-items:center;min-height:44px;min-width:44px;color:var(--tint);font-size:calc(17px*var(--fs));text-align:left}
+.link.dangerb{color:var(--danger)}.link.mid{justify-content:center;text-align:center;width:100%}
+.sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sh .heading{flex:1}
+.stack{display:flex;flex-direction:column;gap:8px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.input{width:100%;min-height:48px;border-radius:10px;background:var(--fill);padding:12px 16px;font-size:calc(17px*var(--fs))}
+textarea.input{resize:none;line-height:1.3;height:auto}
+.input.bad{box-shadow:inset 0 0 0 1px var(--danger)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:start}
+.big .grid{grid-template-columns:1fr}
+/* "bodyweight" would break inside the word at the largest size, so this one link stops growing at 3.0. */
+.big .split .link{font-size:calc(17px*3)}
+.fields{padding:0 16px 8px;display:flex;flex-direction:column;gap:12px}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:.5px solid var(--sep);padding-top:8px}
+.big .macros{grid-template-columns:1fr}
+.two{display:flex;gap:12px}.two>*{flex:1;min-width:0}.big .two{flex-direction:column}
+.split{display:grid;grid-template-columns:1fr 1fr}
+.split>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.split>div+div{border-left:.5px solid var(--sep);padding-left:12px;margin-left:12px}
+.big .split{grid-template-columns:1fr}.big .split>div+div{border-left:0;border-top:.5px solid var(--sep);padding:8px 0 0;margin:8px 0 0}
+.block{display:flex;flex-direction:column;gap:4px}
+.rule{border-top:.5px solid var(--sep);padding-top:12px;margin-top:4px}
+.bar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;border-radius:4px;background:var(--tintFill)}
+.pic{display:block;border-radius:8px;flex:none}
+.strip{display:flex;flex-wrap:wrap;gap:12px}
+.ph{position:relative;width:72px;height:72px}
+.ph button{position:absolute;top:-12px;right:-12px;width:44px;height:44px;display:grid;place-items:center}
+.ph button span{width:22px;height:22px;border-radius:11px;background:var(--fill);border:1.5px solid var(--card);display:grid;place-items:center;font-size:14px;line-height:1}
+.gone{display:grid;place-items:center;background:var(--fill);border-radius:8px;text-align:center;color:var(--muted);font-size:12px}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--sep);border-top-color:var(--muted);animation:r 1s linear infinite;margin:0 auto}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* Sheet and alert */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:var(--card);border-radius:14px 14px 0 0;padding:28px 24px 44px;display:flex;flex-direction:column;gap:16px;min-height:600px}
+.sheet .push{margin-top:auto;display:flex;flex-direction:column;gap:4px}
+.dim.alertbg{justify-content:center;align-items:center}
+.alert{width:270px;border-radius:14px;background:var(--card);border:.5px solid var(--sep);text-align:center;overflow:hidden}
+.alert div{padding:18px 16px}.alert p{font-size:13px;margin-top:4px}
+.alert footer{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--sep)}
+.alert button{min-height:44px;color:var(--tint);font-size:17px}.alert button+button{border-left:.5px solid var(--sep);color:var(--danger);font-weight:600}
+
+.map{display:flex;justify-content:center;align-items:center;height:250px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Food photo estimates: mockup for approval</h1>
+  <div class="seg" role="group" aria-label="Appearance"><button data-t="dark" aria-pressed="true">Dark</button><button data-t="light" aria-pressed="false">Light</button></div>
+</div>
+<p class="note">Sample data, drawn pictures instead of photos. Nothing here is built yet. Phones are 375 pt wide and as tall as their content; on a real phone the longer ones scroll. To decide: (1) the screens, (2) the notice about sending photos (6), (3) the place of the dashboard section, proposed directly under the week (9), (4) editing a saved meal (7). Also new: foods are shown closed, one line of numbers each, and open to six fields (4).</p>
+<nav class="toc" id="toc"></nav>
+<main id="main"></main>
+
+<script>
+'use strict';
+const fmt = n => n.toLocaleString('en-US');
+
+/* ---------- Sample data. Every total on the page is computed from it. ---------- */
+const food = (name, portion, kcal, p, c, f, est = true) => ({ name, portion, kcal, p, c, f, est });
+const rice = food('Fried rice', '1 plate, about 300 g', 520, 13, 72, 19);
+const chicken = food('Chicken breast', '1 piece, about 150 g', 240, 45, 0, 5);
+const salad = food('Cucumber salad', '1 small bowl', 45, 2, 6, 2);
+const oats = food('Oats with milk and banana', '1 bowl', 390, 15, 62, 9, false);
+const coffee = food('Coffee with milk', '1 cup', 60, 3, 5, 3, false);
+const toast = food('Toast with peanut butter', '2 slices', 310, null, null, null, false);
+const shake = food('Protein shake', '1 scoop with water', 130, 25, 4, 2, false);
+const burger = food('Burger and chips', '1 serving', 1150, 42, 110, 58);
+
+const lunch = [chicken, rice, salad];
+const DAY = [
+  { time: '08:10', items: [toast, coffee], photos: 0 },
+  { time: '12:40', items: lunch, photos: 2 },
+];
+const TARGET = { kcal: 2200, p: 120 };
+const BURNED = { Monday: 540, Tuesday: 380, Wednesday: 320 };
+const weekBurned = Object.values(BURNED).reduce((a, b) => a + b, 0);
+const WEIGHT_KG = 75;
+const roundTo = (v, s) => Math.round(v / s) * s;
+const within = (v, a, b) => Math.min(b, Math.max(a, v));
+const suggested = { kcal: within(roundTo(WEIGHT_KG * 30, 50), 1500, 3500), p: within(roundTo(WEIGHT_KG * 1.6, 5), 50, 200) };
+
+const totals = items => ({
+  kcal: items.reduce((a, i) => a + i.kcal, 0),
+  p: items.reduce((a, i) => a + (i.p ?? 0), 0),
+  c: items.reduce((a, i) => a + (i.c ?? 0), 0),
+  f: items.reduce((a, i) => a + (i.f ?? 0), 0),
+  missing: ['p', 'c', 'f'].filter(k => items.some(i => i[k] === null)),
+  est: items.some(i => i.est),
+});
+const dayItems = DAY.flatMap(m => m.items);
+const names = items => items.map((i, n) => (n ? i.name.toLowerCase() : i.name)).join(', ');
+const g = v => (v === null ? '–' : v + ' g');
+const spokenG = v => (v === null ? 'not known' : v + ' grams');
+const macroLine = i => `<span aria-label="Protein ${spokenG(i.p)}, carbs ${spokenG(i.c)}, fat ${spokenG(i.f)}">Protein ${g(i.p)} · Carbs ${g(i.c)} · Fat ${g(i.f)}</span>`;
+
+/* ---------- Icons (Ionicons shapes) ---------- */
+const svg = (p, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  bar: '<path d="M2 12h2M20 12h2M5 8v8M8 6v12M16 6v12M19 8v8M8 12h8"/>',
+  food: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M18 3c-2 1-3.5 4-3.5 8H18v10"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+};
+const chev = `<span class="chev">${svg('<path d="M9 5l7 7-7 7"/>', 18)}</span>`;
+
+/* A drawn plate stands in for a meal photo. */
+function pic(seed, size = 72) {
+  const c = [['#d9b45b', '#b9774a', '#6fa05a'], ['#c98d55', '#e3cf8f', '#7c9a55'], ['#e0c27d', '#a8603f', '#8fae6a'], ['#cdb184', '#9c5b4b', '#5d8f66']][seed % 4];
+  return `<svg class="pic" width="${size}" height="${size}" viewBox="0 0 72 72" role="img" aria-label="Meal photo ${seed + 1}">
+  <rect width="72" height="72" fill="#4a3f38"/><circle cx="36" cy="36" r="30" fill="#e9e6df"/><circle cx="36" cy="36" r="22" fill="#f6f4ef"/>
+  <path d="M20 34c2-12 20-14 22-3s-8 15-16 12-7-5-6-9z" fill="${c[0]}"/><ellipse cx="45" cy="42" rx="11" ry="8" transform="rotate(${seed * 34} 45 42)" fill="${c[1]}"/><circle cx="44" cy="25" r="6" fill="${c[2]}"/></svg>`;
+}
+
+/* ---------- Components ---------- */
+const btn = (title, kind = '', extra = '') => `<button class="btn ${kind}" ${extra}>${title}</button>`;
+const link = (title, cls = '') => `<button class="link ${cls}">${title}</button>`;
+const sh = (title, action) => `<div class="sh"><div class="heading" role="heading">${title}</div>${action ? link(action) : ''}</div>`;
+const card = inner => `<div class="card">${inner}</div>`;
+const list = rows => `<div class="list">${rows.join('')}</div>`;
+const navRow = (title, value, big) => `<button class="row"><span class="grow t">${title}${big && value ? `<br><span class="muted">${value}</span>` : ''}</span>${!big && value ? `<span class="t muted right">${value}</span>` : ''}${chev}</button>`;
+const field = (label, value, { error, placeholder = '', area, keys = 'decimal' } = {}) =>
+  `<label class="field">${label ? `<span class="label muted">${label}</span>` : ''}${area
+    ? `<textarea class="input" rows="2" placeholder="${placeholder}">${value}</textarea>`
+    : `<input class="input ${error ? 'bad' : ''}" inputmode="${keys}" value="${value}" placeholder="${placeholder}">`}${error ? `<span class="cap danger">${error}</span>` : ''}</label>`;
+
+/* At large text a long field value wraps: an input shows one line, so the mockup draws it as growing text. */
+const textValue = (label, value) => `<div class="field"><span class="label muted">${label}</span><div class="input">${value}</div></div>`;
+
+function foodRow(i, { open, error = {}, big, blank, editable = true } = {}) {
+  const head = `<button class="row tall" aria-expanded="${!!open}">
+    <span class="grow">
+      <span class="t">${blank ? 'New food' : i.name}</span>
+      ${blank ? '' : `<br><span class="foot muted">${i.portion}</span>
+      <br><span class="t">${error.kcal ? '–' : fmt(i.kcal)} kcal</span>${i.est && !error.kcal ? ' <span class="foot muted">estimated</span>' : ''}
+      <br><span class="foot muted">${macroLine(i)}</span>`}
+      ${!open && (error.name || error.kcal) ? `<br><span class="cap danger">${error.name || error.kcal}</span>` : ''}
+    </span>${editable ? chev : ''}</button>`;
+  if (!open) return `<div>${head}</div>`;
+  const v = k => (blank || i[k] === null ? '' : i[k]);
+  const text = (label, value, opts) => (big && value ? textValue(label, value) : field(label, value, { ...opts, keys: 'text' }));
+  return `<div class="open">${head}<div class="fields">
+    ${text('Name', blank ? '' : i.name, { error: error.name, placeholder: 'Required' })}
+    ${text('Portion', blank ? '' : i.portion, { placeholder: 'Optional' })}
+    <div class="grid">
+      ${field('Calories (kcal)', error.kcal ? '' : v('kcal'), { error: error.kcal, placeholder: 'Required' })}
+      ${field('Protein (g)', v('p'), { placeholder: 'Not known' })}
+      ${field('Carbs (g)', v('c'), { placeholder: 'Not known' })}
+      ${field('Fat (g)', v('f'), { placeholder: 'Not known' })}
+    </div>
+    ${link('Remove food', 'dangerb')}</div></div>`;
+}
+const addFoodRow = `<button class="row"><span class="t accent">Add food</span></button>`;
+
+function totalCard(title, items, { big, spokenTitle } = {}) {
+  const t = totals(items);
+  const note = { p: 'protein', c: 'carbs', f: 'fat' };
+  const cell = (k, label) => `<div><div class="foot muted">${label}</div><div class="headline">${t[k]} g</div></div>`;
+  return card(`<div class="foot muted">${title}</div>
+    <div><span class="num">${fmt(t.kcal)} kcal</span> ${t.est ? '<span class="foot muted">estimated</span>' : ''}</div>
+    <div class="macros">${cell('p', 'Protein')}${cell('c', 'Carbs')}${cell('f', 'Fat')}</div>
+    ${t.missing.length ? `<div class="foot muted">Some foods have no ${t.missing.length === 1 ? note[t.missing[0]] : 'protein, carbs or fat'} value.</div>` : ''}`);
+}
+
+function mealRow(m, i) {
+  const t = totals(m.items);
+  return `<button class="row tall">${m.photos ? pic(i, 56) : `<span class="pic gone" style="width:56px;height:56px">${svg(ICON.food)}</span>`}
+    <span class="grow"><span class="t">${names(m.items)}</span><br><span class="foot muted">${m.time} · ${t.missing.includes('p') ? 'at least ' : ''}${t.p} g protein</span></span>
+    <span class="right" style="flex:none"><span class="t">${fmt(t.kcal)} kcal</span>${t.est ? '<br><span class="foot muted">estimated</span>' : ''}</span>${chev}</button>`;
+}
+
+/* ---------- Dashboard section ---------- */
+function burnedColumn(state) {
+  const body = {
+    ok: `<div class="num">${BURNED.Wednesday} kcal</div><div class="foot muted">approximate</div>`,
+    none: `<div class="num">0 kcal</div>`,
+    some: `<div class="num">${BURNED.Wednesday} kcal</div><div class="foot muted">Some workouts are not counted</div>`,
+    weight: `${link('Add your bodyweight')}`,
+  }[state];
+  return `<div><div class="foot muted">Burned in workouts</div>${body}</div>`;
+}
+function measure({ label, unit, eaten, target, est, note }) {
+  const amount = `${fmt(eaten)} ${unit}`;
+  if (!target) return `<div class="block"><div class="foot muted">${label}</div><div><span class="num">${amount}</span> ${est ? '<span class="foot muted">estimated</span>' : ''}</div>${note ? `<div class="foot muted">${note}</div>` : ''}</div>`;
+  const over = eaten - target;
+  return `<div class="block"><div class="foot muted">${label}</div>
+    <div><span class="num">${amount}</span> ${est ? '<span class="foot muted">estimated</span>' : ''}</div>
+    <div class="foot muted">of ${fmt(target)} ${unit}</div>
+    <div class="bar" role="img" aria-label="${fmt(eaten)} of ${fmt(target)} ${unit}"><i style="width:${Math.min(1, eaten / target) * 100}%"></i></div>
+    <div class="label">${over > 0 ? `${fmt(over)} ${unit} over` : over === 0 ? 'Target reached' : `${fmt(-over)} ${unit} left`}</div>
+    ${note ? `<div class="foot muted">${note}</div>` : ''}</div>`;
+}
+function foodSection({ items = dayItems, target = TARGET, burned = 'ok', loading } = {}) {
+  if (loading) return `<div class="stack">${sh('Food today')}${card('<div class="t muted">Loading…</div>')}</div>`;
+  const t = totals(items);
+  const empty = items.length === 0;
+  const left = empty
+    ? `<div><div class="foot muted">Eaten</div><div class="t">No meals yet today</div></div>`
+    : `<div>${measure({ label: 'Eaten', unit: 'kcal', eaten: t.kcal, target: target.kcal, est: t.est })}</div>`;
+  const protein = empty ? '' : `<div class="rule">${measure({ label: 'Protein', unit: 'g', eaten: t.p, target: target.p, est: t.est, note: t.missing.includes('p') ? 'Some foods have no protein value' : '' })}</div>`;
+  return `<div class="stack">${sh('Food today', empty ? '' : 'Add meal')}
+    ${card(`<div class="split">${left}${burnedColumn(burned)}</div>${protein}
+    ${empty ? btn('Add meal', 'ghost') : ''}
+    ${!target.kcal && !target.p ? `<div class="rule" style="padding-top:0;margin-bottom:-8px">${link('Set targets')}</div>` : ''}`)}</div>`;
+}
+
+/* ---------- Screens ---------- */
+const status = '<div class="status"><span>9:41</span><i></i></div>';
+const tabs = on => `<div class="tabs">${[['Dashboard', ICON.grid], ['Gym', ICON.bar], ['Food', ICON.food], ['Settings', ICON.gear]].map(([n, i]) => `<div class="${n === on ? 'on' : ''}">${svg(i)}${n}</div>`).join('')}</div>`;
+const header = (title, back = 'Food') => `<div class="nav"><button>${svg('<path d="M15 4l-8 8 8 8"/>')}${back}</button><b>${title}</b><span></span></div>`;
+function screen({ title, tab = 'Food', body, overlay = '', back }) {
+  return `${status}${title ? header(title, back) : ''}<div class="body">${body}</div>${tabs(tab)}${overlay}`;
+}
+
+const foodTitle = sub => `<div><div class="large" role="heading">Food</div><div class="t muted">${sub}</div></div>`;
+const targetsValue = `${fmt(TARGET.kcal)} kcal · ${TARGET.p} g`;
+
+function foodHome(state) {
+  if (state === 'loading') return screen({ body: `${foodTitle('Loading…')}${btn('Add meal')}${card('<div class="t muted">Loading…</div>')}${list([navRow('Targets')])}` });
+  if (state === 'empty') return screen({ body: `${foodTitle('No meals yet today.')}${btn('Add meal')}${list([navRow('Targets', 'Not set')])}` });
+  return screen({ body: `${foodTitle(`${DAY.length} meals today`)}
+    ${totalCard('Today', dayItems)}
+    ${btn('Add meal')}
+    <div class="stack">${sh('Meals today')}${list(DAY.map(mealRow))}</div>
+    ${list([navRow('Targets', targetsValue)])}` });
+}
+
+/* Add meal: the photos, the note and what is below them. */
+function photos(count, removable = true, busy = false) {
+  const thumbs = Array.from({ length: count }, (_, i) => `<div class="ph">${pic(i)}${removable && !busy ? `<button aria-label="Remove photo ${i + 1}"><span>×</span></button>` : ''}</div>`).join('');
+  const add = count >= 4 ? `<div class="foot muted">4 of 4 photos</div>`
+    : `<div class="two">${btn('Camera', 'ghost', busy ? 'disabled' : '')}${btn('Library', 'ghost', busy ? 'disabled' : '')}</div>`;
+  return card(`<div class="label">Photos</div>${count ? `<div class="strip" style="padding-top:6px">${thumbs}</div>` : '<div class="foot muted">Up to 4: the meal from another angle, or a label.</div>'}${removable ? add : ''}`);
+}
+const NOTE = 'Cooked in two spoons of oil';
+const noteField = value => field('Note (optional)', value, { area: true, placeholder: 'For example: cooked in two spoons of oil', keys: 'text' });
+const blankForm = (note = '') => `<div class="stack">${sh('Foods')}${list([foodRow(null, { open: true, blank: true }), addFoodRow])}</div>${btn('Save')}`;
+
+function addMeal(kind) {
+  const b = {
+    empty: `${photos(0)}${noteField('')}<div class="stack">${btn('Estimate', '', 'disabled')}<div class="foot muted center">Add a photo to get an estimate.</div>${link('Enter it myself', 'mid')}</div>`,
+    one: `${photos(1)}${noteField('')}<div class="stack">${btn('Estimate')}${link('Enter it myself', 'mid')}</div>`,
+    four: `${photos(4)}${noteField(NOTE)}<div class="stack">${btn('Estimate')}${link('Enter it myself', 'mid')}</div>`,
+    denied: `${photos(0)}${card('<div class="t">Camera access is off. Turn it on in Settings, or choose a photo instead.</div>' + link('Open Settings'))}${noteField('')}<div class="stack">${btn('Estimate', '', 'disabled')}${link('Enter it myself', 'mid')}</div>`,
+    typing: `${photos(0)}${noteField('')}${blankForm()}`,
+    busy: `${photos(2, true, true)}${noteField(NOTE).replace('<textarea ', '<textarea readonly style="opacity:.5" ')}${card(`<div class="spin"></div><div class="headline center" aria-live="polite">Estimating…</div><div class="foot muted center">This can take 15 seconds or more.</div>${btn('Cancel', 'ghost')}`)}`,
+  }[kind];
+  return screen({ title: 'Add meal', body: b });
+}
+
+/* Result: the estimate fills the form. Nothing is saved until Save. */
+const edited = { ...chicken, kcal: 280, est: false };
+const riceItems = [edited, rice, salad];
+function result({ variant = 'open', big = false } = {}) {
+  const items = variant === 'typed' ? [...riceItems, null] : riceItems;
+  const rows = items.map((i, n) => {
+    if (i === null) return foodRow(null, { open: true, blank: true, big });
+    if (variant === 'error' && n === 2) return foodRow(i, { open: true, big, error: { kcal: 'Enter calories from 0 to 10,000.' } });
+    return foodRow(i, { open: variant === 'open' && n === 1, big });
+  });
+  return `${photos(2)}${big ? textValue('Note (optional)', NOTE) : noteField(NOTE)}
+    <div class="stack">${sh('Foods')}<div class="foot muted">Estimated from your photos. Check the foods before you save.</div>${list([...rows, addFoodRow])}</div>
+    ${totalCard('Meal total', variant === 'error' ? riceItems.slice(0, 2) : riceItems, { big })}
+    <div class="stack">${btn('Save')}${btn('Estimate again', 'ghost')}</div>`;
+}
+const resultScreen = opts => screen({ title: 'Add meal', body: result(opts) });
+
+const alertBox = (title, text, action) => `<div class="dim alertbg"><div class="alert" role="alertdialog"><div><b class="headline">${title}</b><p>${text}</p></div><footer><button>Cancel</button><button>${action}</button></footer></div></div>`;
+const alertOver = (base, title, text, action) => base + alertBox(title, text, action);
+
+/* Failures: the texts of spec section 7, word for word. */
+function failure(message, { offline } = {}) {
+  return screen({ title: 'Add meal', body: `${photos(2)}${noteField(NOTE)}
+    ${card(`<div class="t" role="alert">${message}</div>`)}
+    ${btn('Estimate', 'ghost', offline ? 'disabled' : '')}
+    ${blankForm()}` });
+}
+
+/* The notice before the first estimate: spec section 9, word for word. */
+const NOTICE_TITLE = 'Photos are sent to DeepSeek';
+const NOTICE = 'To estimate a meal, its photos and your note are sent to DeepSeek, an AI provider in China. Location data is removed first. Avoid photos that show people or documents. The results are estimates and can be wrong.';
+const noticeScreen = () => addMeal('four') + `<div class="dim"><div class="sheet" role="dialog" aria-label="${NOTICE_TITLE}">
+  <div class="title" style="font-size:28px;font-weight:700">${NOTICE_TITLE}</div><div class="t">${NOTICE}</div>
+  <div class="push">${btn('Agree and estimate')}${link('Enter it myself', 'mid')}</div></div></div>`;
+
+/* Saved meal */
+const saved = [rice, chicken, salad];
+function mealDetail(state) {
+  const typed = state === 'typed';
+  const items = typed ? DAY[0].items : saved;
+  const pics = typed ? '' : state === 'gone'
+    ? `<div class="two">${[0, 1].map(() => '<div class="gone" style="height:150px">Photo not available</div>').join('')}</div>`
+    : `<div class="two" style="flex-direction:row">${[0, 1].map(i => `<div>${pic(i, 165)}</div>`).join('')}</div>`;
+  const rows = items.map(i => `<div>${foodRow(i, { editable: false }).replace(/<\/?button[^>]*>/g, m => (m.startsWith('</') ? '</div>' : '<div class="row">'))}</div>`);
+  return screen({ title: 'Meal', body: `<div class="t muted">Today, ${typed ? DAY[0].time : DAY[1].time}</div>${pics}
+    ${typed ? '' : `<div class="foot muted">Note: ${NOTE}</div>`}
+    ${totalCard('Meal total', items)}
+    <div class="stack">${sh('Foods')}${list(rows)}</div>
+    <div class="stack">${btn('Edit', 'ghost')}${btn('Delete', 'dangerb')}</div>` });
+}
+function mealEdit() {
+  return screen({ title: 'Edit meal', back: 'Meal', body: `${photos(2, false)}${noteField(NOTE)}
+    <div class="stack">${sh('Foods')}${list([foodRow(rice, { open: true }), foodRow(chicken), foodRow(salad), addFoodRow])}</div>
+    ${totalCard('Meal total', saved)}${btn('Save')}` });
+}
+
+/* Targets */
+function targets(kind) {
+  const consented = kind !== 'noConsent';
+  const values = { saved: [TARGET.kcal, TARGET.p], suggest: [suggested.kcal, suggested.p], noWeight: ['', ''], bad: [700, 120], noConsent: ['', ''] }[kind];
+  return screen({ title: 'Targets', body: `
+    ${card(`${field('Daily calories (kcal)', values[0], { placeholder: 'Optional', error: kind === 'bad' ? 'Daily calories must be between 800 and 10,000.' : '' })}
+      ${field('Daily protein (g)', values[1], { placeholder: 'Optional' })}
+      ${kind === 'noWeight'
+        ? `${link('Add your bodyweight to get a suggestion')}`
+        : `${btn('Suggest from my weight', 'ghost')}<div class="foot muted">A rough starting point for keeping your weight. Not medical advice.</div>`}
+      ${kind === 'suggest' ? '<div class="foot muted" aria-live="polite">Suggested, not saved yet.</div>' : ''}`)}
+    ${btn('Save')}
+    <div class="stack">${sh('Photo estimates')}
+    ${card(`<div class="headline">${NOTICE_TITLE}</div><div class="foot muted">${NOTICE}</div>
+      ${consented ? link('Withdraw consent', 'dangerb') : '<div class="foot">You have not agreed. You are asked before your next estimate.</div>'}`)}</div>` });
+}
+
+/* Dashboard */
+function weekCard() {
+  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  return card(`<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px">${days.map((d, i) => `<div><div class="cap ${i === 2 ? '' : 'muted'}">${d}</div>
+    <div style="width:34px;height:34px;border-radius:17px;margin:6px auto 0;display:grid;place-items:center;font-size:15px;background:var(--${i < 3 ? 'tintFill' : 'fill'});color:${i < 3 ? '#fff' : 'var(--text)'};${i === 2 ? 'outline:2px solid var(--tint);outline-offset:2px' : ''}">${28 + i > 31 ? 28 + i - 31 : 28 + i}</div></div>`).join('')}</div>
+    <div class="rule" style="padding-top:8px"><div class="headline">Today</div><div class="foot muted">Back and biceps · 12 sets · 38 min</div></div>`);
+}
+function dashboard() {
+  return screen({ tab: 'Dashboard', body: `
+    <div class="foot muted">WEDNESDAY 30 DECEMBER</div><div class="large" style="margin-top:-8px">Summary</div>
+    ${weekCard()}
+    ${foodSection()}
+    <div class="two">${card(`<div class="foot muted">Burned this week</div><div class="num">${fmt(weekBurned)} kcal</div><div class="foot muted">approximate</div>`)}
+      ${card('<div class="foot muted">Working sets</div><div class="num">46</div><div class="foot muted">this week</div>')}</div>
+    ${btn('Start workout')}
+    <div class="stack">${sh('Muscles')}${card('<div class="map foot">3D muscle map, unchanged</div>')}</div>
+    <div class="stack">${sh('Records')}${card('<div class="t muted">Records, unchanged</div>')}</div>` });
+}
+
+/* ---------- Gallery ---------- */
+const phone = (title, sub, inner, { big, part } = {}) =>
+  `<figure><figcaption>${title}<span>${sub || ''}</span></figcaption><div class="phone ${big ? 'big' : ''} ${part ? 'part' : ''}" ${big ? 'style="--fs:3.571"' : ''}>${inner}</div></figure>`;
+const partBody = inner => `<div class="body">${inner}</div>`;
+const section = (title, sub, inner, { part, ...o } = {}) => phone(title, sub, partBody(inner), { part: true, ...o });
+
+const SECTIONS = [
+  ['Food tab', 'Today\'s total on top, then the meals. A meal has no name of its own: the row is titled by its foods, with the time below.', [
+    phone('A mixed day', 'An estimated meal, and a typed one without photo or protein', foodHome('full')),
+    phone('Nothing yet', '', foodHome('empty')),
+    phone('Loading', 'Never zeros while loading', foodHome('loading')),
+  ]],
+  ['Add meal', 'A pushed screen. Camera and Library are separate buttons; at large text they stack.', [
+    phone('Start', 'Estimate is off without a photo', addMeal('empty')),
+    phone('One photo', '', addMeal('one')),
+    phone('Four photos and a note', 'No more can be added', addMeal('four')),
+    phone('Camera refused', 'The library stays usable', addMeal('denied')),
+    phone('Enter it myself', 'The same form, one empty food open', addMeal('typing')),
+  ]],
+  ['Estimating', 'No progress bar or percentage: the time is not known.', [
+    phone('Waiting', 'Photos and note stay in view but cannot be changed; Cancel keeps them', addMeal('busy')),
+  ]],
+  ['Result', 'Each food is closed to one summary and opens to its six fields. "Estimated" goes away once a number is changed (here: chicken).', [
+    phone('One food open', 'Fried rice', resultScreen({ variant: 'open' })),
+    phone('A problem on Save', 'The food concerned opens at the field and is not in the total', resultScreen({ variant: 'error' })),
+    phone('Add food', 'A new food starts open and empty; it is not in the total until it has calories', resultScreen({ variant: 'typed' })),
+    phone('Estimate again', 'Asks before it replaces foods', alertOver(resultScreen({ variant: 'closed' }), 'Replace these foods?', 'The new estimate replaces the foods in this meal, with your changes.', 'Replace')),
+    phone('Leaving without saving', '', alertOver(resultScreen({ variant: 'closed' }), 'Discard this meal?', 'It has not been saved.', 'Discard')),
+  ]],
+  ['Result at the largest text size', 'iOS accessibility size 5 (font scale 3.571). Above 1.3 the number fields and totals stack to one column. The phone scrolls. The header and tab bar are drawn at their normal size.', [
+    phone('Foods closed', '', resultScreen({ variant: 'closed', big: true }), { big: true }),
+    phone('One food open', '', resultScreen({ variant: 'open', big: true }), { big: true }),
+  ]],
+  ['Failure and offline', 'Photos and note stay, and typing is open below. Each message is from the design document.', [
+    phone('Photos rejected', 'invalid_request', failure('These photos could not be used. Try another photo.')),
+    phone('Signed out', 'unauthorized', failure('Sign in again to get an estimate.')),
+    phone('No food found', 'no_food', failure('No food was found in the photo. Try another photo or enter it yourself.')),
+    phone('Daily limit', 'limit_reached', failure('You have used today\'s estimates. You can still enter meals yourself.')),
+    phone('Did not work', 'unavailable', failure('The estimate did not work. Try again or enter it yourself.')),
+    phone('Offline', 'Estimate is off', failure('You are offline. Enter the numbers yourself.', { offline: true })),
+  ]],
+  ['Notice before the first estimate', 'A sheet, shown once. "Enter it myself" sends nothing. Swiping the sheet down sends nothing either.', [
+    phone('Title, text and buttons as they will appear', '', noticeScreen()),
+  ]],
+  ['Saved meal', 'Tapping a meal row opens it. Editing changes the note and the foods; photos cannot be changed and there is no estimate.', [
+    phone('Meal', '', mealDetail('full')),
+    phone('Typed meal', 'No photo and no note. Unknown nutrients show a dash, read aloud as "not known"', mealDetail('typed')),
+    phone('Photo not available', 'Its upload failed on another phone', mealDetail('gone')),
+    phone('Edit', 'The one addition to the approved design', mealEdit()),
+    phone('Delete', 'Says that the photos go too', alertOver(mealDetail('full'), 'Delete this meal?', 'The meal and its photos are deleted.', 'Delete')),
+  ]],
+  ['Targets', `Opened from the Food tab or the dashboard. Suggestion for ${WEIGHT_KG} kg: ${fmt(suggested.kcal)} kcal and ${suggested.p} g.`, [
+    phone('Saved targets', 'Consent given: it can be read and withdrawn', targets('saved')),
+    phone('Suggestion filled in', 'Not saved by itself', targets('suggest')),
+    phone('No bodyweight', 'Link to Body stats instead of the button', targets('noWeight')),
+    phone('Refused value', 'Under 800 kcal', targets('bad')),
+    phone('No consent', 'Never given, or withdrawn', targets('noConsent')),
+  ]],
+  ['Dashboard section', 'Proposed order 15: under the week, above the gym numbers. The gym card "Calories" becomes "Burned this week". Burned calories are never subtracted from what was eaten.', [
+    phone('The whole Summary', 'Burned today (in the section) and this week (below)', dashboard()),
+    section('Loading', '', foodSection({ loading: true })),
+    section('Both targets', '', foodSection({ items: [oats, coffee, ...lunch] })),
+    section('Calorie target only', '', foodSection({ items: [oats, coffee, ...lunch], target: { kcal: TARGET.kcal } })),
+    section('Protein target only', '', foodSection({ items: [oats, coffee, ...lunch], target: { p: TARGET.p } })),
+    section('No targets', '', foodSection({ target: {} })),
+    section('No meals today', 'No workout either: a known 0', foodSection({ items: [], burned: 'none' })),
+    section('A food without protein', '', foodSection()),
+    section('No estimated food', 'The word "estimated" is left out', foodSection({ items: [oats, coffee, shake] })),
+    section('Over the calorie and protein target', 'Written out; the colour does not change', foodSection({ items: [oats, coffee, ...lunch, burger, shake] })),
+    section('Burned: add your bodyweight', 'No workout can be estimated', foodSection({ burned: 'weight' })),
+    section('Burned: some not counted', '', foodSection({ burned: 'some' })),
+  ]],
+  ['Dashboard section at the largest text size', 'Font scale 3.571. The two columns stack. "Add your bodyweight" stops growing at 3.0, so the word is not broken.', [
+    section('Both targets', '', foodSection(), { big: true }),
+    section('Nothing yet, bodyweight missing', '', foodSection({ items: [], burned: 'weight' }), { big: true }),
+    section('Over target', '', foodSection({ items: [oats, coffee, ...lunch, burger, shake] }), { big: true }),
+  ]],
+];
+/* The two large-text groups belong to screens 4 and 9. */
+const IDS = ['1', '2', '3', '4', '4-large', '5', '6', '7', '8', '9', '9-large'];
+
+const params = new URLSearchParams(location.search);
+const only = params.get('s');
+document.getElementById('toc').innerHTML = SECTIONS.map(([t], i) => `<a href="#s${IDS[i]}">${IDS[i]}. ${t}</a>`).join('');
+document.getElementById('main').innerHTML = SECTIONS.map(([title, sub, frames], i) => (only && only !== IDS[i] ? '' :
+  `<section id="s${IDS[i]}"><h2>${IDS[i]}. ${title}</h2><p class="note">${sub}</p><div class="frames">${frames.join('')}</div></section>`)).join('');
+
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+};
+document.querySelectorAll('[data-t]').forEach(b => (b.onclick = () => setTheme(b.dataset.t)));
+setTheme(params.get('theme') === 'light' ? 'light' : 'dark');
+
+/* ?check writes layout problems into the page: text wider than its box, and controls under 44 pt. */
+if (params.has('check')) {
+  const problems = [];
+  document.querySelectorAll('.phone *').forEach(el => {
+    if (el.closest('svg')) return;
+    const where = () => `${el.closest('section').id} "${el.closest('figure').querySelector('figcaption').firstChild.textContent}" ${el.tagName}.${el.className} "${(el.textContent || el.value || '').trim().slice(0, 40)}"`;
+    if (el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !el.matches('.ph, .ph button')) problems.push(`overflow ${el.scrollWidth}>${el.clientWidth} ${where()}`);
+    if (el.matches('button, input, textarea')) {
+      const r = el.getBoundingClientRect();
+      if (r.height < 43.5 || r.width < 43.5) problems.push(`small ${Math.round(r.width)}x${Math.round(r.height)} ${where()}`);
+    }
+  });
+  const out = document.createElement('pre');
+  out.id = 'report';
+  out.textContent = `HEIGHT ${document.documentElement.scrollHeight} PROBLEMS ${problems.length}\n${problems.join('\n')}`;
+  document.body.append(out);
+}
+</script>
+</body>
+</html>

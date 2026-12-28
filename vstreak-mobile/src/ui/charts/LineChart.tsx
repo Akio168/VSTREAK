@@ -2,7 +2,7 @@ import Svg, { Circle, Polyline } from 'react-native-svg';
 import { ChartFrame, PLOT_HEIGHT } from '@/ui/charts/ChartFrame';
 import { extremes, scalePoints, type ChartPoint } from '@/ui/charts/points';
 import { Text } from '@/ui/Text';
-import { theme } from '@/ui/theme';
+import { useTheme } from '@/ui/theme';
 
 const PAD = 6;
 
@@ -17,6 +17,7 @@ export function LineChart({
   summary: string;
   emptyText: string;
 }) {
+  const { colors } = useTheme();
   if (points.length < 2) return <Text tone="muted">{emptyText}</Text>;
   const place = (width: number) => scalePoints(points, width, PLOT_HEIGHT, PAD);
   const { high, low } = extremes(points);
@@ -32,7 +33,7 @@ export function LineChart({
               testID="chart-line"
               points={at.map((p) => `${p.x},${p.y}`).join(' ')}
               fill="none"
-              stroke={theme.colors.accent}
+              stroke={colors.tint}
               strokeWidth={2}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -43,8 +44,8 @@ export function LineChart({
                 cx={at[i].x}
                 cy={at[i].y}
                 r={4}
-                fill={theme.colors.accent}
-                stroke={theme.colors.chartSurface}
+                fill={colors.tint}
+                stroke={colors.card}
                 strokeWidth={2}
               />
             ))}

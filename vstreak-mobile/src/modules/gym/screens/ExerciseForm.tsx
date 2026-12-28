@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { cycleRegionLevel, regionLabel, selectionFromRegions, type RegionLevel, type RegionSelection } from '@/modules/gym/customExercise';
 import { useCustomExercise } from '@/modules/gym/hooks/useCustomExercise';
@@ -12,7 +12,7 @@ import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { theme } from '@/ui/theme';
+import { createStyles, theme } from '@/ui/theme';
 
 const EQUIPMENT_CHOICES: [Equipment, string][] = [
   ['free_weight', 'Free weight'],
@@ -28,6 +28,7 @@ const KIND_CHOICES: [ExerciseKind, string][] = [
 const LEVEL_LABEL: Record<RegionLevel, string> = { main: 'Main', light: 'Light', medium: 'Medium', strong: 'Strong' };
 
 function Chip({ label, selected, disabled, onPress }: { label: string; selected: boolean; disabled?: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,12 +37,15 @@ function Chip({ label, selected, disabled, onPress }: { label: string; selected:
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected, disabled && styles.chipDisabled]}
     >
-      <Text variant="label">{label}</Text>
+      <Text variant="label" tone={selected ? 'onTint' : 'default'}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
 export function ExerciseForm() {
+  const styles = useStyles();
   const { exerciseId } = useLocalSearchParams<{ exerciseId?: string }>();
   const router = useRouter();
   const { data: exercises } = useExercises();
@@ -158,18 +162,16 @@ export function ExerciseForm() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createStyles(({ colors }) => ({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
   chip: {
     minHeight: 44,
     paddingHorizontal: theme.spacing.md,
     borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: colors.fill,
     justifyContent: 'center',
   },
-  chipSelected: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
+  chipSelected: { backgroundColor: colors.tintFill },
   chipDisabled: { opacity: 0.6 },
   regionRow: {
     minHeight: 44,
@@ -178,6 +180,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: theme.spacing.md,
     borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: colors.card,
   },
-});
+}));

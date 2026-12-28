@@ -176,3 +176,50 @@ describe('archive', () => {
     expect(client.getQueryData<Exercise[]>(gymKeys.exercises('u1'))![1].archived).toBe(true);
   });
 });
+
+describe('region map', () => {
+  const loaded = { bench: [{ region: 'chest', weight: 1 }] };
+  const key = gymKeys.regionMap('u1');
+
+  test('create adds the new exercise to a loaded map', async () => {
+    const { wrapper, client } = setup([builtIn]);
+    client.setQueryData(key, loaded);
+    const { result } = await renderHook(() => useCustomExercise({ now: () => NOW }), { wrapper });
+    let outcome: ReturnType<typeof result.current.create> | undefined;
+    await act(async () => {
+      outcome = result.current.create({ name: 'New', equipment: 'cable', kind: 'weighted', selection: { triceps: 'light', lats: 'main' } });
+      await flush();
+    });
+    const id = (outcome as { id: string }).id;
+    expect(client.getQueryData(key)).toEqual({
+      ...loaded,
+      [id]: [{ region: 'lats', weight: 1 }, { region: 'triceps', weight: 0.3 }],
+    });
+  });
+
+  test('update replaces the exercise in a loaded map', async () => {
+    const { wrapper, client } = setup([builtIn, mine], [{ region: 'lats', weight: 1 }]);
+    client.setQueryData(key, { ...loaded, mine: [{ region: 'lats', weight: 1 }] });
+    const { result } = await renderHook(() => useCustomExercise({ now: () => NOW }), { wrapper });
+    await act(async () => {
+      result.current.update('mine', { name: 'Cable pullover', equipment: 'cable', selection: { biceps: 'main' } });
+      await flush();
+    });
+    expect(client.getQueryData(key)).toEqual({ ...loaded, mine: [{ region: 'biceps', weight: 1 }] });
+  });
+
+  test('neither create nor update makes a map that was not loaded', async () => {
+    const { wrapper, client } = setup([builtIn, mine], [{ region: 'lats', weight: 1 }]);
+    const { result } = await renderHook(() => useCustomExercise({ now: () => NOW }), { wrapper });
+    let outcomes: unknown[] = [];
+    await act(async () => {
+      outcomes = [
+        result.current.create({ name: 'New', equipment: 'cable', kind: 'weighted', selection: { lats: 'main' } }),
+        result.current.update('mine', { name: 'Cable pullover', equipment: 'cable', selection: { biceps: 'main' } }),
+      ];
+      await flush();
+    });
+    expect(outcomes).toMatchObject([{ ok: true }, { ok: true }]);
+    expect(client.getQueryData(key)).toBeUndefined();
+  });
+});

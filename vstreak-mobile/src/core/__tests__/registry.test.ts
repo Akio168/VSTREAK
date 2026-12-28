@@ -16,13 +16,36 @@ test('tabs are sorted by tabOrder', () => {
   expect(r.tabs().map((m) => m.id)).toEqual(['a', 'b']);
 });
 
-test('widgets include only modules with a widget, sorted by widgetOrder', () => {
+const widget = (id: string, order: number) => ({ id, order, title: id, Component: Widget });
+
+test('widgets of all modules are mixed by order, then id', () => {
   const r = createRegistry([
-    base({ id: 'a', route: 'a', DashboardWidget: Widget, widgetOrder: 2 }),
+    base({ id: 'a', route: 'a', widgets: [widget('a-late', 30), widget('a-first', 10)] }),
     base({ id: 'b', route: 'b' }),
-    base({ id: 'c', route: 'c', DashboardWidget: Widget, widgetOrder: 1 }),
+    base({ id: 'c', route: 'c', widgets: [widget('c-middle', 20), widget('b-tie', 30)] }),
   ]);
-  expect(r.widgets().map((m) => m.id)).toEqual(['c', 'a']);
+  expect(r.widgets().map((w) => w.id)).toEqual(['a-first', 'c-middle', 'a-late', 'b-tie']);
+});
+
+test('rejects duplicate widget ids, also across modules', () => {
+  expect(() =>
+    createRegistry([
+      base({ id: 'a', route: 'a', widgets: [widget('x', 1)] }),
+      base({ id: 'b', route: 'b', widgets: [widget('x', 2)] }),
+    ]),
+  ).toThrow('Duplicate widget id: x');
+});
+
+test('credits joins the entries of all modules in tab order', () => {
+  const first = { text: 'First', url: 'https://first.example' };
+  const second = { text: 'Second', url: 'https://second.example' };
+  const third = { text: 'Third', url: 'https://third.example' };
+  const r = createRegistry([
+    base({ id: 'b', route: 'b', tabOrder: 2, credits: [third] }),
+    base({ id: 'c', route: 'c', tabOrder: 3 }),
+    base({ id: 'a', route: 'a', tabOrder: 1, credits: [first, second] }),
+  ]);
+  expect(r.credits()).toEqual([first, second, third]);
 });
 
 test('rejects duplicate ids', () => {
@@ -41,4 +64,18 @@ test('an empty registry is valid', () => {
   const r = createRegistry([]);
   expect(r.tabs()).toEqual([]);
   expect(r.widgets()).toEqual([]);
+  expect(r.credits()).toEqual([]);
+});
+
+test('hands out the module that supplies today\'s burned calories', () => {
+  const BurnedToday = () => null;
+  expect(createRegistry([base({ id: 'a', route: 'a' }), base({ id: 'b', route: 'b', BurnedToday })]).burnedToday()).toBe(BurnedToday);
+  expect(createRegistry([base({})]).burnedToday()).toBeUndefined();
+});
+
+test('rejects a second supplier of burned calories', () => {
+  const BurnedToday = () => null;
+  expect(() => createRegistry([base({ id: 'a', route: 'a', BurnedToday }), base({ id: 'b', route: 'b', BurnedToday })])).toThrow(
+    'Two modules supply BurnedToday',
+  );
 });

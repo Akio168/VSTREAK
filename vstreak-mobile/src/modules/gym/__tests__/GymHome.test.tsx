@@ -1,6 +1,7 @@
-import { Alert, AppState } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, AppState, FlatList, StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { GymHome } from '@/modules/gym/screens/GymHome';
+import { theme } from '@/ui/theme';
 import type { Exercise, GymSession, GymSet } from '@/modules/gym/types';
 
 const mockPush = jest.fn();
@@ -11,6 +12,7 @@ const mockSessions = jest.fn();
 const mockStart = jest.fn();
 const mockFinish = jest.fn();
 const mockCloseStale = jest.fn();
+const mockRegions = jest.fn();
 
 let mockFocusCallback: () => void = () => undefined;
 jest.mock('expo-router', () => {
@@ -27,6 +29,8 @@ jest.mock('expo-router', () => {
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
+jest.mock('@/modules/gym/hooks/useRegionMap', () => ({ useRegionMap: () => mockRegions() }));
+jest.mock('@/modules/gym/demos/demo', () => ({ demoFor: () => null, hasDemos: false }));
 jest.mock('@/modules/gym/hooks/useGymHistory', () => ({ useGymHistory: () => mockHistory() }));
 jest.mock('@/modules/gym/hooks/useExercises', () => ({ useExercises: () => mockExercises() }));
 jest.mock('@/modules/gym/hooks/useWeeklyPrs', () => ({ useWeeklyPrs: () => mockWeekly() }));
@@ -70,7 +74,12 @@ beforeEach(() => {
   mockHistory.mockReturnValue({ data: [] });
   mockWeekly.mockReturnValue({ prs: [], ready: true });
   mockSessions.mockReturnValue({ data: [] });
+  mockRegions.mockReturnValue({ data: {} });
 });
+
+const recent = () => within(screen.getByTestId('recent'));
+const openPrs = () => fireEvent.press(screen.getByText('PRs this week'));
+const listed = () => screen.queryAllByTestId('exercise-name').map((n) => n.props.children);
 
 test('shows an empty state for today and for PRs', async () => {
   await render(<GymHome />);
@@ -87,7 +96,7 @@ test('counts today\'s sets and exercises', async () => {
 test('lists recent exercises and opens the log screen for one', async () => {
   mockHistory.mockReturnValue({ data: [aSet('a', 'bench', '2026-12-20'), aSet('b', 'squat', '2026-12-21')] });
   await render(<GymHome />);
-  await fireEvent.press(screen.getByText('Back squat'));
+  await fireEvent.press(recent().getByText('Back squat'));
   expect(mockPush).toHaveBeenCalledWith('/gym/log?exerciseId=squat');
 });
 
@@ -97,6 +106,7 @@ test('shows weekly PRs with the exercise name', async () => {
     prs: [{ kind: 'rep_max', setId: 'a', exerciseId: 'bench', localDate: '2026-12-22', reps: 5, weightKg: 105, unit: 'kg', value: 105, previous: 100 }],
   });
   await render(<GymHome />);
+  await openPrs();
   expect(screen.getByText('Bench press: New 5-rep max: 105 kg (+5 kg)')).toBeTruthy();
 });
 
@@ -109,9 +119,8 @@ test('shows loading while PRs are not ready', async () => {
 test('the buttons navigate', async () => {
   await render(<GymHome />);
   await fireEvent.press(screen.getByText('Log a set'));
-  await fireEvent.press(screen.getByText('Browse exercises'));
   await fireEvent.press(screen.getByText('History'));
-  expect(mockPush.mock.calls.map((c) => c[0])).toEqual(['/gym/log', '/gym/library', '/gym/history']);
+  expect(mockPush.mock.calls.map((c) => c[0])).toEqual(['/gym/log', '/gym/history']);
 });
 
 test('Details on a recent exercise opens its detail page and the name still opens the log', async () => {
@@ -119,7 +128,7 @@ test('Details on a recent exercise opens its detail page and the name still open
   await render(<GymHome />);
   await fireEvent.press(screen.getAllByText('Details')[0]);
   expect(mockPush).toHaveBeenCalledWith('/gym/exercise/squat');
-  await fireEvent.press(screen.getByText('Back squat'));
+  await fireEvent.press(recent().getByText('Back squat'));
   expect(mockPush).toHaveBeenCalledWith('/gym/log?exerciseId=squat');
 });
 
@@ -221,8 +230,8 @@ test('the recents list omits an archived exercise', async () => {
   mockExercises.mockReturnValue({ data: [bench, { ...squat, archived: true }] });
   mockHistory.mockReturnValue({ data: [aSet('a', 'bench', '2026-12-20'), aSet('b', 'squat', '2026-12-21')] });
   await render(<GymHome />);
-  expect(screen.getByText('Bench press')).toBeTruthy();
-  expect(screen.queryByText('Back squat')).toBeNull();
+  expect(recent().getByText('Bench press')).toBeTruthy();
+  expect(recent().queryByText('Back squat')).toBeNull();
 });
 
 test('archived exercises do not use up the five recent slots', async () => {
@@ -232,9 +241,9 @@ test('archived exercises do not use up the five recent slots', async () => {
     data: ['1', '2', '3', '4', '5', '6', '7'].map((id, i) => ({ ...aSet(`s${id}`, id, '2026-12-20'), performedAt: `2026-12-20T1${7 - i}:00:00.000Z` })),
   });
   await render(<GymHome />);
-  for (const n of ['2', '3', '4', '5', '6']) expect(screen.getByText(`Ex ${n}`)).toBeTruthy();
-  expect(screen.queryByText('Ex 1')).toBeNull();
-  expect(screen.queryByText('Ex 7')).toBeNull();
+  for (const n of ['2', '3', '4', '5', '6']) expect(recent().getByText(`Ex ${n}`)).toBeTruthy();
+  expect(recent().queryByText('Ex 1')).toBeNull();
+  expect(recent().queryByText('Ex 7')).toBeNull();
 });
 
 test('Start workout waits for the sessions to load', async () => {
@@ -248,4 +257,63 @@ test('opens the Progress screen', async () => {
   await render(<GymHome />);
   await fireEvent.press(screen.getByText('Progress'));
   expect(mockPush).toHaveBeenCalledWith('/gym/progress');
+});
+
+test('tapping an exercise in the list opens its page', async () => {
+  await render(<GymHome />);
+  await fireEvent.press(screen.getByText('Bench press'));
+  expect(mockPush).toHaveBeenCalledWith('/gym/exercise/bench');
+});
+
+test('search and chip together narrow the list', async () => {
+  const press: Exercise = { ...bench, id: 'legpress', slug: 'leg-press', name: 'Leg press', equipment: 'machine' };
+  mockExercises.mockReturnValue({ data: [bench, squat, press] });
+  await render(<GymHome />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Search exercises'), 'press');
+  expect(listed()).toEqual(['Bench press', 'Leg press']);
+  await fireEvent.press(screen.getByRole('button', { name: 'Machines' }));
+  expect(listed()).toEqual(['Leg press']);
+});
+
+test('with no match it says so and keeps the search field', async () => {
+  await render(<GymHome />);
+  await fireEvent.changeText(screen.getByPlaceholderText('Search exercises'), 'zzz');
+  expect(screen.getByText('No exercises match your search.')).toBeTruthy();
+  expect(screen.getByPlaceholderText('Search exercises')).toBeTruthy();
+});
+
+test('Add opens the new exercise screen', async () => {
+  await render(<GymHome />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add custom exercise' }));
+  expect(mockPush).toHaveBeenCalledWith('/gym/exercise/new');
+});
+
+test('shows loading while the exercises load', async () => {
+  mockExercises.mockReturnValue({ data: undefined });
+  await render(<GymHome />);
+  expect(screen.getByText('Loading exercises…')).toBeTruthy();
+});
+
+test('claims nothing about today while the history loads', async () => {
+  mockHistory.mockReturnValue({ data: undefined });
+  await render(<GymHome />);
+  expect(screen.queryByText('No sets logged today.')).toBeNull();
+  expect(screen.queryByTestId('recent')).toBeNull();
+});
+
+// What the keyboard does cannot be run here; this covers the scroll that keeps the field and results above it.
+test('focusing the search scrolls the field to the top and keeps room for it', async () => {
+  const scroll = jest.spyOn(FlatList.prototype, 'scrollToOffset').mockImplementation(() => undefined);
+  await render(<GymHome />);
+  const layout = (y: number, height: number) => ({ nativeEvent: { layout: { x: 0, y, width: 390, height } } });
+  await fireEvent(screen.getByTestId('list'), 'layout', layout(0, 700));
+  // The keyboard makes the list shorter, which must not shrink the room below the results.
+  await fireEvent(screen.getByTestId('list'), 'layout', layout(0, 400));
+  await fireEvent(screen.getByTestId('search-area'), 'layout', layout(500, 88));
+  await fireEvent(screen.getByPlaceholderText('Search exercises'), 'focus');
+  const offset = 500 + theme.spacing.md - theme.spacing.sm;
+  expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ offset }));
+  await fireEvent.changeText(screen.getByPlaceholderText('Search exercises'), 'zzz');
+  expect(StyleSheet.flatten(screen.getByTestId('list').props.contentContainerStyle).minHeight).toBe(offset + 700);
+  scroll.mockRestore();
 });

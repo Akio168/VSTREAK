@@ -7,7 +7,16 @@ import type { QueryClient } from '@tanstack/react-query';
 export async function clearUserData(
   client: QueryClient,
   persister: { removeClient(): void | PromiseLike<void> },
+  clearFiles?: () => void | Promise<unknown>,
 ): Promise<void> {
   client.clear(); // clears the query cache and the mutation cache
-  await persister.removeClient();
+  try {
+    await persister.removeClient();
+  } finally {
+    try {
+      await clearFiles?.();
+    } catch {
+      // Files that cannot be removed must not stop the sign-out.
+    }
+  }
 }

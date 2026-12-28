@@ -1,7 +1,7 @@
 import { bodyweightOn } from '@/core/body/bodyweight';
 import type { BodyMeasurement } from '@/core/body/types';
 import { addDays, weekRange } from '@/core/dates';
-import { sessionCalories } from '@/modules/gym/calories';
+import { isEmptyRemnant, sessionCalories } from '@/modules/gym/calories';
 import { e1rmEligible, estimatedOneRepMax } from '@/modules/gym/pr';
 import type { ExerciseKind, GymSession, GymSet } from '@/modules/gym/types';
 import { volumeKg } from '@/modules/gym/workout';
@@ -71,8 +71,7 @@ export function weeklyCalories(
     for (const session of sessions) {
       if (session.localDate < start || session.localDate > end) continue;
       const own = bySession.get(session.id) ?? [];
-      // An auto session whose sets were all deleted is an empty remnant.
-      if (session.mode === 'auto' && own.length === 0 && session.caloriesSource === null) continue;
+      if (isEmptyRemnant(session, own)) continue;
       const calories = sessionCalories(session, own, bodyweightOn(measurements, session.localDate), now);
       if (calories.needsBodyweight) missingBodyweight = true;
       else total += calories.kcal ?? 0;

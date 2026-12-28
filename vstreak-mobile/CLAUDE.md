@@ -18,7 +18,7 @@ A cross-platform (iOS and Android) personal life-tracking app. It is a new proje
 - Expo (React Native) with TypeScript and Expo Router
 - Supabase: Postgres with row-level security, Auth, Edge Functions
 - TanStack Query for data fetching, caching and the offline write queue
-- `react-native-svg` for the muscle map
+- `expo-gl` and `three` for the 3D muscle map, with `react-native-svg` for its flat fallback and the charts
 - An OpenAI-compatible model API (a cheap provider such as DeepSeek first, swappable), called only from an Edge Function so the key never ships in the app
 - Jest for unit tests, SQL tests for row-level security
 
@@ -38,13 +38,16 @@ The approved design is in `docs/superpowers/specs/`. Read it before changing arc
 - Insert and update policies use `with check (user_id = (select auth.uid()))` (profiles use `id`).
 - Client upserts always include the owner id explicitly, and `user_id` never defaults to `auth.uid()`, so a queued write cannot be replayed under another user.
 - XP is an append-only ledger. Totals and levels are derived, never stored counters.
+- Colours come from `useTheme()` or `createStyles()` in `src/ui/theme.ts`.
+- Exercise images are never committed; see the README.
+- A module's manifest can contribute several dashboard widgets, as an ordered list.
 
 ## Carried-over rules
 
 - XP: +10 per completed task, +50 once per day when all of that day's tasks are done.
 - Levels by XP threshold: 0 Rookie, 100 Grinder, 250 Pro, 500 Veteran, 1000 All-Star, 2000 Legend, 3500 GOAT, 5500 Mythic.
 - Task categories: General, Study, Coding, Fitness, Work, Personal.
-- Look: dark mode, glassmorphism, smooth micro-interactions.
+- Look: iOS-standard styling that follows the system light or dark setting.
 
 ## Conventions
 

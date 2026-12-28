@@ -1,4 +1,4 @@
-import { addDays, isValidTimeZone, localDateString, resolveTimeZone, weekRange } from '@/core/dates';
+import { addDays, dayLabel, isValidTimeZone, localDateString, longDate, resolveTimeZone, weekRange } from '@/core/dates';
 
 describe('localDateString', () => {
   const instant = new Date('2026-01-01T02:00:00Z');
@@ -58,4 +58,31 @@ describe('resolveTimeZone', () => {
     expect(resolveTimeZone(null)).toBe(device);
     expect(resolveTimeZone('Not/AZone')).toBe(device);
   });
+});
+
+describe('dayLabel', () => {
+  const today = '2026-12-25'; // a Friday
+
+  test.each([
+    ['2026-12-25', 'Today'],
+    ['2026-12-24', 'Yesterday'],
+    ['2026-12-23', 'Wednesday'],
+    ['2026-12-19', 'Saturday'],
+    ['2026-12-18', '18 December'],
+    ['2025-12-25', '25 December 2025'],
+    ['2026-12-26', '26 December'],
+  ])('%s is %s', (date, label) => {
+    expect(dayLabel(date, today)).toBe(label);
+  });
+
+  test('names the weekday across a year boundary', () => {
+    expect(dayLabel('2026-12-31', '2027-01-02')).toBe('Thursday');
+  });
+});
+
+test.each([
+  ['2026-12-25', 'Friday 25 December'],
+  ['2027-01-03', 'Sunday 3 January'],
+])('longDate(%s) is %s', (date, text) => {
+  expect(longDate(date)).toBe(text);
 });

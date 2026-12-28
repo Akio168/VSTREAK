@@ -1,11 +1,15 @@
 import { useEffect } from 'react';
-import { SplashScreen, Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import * as SystemUI from 'expo-system-ui';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
+import { clearLocalFiles } from '@/core/offline/clearLocalFiles';
 import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
-import { theme } from '@/ui/theme';
+import { headerOptions } from '@/ui/headerOptions';
+import { useTheme } from '@/ui/theme';
 
 // Keep the splash screen up until the stored session has been read.
 void SplashScreen.preventAutoHideAsync();
@@ -14,21 +18,39 @@ function Gate() {
   const { status } = useAuth();
   const queryClient = useQueryClient();
   const isRestoring = useIsRestoring();
+  const { scheme, colors } = useTheme();
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.tint,
+      background: colors.background,
+      card: colors.background,
+      text: colors.text,
+      border: colors.separator,
+    },
+  };
+
+  // Paint the window behind the app, so the keyboard and transitions do not flash.
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(colors.background);
+  }, [colors.background]);
 
   useEffect(() => {
     if (status !== 'loading') SplashScreen.hide();
   }, [status]);
 
-  // Wipe cached data and queued writes whenever nobody is signed in, but only after persisted
+  // Wipe cached data, local files and queued writes whenever nobody is signed in, but only after persisted
   // mutations have been restored, so a clear can never run before they hydrate.
   useEffect(() => {
-    if (status === 'signedOut' && !isRestoring) clearUserData(queryClient, persister).catch(() => {});
+    if (status === 'signedOut' && !isRestoring) clearUserData(queryClient, persister, clearLocalFiles).catch(() => {});
   }, [status, isRestoring, queryClient]);
 
   return (
-    <>
-      <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }}>
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={status === 'signedIn'}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
@@ -36,8 +58,7 @@ function Gate() {
             options={{
               headerShown: true,
               title: 'Body stats',
-              headerStyle: { backgroundColor: theme.colors.background },
-              headerTintColor: theme.colors.text,
+              ...headerOptions(colors),
             }}
           />
         </Stack.Protected>
@@ -45,16 +66,19 @@ function Gate() {
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
-    </>
+    </ThemeProvider>
   );
 }
 
 export default function RootLayout() {
   return (
-    <OfflineProvider>
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
-    </OfflineProvider>
+    // Needed by every gesture in the app, such as turning the 3D body.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <OfflineProvider>
+        <AuthProvider>
+          <Gate />
+        </AuthProvider>
+      </OfflineProvider>
+    </GestureHandlerRootView>
   );
 }

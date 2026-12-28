@@ -23,6 +23,11 @@ export function estimateKcal(durationMs: number, bodyweightKg: number | null): n
   return Math.round(RESISTANCE_TRAINING_MET * bodyweightKg * (durationMs / HOUR_MS));
 }
 
+/** An auto session whose sets were all deleted, with no stored calories. It is not a workout. */
+export function isEmptyRemnant(session: GymSession, ownSets: readonly GymSet[]): boolean {
+  return session.mode === 'auto' && ownSets.length === 0 && session.caloriesSource === null;
+}
+
 export type SessionCalories = {
   kcal: number | null;
   source: 'manual' | 'health' | 'estimate' | null;

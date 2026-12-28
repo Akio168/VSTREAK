@@ -1,5 +1,6 @@
-import { describePr } from '@/modules/gym/describe';
+import { bestNote, bestValue, describePr, recordNote, recordValue } from '@/modules/gym/describe';
 import type { PrEvent } from '@/modules/gym/pr';
+import type { AllTimeRecord } from '@/modules/gym/records';
 
 const base = { setId: 's', exerciseId: 'e', localDate: '2026-12-22' };
 
@@ -26,4 +27,43 @@ test('bodyweight rep record shows reps', () => {
 test('weights are shown in the display unit', () => {
   const ev: PrEvent = { ...base, kind: 'rep_max', reps: 5, weightKg: 61.235, unit: 'kg', value: 61.235, previous: null };
   expect(describePr(ev, 'lb')).toBe('First at 5 reps: 135 lb');
+});
+
+const e1rm: PrEvent = { ...base, kind: 'e1rm', reps: 5, weightKg: 82.5, value: 96, previous: 93.5 };
+const repMax: PrEvent = { ...base, kind: 'rep_max', unit: 'kg', reps: 5, weightKg: 82.5, value: 82.5, previous: 80 };
+const firstAt: PrEvent = { ...repMax, previous: null };
+const reps: PrEvent = { ...base, kind: 'rep_max', unit: 'reps', reps: 11, weightKg: 0, value: 11, previous: 10 };
+
+test.each([
+  ['estimated 1RM', e1rm, 'kg', '82.5 kg × 5', 'est. 1RM +2.5 kg'],
+  ['estimated 1RM', e1rm, 'lb', '181.9 lb × 5', 'est. 1RM +5.5 lb'],
+  ['rep record with weight', repMax, 'kg', '82.5 kg × 5', '+2.5 kg'],
+  ['rep record with weight', repMax, 'lb', '181.9 lb × 5', '+5.5 lb'],
+  ['first at these reps', firstAt, 'kg', '82.5 kg × 5', 'first at 5 reps'],
+  ['first at these reps', firstAt, 'lb', '181.9 lb × 5', 'first at 5 reps'],
+  ['first single', { ...firstAt, reps: 1 } as PrEvent, 'kg', '82.5 kg × 1', 'first at 1 rep'],
+  ['rep record without weight', reps, 'kg', '11 reps', '+1 rep'],
+  ['rep record without weight', reps, 'lb', '11 reps', '+1 rep'],
+  ['two more reps', { ...reps, previous: 9 } as PrEvent, 'kg', '11 reps', '+2 reps'],
+] as const)('this week, %s (%#)', (_name, event, unit, value, note) => {
+  expect(recordValue(event, unit)).toBe(value);
+  expect(recordNote(event, unit)).toBe(note);
+});
+
+const best = (weightKg: number, count: number, estimate: number | null): AllTimeRecord => ({
+  exerciseId: 'e', localDate: '2026-12-22', weightKg, reps: count, e1rm: estimate,
+});
+const estimated = best(110, 5, 110 * (1 + 5 / 30));
+
+test.each([
+  ['with an estimate', estimated, 'kg', '110 kg × 5', 'est. 1RM 128.3 kg'],
+  ['with an estimate', estimated, 'lb', '242.5 lb × 5', 'est. 1RM 282.9 lb'],
+  ['weight without an estimate', best(40, 15, null), 'kg', '40 kg × 15', null],
+  ['weight without an estimate', best(40, 15, null), 'lb', '88.2 lb × 15', null],
+  ['no weight', best(0, 11, null), 'kg', '11 reps', null],
+  ['no weight', best(0, 11, null), 'lb', '11 reps', null],
+  ['one rep without weight', best(0, 1, null), 'kg', '1 rep', null],
+] as const)('all-time, %s (%#)', (_name, record, unit, value, note) => {
+  expect(bestValue(record, unit)).toBe(value);
+  expect(bestNote(record, unit)).toBe(note);
 });

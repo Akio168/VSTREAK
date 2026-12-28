@@ -18,7 +18,7 @@ export function ActiveWorkoutCard({
   return (
     <Card>
       <Text variant="label">Workout in progress</Text>
-      <Text testID="workout-timer" variant="title">
+      <Text testID="workout-timer" variant="number">
         {formatDuration(now.getTime() - Date.parse(session.startedAt))}
       </Text>
       <Button title="Log a set" onPress={onLogSet} />
