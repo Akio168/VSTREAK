@@ -48,7 +48,7 @@ export function PaceChart({
       }}
       style={styles.chart}
     >
-      <View style={styles.row}>
+      <View style={styles.legend}>
         <Text variant="footnote" tone="muted">
           Solid: spent
         </Text>
@@ -96,5 +96,6 @@ export function PaceChart({
 
 const styles = StyleSheet.create({
   chart: { gap: theme.spacing.xs },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.spacing.md, rowGap: theme.spacing.xs },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: theme.spacing.md },
 });
