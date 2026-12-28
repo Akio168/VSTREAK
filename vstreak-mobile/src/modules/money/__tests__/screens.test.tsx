@@ -347,4 +347,13 @@ describe('all entries', () => {
     await render(<AllEntries />);
     expect(screen.getByText('No entries')).toBeTruthy();
   });
+
+  test('a failed refresh keeps the list and says so', async () => {
+    load(spent, [], { isError: true });
+    await render(<AllEntries />);
+    expect(screen.getByText('Couldn’t refresh. Showing what is saved.')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'December 2026' })).toBeTruthy();
+    await press('Retry');
+    expect(mockEntries.mock.results.at(-1)!.value.refetch).toHaveBeenCalled();
+  });
 });

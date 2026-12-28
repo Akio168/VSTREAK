@@ -151,6 +151,11 @@ test('a saved meal whose list did not load says so and writes nothing', async ()
   expect(rows(client)).toEqual([]);
 });
 
+test('an income with the meal’s id is not the price of the meal', async () => {
+  const { value } = await start({ entries: [expense({ kind: 'income', amountMinor: 900 })] });
+  expect(value()).toMatchObject({ price: null, failed: false, currency: 'SGD' });
+});
+
 test('a saved meal whose list is still loading has no price yet', async () => {
   onlineManager.setOnline(true);
   const chain: Record<string, jest.Mock> = {};

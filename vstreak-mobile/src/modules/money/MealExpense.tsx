@@ -14,14 +14,14 @@ export const MoneyMealExpense: MealExpenseSource = ({ mealId, children }) => {
   const load = useMoneyLoad();
   const setting = useCurrency();
   const { addEntry, editEntry, deleteEntry } = useMoneyActions();
-  const found = entries?.find((e) => e.id === mealId);
+  const found = entries?.find((e) => e.id === mealId && e.kind === 'expense');
 
   // A new expense needs the profile for its currency. Only a saved meal can already have one.
   const known = !!profile && (mealId === null || !!entries);
   const price = found ? { amountMinor: found.amountMinor, currency: found.currency } : known ? null : undefined;
 
   const save: MealExpenseValue['save'] = (meal, amountMinor) => {
-    const existing = entries?.find((e) => e.id === meal.id);
+    const existing = entries?.find((e) => e.id === meal.id && e.kind === 'expense');
     // Without the list it cannot be told whether a saved meal has an expense already.
     if (mealId !== null && !entries) return NOT_LOADED;
     if (existing) return amountMinor === null ? deleteEntry(existing) : editEntry(existing, { amountMinor });
