@@ -28,7 +28,7 @@ Log your training, your spending and your daily tasks in one place, earn XP and 
 | 🧍 | **3D muscle map** | A body you can turn on the dashboard, coloured by how much each muscle was trained this week, with a flat map as the fallback. |
 | 📊 | **Dashboard** | This week's training days, calories, sets, muscles and records. |
 | 🎞️ | **Exercise demos** | Animated start and finish drawings for built-in exercises (images are added locally, see below). |
-| 🌗 | **Light and dark** | Follows the phone's appearance setting. |
+| 🌗 | **Light and dark** | Follows the phone, or pick Light or Dark in Settings. |
 | 📈 | **History and progress** | Past sessions, per-exercise trend charts, weekly training volume and calories. |
 | 🔥 | **Calories** | An approximate figure from workout duration and your bodyweight, or your own number. |
 | ⚖️ | **Body stats** | Keep a record of your body measurements over time. |

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SystemUI from 'expo-system-ui';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
+import { loadAppearance } from '@/core/appearance';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
 import { clearLocalFiles } from '@/core/offline/clearLocalFiles';
 import { clearUserData } from '@/core/offline/clearUserData';
@@ -31,6 +32,10 @@ function Gate() {
       border: colors.separator,
     },
   };
+
+  useEffect(() => {
+    void loadAppearance();
+  }, []);
 
   // Paint the window behind the app, so the keyboard and transitions do not flash.
   useEffect(() => {

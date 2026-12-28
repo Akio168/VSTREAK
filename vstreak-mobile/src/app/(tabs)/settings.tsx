@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
+import { setAppearance, useAppearance, type AppearanceChoice } from '@/core/appearance';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { deleteAccount } from '@/core/auth/deleteAccount';
 import { href } from '@/core/href';
@@ -11,12 +12,20 @@ import { Card } from '@/ui/Card';
 import { List, ListRow } from '@/ui/List';
 import { Screen } from '@/ui/Screen';
 import { SectionHeader } from '@/ui/SectionHeader';
+import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Text } from '@/ui/Text';
+
+const APPEARANCES: readonly { value: AppearanceChoice; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
 
 export default function Settings() {
   const router = useRouter();
   const { session, signOut } = useAuth();
   const [deleting, setDeleting] = useState(false);
+  const appearance = useAppearance();
 
   function confirmDelete() {
     if (deleting) return;
@@ -49,6 +58,8 @@ export default function Settings() {
       <List>
         <ListRow title="Body stats" onPress={() => router.push(href('/body-stats'))} />
       </List>
+      <SectionHeader title="Appearance" />
+      <SegmentedControl label="Appearance" options={APPEARANCES} value={appearance} onChange={setAppearance} />
       <Button title="Sign out" variant="ghost" onPress={() => void signOut()} />
       <Button title="Delete account" variant="danger" onPress={confirmDelete} loading={deleting} />
       <SectionHeader title="Credits" />

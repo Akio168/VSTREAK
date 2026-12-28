@@ -1,8 +1,12 @@
-import { Linking } from 'react-native';
+import { Appearance, Linking } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Settings from '@/app/(tabs)/settings';
 
 const mockPush = jest.fn();
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
@@ -30,4 +34,12 @@ test('the Body stats row opens body stats', async () => {
   await render(<Settings />);
   await fireEvent.press(screen.getByRole('button', { name: 'Body stats' }));
   expect(mockPush).toHaveBeenCalledWith('/body-stats');
+});
+
+test('choosing Light overrides the phone appearance', async () => {
+  const apply = jest.spyOn(Appearance, 'setColorScheme').mockImplementation(() => undefined);
+  await render(<Settings />);
+  await fireEvent.press(screen.getByText('Light'));
+  expect(apply).toHaveBeenCalledWith('light');
+  apply.mockRestore();
 });
