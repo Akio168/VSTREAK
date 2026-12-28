@@ -54,9 +54,12 @@ test('leaves out a cached meal that has become older than 30 days', async () => 
 });
 
 test("the day is null while loading, then today's meals and totals", async () => {
+  let release!: (value: unknown) => void;
+  range.mockReturnValueOnce(new Promise((resolve) => (release = resolve)));
   const { wrapper } = setup();
   const { result } = await renderHook(() => useFoodDay({ now }), { wrapper });
   expect(result.current).toBeNull();
+  release({ data: [row('a', '2026-11-23', 100), row('b', '2026-12-22', 300)], error: null });
   await waitFor(() => expect(result.current).not.toBeNull());
   expect(result.current?.today).toBe('2026-12-22');
   expect(result.current?.meals.map((m) => m.id)).toEqual(['b']);
