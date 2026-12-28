@@ -158,6 +158,13 @@ describe('ticking', () => {
     expect(countedXp(back)).toBe(0);
   });
 
+  test('a day that was cleared counts as never stored when the winning tick is undone', () => {
+    const s = state({ tasks: [task('a'), task('b')], days: [day('a', TODAY, 'none'), day('b', TODAY, 'done')] });
+    const back = undone(s, completeTask(s, 'a', TODAY, ctx));
+    expect(statusOf(back, 'a', TODAY)).toBe('open');
+    expect(countedXp(back)).toBe(10);
+  });
+
   test('an explicit untick writes open, and its undo keeps the time it was done', () => {
     const done = state({ tasks: [task('a')], days: [day('a', TODAY, 'done')], wonDays: [TODAY] });
     const untick = ok(reopenTask(done, 'a', TODAY, ctx));

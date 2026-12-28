@@ -103,7 +103,7 @@ function commit(
   const value: Change = { tasks: [], removed: [], days: [], xp: [], ...change };
   const removed = value.removed.map((id) => findTask(state, id)!);
   const rowBefore = (d: TaskDay): TaskDay =>
-    state.days.find((b) => b.taskId === d.taskId && b.localDate === d.localDate) ?? { ...d, status: unstored, doneAt: null };
+    state.days.find((b) => b.taskId === d.taskId && b.localDate === d.localDate && b.status !== 'none') ?? { ...d, status: unstored, doneAt: null };
   const writes: WriteRequest[] = [
     ...value.tasks.map((t) => taskWrite(t, ctx.userId, null)),
     ...removed.map((t) => taskWrite(t, ctx.userId, ctx.now.toISOString())),
