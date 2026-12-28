@@ -81,7 +81,7 @@ function Detail({ meal, expense, onDeleted }: { meal: Meal; expense: MealExpense
             <View style={styles.what}>
               <Text>Price</Text>
               <Text variant="footnote" tone="muted">
-                In Money as a Food expense
+                In Money
               </Text>
             </View>
             <Text>{spent}</Text>

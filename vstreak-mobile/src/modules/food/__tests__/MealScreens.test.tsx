@@ -109,7 +109,7 @@ test('the meal page shows the price, and deleting says that the expense stays', 
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
   const expenses = fakeExpenses(priced);
   await render(<MealDetail />, { wrapper: expenses.wrapper });
-  expect(screen.getByText('In Money as a Food expense')).toBeTruthy();
+  expect(screen.getByText('In Money')).toBeTruthy();
   expect(screen.getByText('S$5.50')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
   expect(alert.mock.calls[0][1]).toBe('The meal and its photos are deleted. The S$5.50 expense stays in Money.');
