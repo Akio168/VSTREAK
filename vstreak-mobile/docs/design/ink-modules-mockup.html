@@ -1,0 +1,170 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>VSTREAK Money and Tasks</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.35 -apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;background:#6f6f73;padding:24px;font-variant-numeric:tabular-nums}
+h1{font-size:18px;color:#fff;margin:4px 0 12px}
+.row{display:flex;gap:24px;margin-bottom:28px}
+.phone{position:relative;width:390px;height:844px;flex:none;border-radius:48px;background:var(--bg);color:var(--tx);overflow:hidden;padding:56px 20px 0}
+.dark{--bg:#000;--s1:#161618;--s2:#232326;--line:#2c2c30;--tx:#fff;--mu:#9c9ca3;--ac:#fff;--on:#000;--cal:#ff9f0a;--pro:#40c8e0;--mus:#ff5a4f;--mon:#35d07f;--task:#7aa2ff;--bar:rgba(22,22,24,.94)}
+.light{--bg:#f4f4f6;--s1:#fff;--s2:#ececef;--line:#e3e3e7;--tx:#0b0b0c;--mu:#5c5c63;--ac:#111113;--on:#fff;--cal:#d06400;--pro:#00869a;--mus:#c4231b;--mon:#12804a;--task:#2f5fc4;--bar:rgba(255,255,255,.94)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.date{font-size:13px;color:var(--mu);font-weight:600}
+.title{font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
+.round{width:44px;height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.week{display:flex;justify-content:space-between;margin-bottom:20px}
+.day{width:44px;height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mu);font-size:12px;font-weight:600}
+.day b{font-size:17px;color:var(--tx);font-weight:600}
+.day i{width:5px;height:5px;border-radius:3px}
+.day.done i{background:var(--mus)}
+.day.on{background:var(--ac);color:var(--on)}
+.day.on b{color:var(--on)}
+.card{background:var(--s1);border-radius:22px;padding:20px}
+.light .card{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.hero{display:flex;align-items:center;gap:20px}
+.ring{position:relative;width:148px;height:148px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.05}
+.mu{color:var(--mu);font-size:13px}
+.stats{flex:1;display:flex;flex-direction:column;gap:14px}
+.stat b{font-size:22px;font-weight:600;letter-spacing:-.3px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px}
+.meter{height:6px;border-radius:3px;background:var(--s2);margin-top:6px}
+.meter i{display:block;height:100%;border-radius:3px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 10px}
+.sec h2{font-size:20px;font-weight:700;letter-spacing:-.2px}
+.sec span{font-size:15px;color:var(--mu)}
+.list{background:var(--s1);border-radius:22px;padding:2px 16px}
+.li{display:flex;align-items:center;gap:12px;min-height:64px}
+.li+.li{border-top:1px solid var(--line)}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--s2);display:grid;place-items:center;flex:none}
+.li .main{flex:1}
+.li b{font-weight:600}
+.chev{color:var(--mu)}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bar);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px}
+.tab{width:80px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--mu)}
+.tab.on{color:var(--tx)}
+.fab{position:absolute;right:20px;bottom:100px;height:56px;border-radius:28px;background:var(--ac);color:var(--on);display:flex;align-items:center;gap:10px;padding:0 24px;font-size:17px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn{height:52px;border-radius:16px;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600}
+.centre{text-align:center}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.macros b{display:block;font-size:20px;font-weight:600}
+.photo{width:52px;height:52px;border-radius:14px;flex:none}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;height:110px;margin-top:16px}
+.bars div{width:28px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mu);font-weight:600}
+.bars i{width:28px;border-radius:8px;background:var(--s2)}
+.bars i.v{background:var(--mus)}
+.chk{width:28px;height:28px;border-radius:14px;border:2px solid var(--mu);flex:none;display:grid;place-items:center}
+.chk.y{background:var(--task);border-color:var(--task);color:var(--bg)}
+.done b{color:var(--mu);text-decoration:line-through}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--s1);border-radius:28px 28px 0 0;padding:12px 20px 36px}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.tall{height:auto;padding-bottom:184px}
+.two{display:flex;gap:10px;position:absolute;right:20px;bottom:100px}
+.two .fab{position:static}
+.two .plus{width:56px;padding:0;justify-content:center;background:var(--s2);color:var(--tx)}
+.seg{display:flex;background:var(--s2);border-radius:12px;padding:3px;margin-bottom:14px}
+.seg span{flex:1;text-align:center;padding:7px;font-weight:600;font-size:13px;color:var(--mu)}
+.seg .on{background:var(--s1);color:var(--tx);border-radius:9px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mu);margin:2px 0 10px}
+.pairs{display:flex;justify-content:space-between;align-items:flex-end;height:120px}
+.pairs div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
+.pairs p{display:flex;gap:2px;align-items:flex-end}
+.pairs i{width:14px;border-radius:4px 4px 0 0}
+.late{color:var(--mus);font-weight:600}
+.me{margin:0 0 12px auto;max-width:78%;background:var(--ac);color:var(--on);border-radius:20px 20px 6px 20px;padding:12px 16px}
+.ai{margin:0 0 12px;max-width:92%;background:var(--s1);border-radius:20px 20px 20px 6px;padding:14px 16px}
+.chips{display:flex;gap:8px;margin-top:12px}
+.chip{background:var(--s2);border-radius:14px;padding:8px 14px;font-weight:600;font-size:13px}
+.chip.go{background:var(--ac);color:var(--on)}
+.input{position:absolute;left:20px;right:20px;bottom:36px;height:52px;border-radius:26px;background:var(--s2);display:flex;align-items:center;padding:0 20px;color:var(--mu)}
+</style>
+<div id="out"></div>
+<script>
+const I={
+today:'<path d="M4 11 12 4l8 7v9H4z"/>',
+gym:'<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',
+food:'<path d="M7 3v8M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4.5-3.5 9H17"/>',
+cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6"/>',
+chev:'<path d="m9 5 7 7-7 7"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+money:'<path d="M3 7h15a3 3 0 0 1 3 3v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-3v3M16 13.5h2"/>',
+task:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+check:'<path d="m5 12 5 5 9-10"/>',
+spark:'<path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>'};
+const icon=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const ring=(p,color)=>`<svg width="148" height="148" viewBox="0 0 148 148"><circle cx="74" cy="74" r="66" style="stroke:var(--s2);stroke-width:12"/><circle cx="74" cy="74" r="66" style="stroke:var(${color});stroke-width:12;stroke-dasharray:${414.7*p} 415"/></svg>`;
+const head=(d,t)=>`<div class="top"><div><div class="date">${d}</div><div class="title">${t}</div></div><div style="display:flex;gap:8px"><div class="round">${icon('spark')}</div><div class="round">${icon('user')}</div></div></div>`;
+const tabs=on=>`<div class="tabs">${[['today','Today'],['gym','Gym'],['cam','Food'],['money','Money'],['task','Tasks']].map(([k,n])=>`<div class="tab ${(k===on||(on==='food'&&k==='cam'))?'on':''}" style="width:64px">${icon(k,26)}${n}</div>`).join('')}</div>`;
+const row=(ic,title,sub,right='')=>`<div class="li"><div class="ico">${icon(ic)}</div><div class="main"><b>${title}</b><div class="mu">${sub}</div></div>${right}<span class="chev">${icon('chev',16)}</span></div>`;
+const cta=(ic,t)=>`<div style="position:absolute;left:20px;right:20px;bottom:100px"><div class="btn">${icon(ic)}${t}</div></div>`;
+const item=(lead,title,sub,right='',cls='')=>`<div class="li ${cls}">${lead}<div class="main"><b>${title}</b><div class="mu">${sub}</div></div>${right}</div>`;
+const ico=n=>`<div class="ico">${icon(n)}</div>`;
+const chk=y=>`<div class="chk ${y?'y':''}">${y?icon('check',18):''}</div>`;
+const line=(label,val,of,p,c)=>`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between"><span><span class="dot" style="background:var(${c})"></span>${label}</span><span><b>${val}</b> <span class="mu">${of}</span></span></div><div class="meter"><i style="width:${p}%;background:var(${c})"></i></div></div>`;
+const todayAll=`${head('Monday 28 December','Today')}
+<div class="card">${line('Calories','640','of 2,200 kcal',29,'--cal')}${line('Protein','38 g','of 140',27,'--pro')}${line('Spending','RM 24','of RM 40 today',60,'--mon')}${line('Tasks','2','of 4 done',50,'--task')}</div>
+<div class="sec"><h2>Up next</h2></div>
+<div class="list">${item(chk(0),'Pull day','Task · ticks itself when you finish the workout')}${item(chk(0),'Submit assignment','Study · due 6 pm')}</div>
+<div class="fab">${icon('plus')}Log</div>${tabs('today')}`;
+const money=`${head('December','Money')}
+<div class="card centre"><div class="big" style="font-size:52px">RM 312</div><div class="mu">left of RM 900 this month</div>
+<div class="meter" style="height:10px;margin-top:14px"><i style="width:65%;background:var(--mon)"></i></div>
+<div class="macros"><div><div class="mu">Today</div><b>RM 24</b></div><div><div class="mu">Food</div><b>RM 340</b></div><div><div class="mu">Per day left</div><b>RM 78</b></div></div></div>
+<div class="sec"><h2>Recent</h2><span>All</span></div>
+<div class="list">${item(ico('food'),'Chicken rice','Food · from your meal log','<b>RM 9</b>')}${item(ico('money'),'Bus card','Transport','<b>RM 10</b>')}${item(ico('gym'),'Gym pass','Health · monthly','<b>RM 80</b>')}</div>
+${cta('plus','Add expense')}${tabs('money')}`;
+const tasks=`${head('Level 3 · 12-day streak','Tasks')}
+<div class="seg"><span class="on">Week</span><span>Month</span></div>
+<div class="week">${['M','T','W','T','F','S','S'].map((d,i)=>`<div class="day ${i===2?'on':''}" style="${i<2?'':''}">${d}<b>${[28,29,30,31,1,2,3][i]}</b><i style="background:${i===1?'var(--mus)':[0,2,3,4].includes(i)?'var(--task)':'transparent'}"></i></div>`).join('')}</div>
+<div class="sec" style="margin-top:6px"><h2>Missed</h2><span class="late">1</span></div>
+<div class="list">${item(chk(0),'Submit assignment','<span class="late">Due yesterday 6 pm</span> · Study','<span class="chip">Move</span>')}</div>
+<div class="sec"><h2>Wednesday</h2><span>Phone calendar on</span></div>
+<div class="list">${item('<div class="ico">'+icon('bell')+'</div>','Lecture','9:00 – 11:00 · from your calendar')}${item(chk(0),'Pull day','5:30 pm · remind me 30 min before · Gym')}${item(chk(0),'Read 10 pages','9:00 pm · repeats daily')}</div>
+<div class="two"><div class="fab">${icon('plus')}New task</div></div>${tabs('task')}`;
+const agent=`<div class="top"><div><div class="date">Knows your gym, food, money and tasks</div><div class="title">Assistant</div></div><div class="round">${icon('plus')}</div></div>
+<div class="me">I missed my assignment. When can I fit it in, and still train?</div>
+<div class="ai">You are free after your lecture, 11:00 to 1:00. Training can stay at 5:30.<div class="list" style="margin-top:10px;background:var(--s2)">${item('<div class="ico" style="background:var(--s1)">'+icon('task')+'</div>','Submit assignment','Today 11:00 · reminder on')}</div><div class="chips"><span class="chip go">Move it</span><span class="chip">Other time</span></div></div>
+<div class="me">Yes. And can I afford dinner out?</div>
+<div class="ai">Moved. <span class="mu">Undo</span></div>
+<div class="ai">You have RM 16 left of today's RM 40. You also need 102 g more protein, so a chicken dish would help both.<div class="mu" style="margin-top:10px">Used: Money, Food</div></div>
+<div class="input">Ask or tell me anything</div>`;
+const body3d=`<svg width="120" height="220" viewBox="0 0 120 220" style="margin:auto;stroke:none">
+<g style="fill:var(--mu);opacity:.45"><circle cx="60" cy="18" r="15"/><path d="M38 38h44l10 16-8 54-10 8H46l-10-8-8-54z"/><path d="M28 54 14 110l9 3 17-46zM92 54l14 56-9 3-17-46zM46 118h13l-3 96H45zM61 118h13l1 96H64z"/></g>
+<path style="fill:var(--mus)" d="M40 56l17 6v38l-13-12zM80 56l-17 6v38l13-12z"/></svg>`;
+const muscles=`<div class="sec"><h2>Muscles this week</h2><span>Details</span></div>
+<div class="card centre"><div class="seg" style="width:200px;margin:0 auto 12px"><span class="on">Front</span><span>Back</span></div>${body3d}<div class="mu" style="margin-top:10px">Drag to turn · tap a muscle · Lats 3 sets</div></div>`;
+const two=`<div class="two"><div class="fab plus">${icon('plus')}</div><div class="fab">${icon('cam')}Log meal</div></div>`;
+const todayFull=`${head('Monday 28 December','Today')}
+<div class="card">${line('Calories','640','of 2,200 kcal',29,'--cal')}${line('Protein','38 g','of 140',27,'--pro')}${line('Spending','RM 24','of RM 40 today',60,'--mon')}${line('Tasks','2','of 4 done',50,'--task')}</div>
+${muscles}<div class="sec"><h2>Up next</h2></div><div class="list">${item(chk(0),'Pull day','Task · ticks itself when you finish the workout')}${item(chk(0),'Submit assignment','Study · due 6 pm')}</div>${two}${tabs('today')}`;
+const months=[['Jul',72,58],['Aug',72,66],['Sep',80,61],['Oct',72,74],['Nov',90,63],['Dec',72,35]];
+const cats=[['Food','RM 340',100],['Health','RM 96',28],['Transport','RM 82',24],['Other','RM 70',21]];
+const money2=`${head('December','Money')}
+<div class="seg"><span class="on">Month</span><span>6 months</span><span>Year</span></div>
+<div class="card"><div class="mu">Left to spend</div><div class="big" style="font-size:44px">RM 312</div>
+<div class="macros" style="margin-top:14px"><div><div class="mu">Earned</div><b>RM 1,800</b></div><div><div class="mu">Spent</div><b>RM 588</b></div><div><div class="mu">Budget</div><b>RM 900</b></div></div></div>
+<div class="sec"><h2>Earned and spent</h2><span>6 months</span></div>
+<div class="card"><div class="legend"><span><span class="dot" style="background:var(--mon)"></span>Earned</span><span><span class="dot" style="background:var(--mu)"></span>Spent</span></div>
+<div class="pairs">${months.map(([m,e,x])=>`<div><p><i style="height:${e}px;background:var(--mon)"></i><i style="height:${x}px;background:var(--mu)"></i></p>${m}</div>`).join('')}</div></div>
+<div class="sec"><h2>This month's pace</h2><span>Budget RM 900</span></div>
+<div class="card"><svg width="100%" height="110" viewBox="0 0 300 110" preserveAspectRatio="none" style="stroke-width:2"><path d="M0 100 300 12" style="stroke:var(--mu);stroke-dasharray:4 5"/><path d="M0 100 30 92 60 90 100 74 140 70 180 58 230 53 272 43" style="stroke:var(--mon)"/><circle cx="272" cy="43" r="4" style="fill:var(--mon);stroke:none"/></svg>
+<div class="mu">RM 204 under pace · dashed line is your budget</div></div>
+<div class="sec"><h2>Where it went</h2><span>RM 588</span></div>
+<div class="card">${cats.map(([n,v,w])=>`<div style="margin:6px 0 10px"><div style="display:flex;justify-content:space-between"><span>${n}</span><b>${v}</b></div><div class="meter"><i style="width:${w}%;background:var(--mon)"></i></div></div>`).join('')}</div>
+<div class="sec"><h2>Accounts</h2><span>Manage</span></div>
+<div class="list">${row('money','Savings account','Updated 9:41 · RM 1,240')}${row('plus','Connect a bank','Or import a statement')}</div>${tabs('money')}`;
+const bank=`${head('Money','Add money data')}
+<div class="list">${row('money','Connect your bank','Sign in on your bank’s own page')}${row('plus','Import a statement','CSV or PDF from your banking app')}${row('task','Add by hand','Amount first, category next')}</div>
+<div class="sec"><h2>Before you connect</h2></div>
+<div class="card"><p>VSTREAK never sees your bank password.</p><p style="margin-top:10px">It can read balances and transactions. It cannot move money.</p><p style="margin-top:10px" class="mu">You can disconnect and delete the data at any time. Bank connection depends on your country and bank.</p></div>
+${cta('money','Continue to your bank')}${tabs('money')}`;
+const only=new URLSearchParams(location.search).get('theme');
+out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1><div class="row" style="align-items:flex-start">${[todayFull,tasks,agent,money2].map(s=>`<div class="phone ${m} ${(s===todayFull||s===money2||s===tasks)?'tall':''}">${s}</div>`).join('')}</div>`).join('');
+</script>
