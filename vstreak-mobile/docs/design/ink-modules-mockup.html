@@ -83,18 +83,18 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 /* Money phones: theme.font sizes only, scaled by --k for the largest text */
 .m{--k:1;font-size:calc(17px*var(--k))}
-.m.xl{--k:2.35}
+.m.xl{--k:3.12}
 .m .date,.m .fn{font-size:calc(13px*var(--k))}
-.m .title{font-size:calc(34px*min(var(--k),1.5))}
-.m .top>div:first-child{min-width:0}
+.m .title{font-size:calc(34px*min(var(--k),2.4))}
+.m.tall.xl{padding-bottom:220px}
 .fn{color:var(--mu)}
 .m .hero-n{font-size:calc(56px*min(var(--k),1.35));font-weight:700;letter-spacing:-1.5px;line-height:1.1;white-space:nowrap}
 .m .lab{font-size:calc(15px*var(--k));color:var(--mu)}
-.m .num{font-size:calc(20px*var(--k));font-weight:700}
+.m .num{font-size:calc(22px*min(var(--k),2.4));font-weight:600;white-space:nowrap}
 .m .sec{flex-wrap:wrap;align-items:center}
 .m .sec h2{font-size:calc(20px*var(--k))}
 .m .sec span,.m .act{font-size:calc(15px*var(--k))}
-.act{min-width:44px;min-height:44px;margin:-12px 0;display:flex;align-items:center;justify-content:flex-end;font-weight:600;color:var(--tx)!important;font-size:17px}
+.act{min-width:44px;min-height:44px;margin:-12px 0;display:flex;align-items:center;justify-content:flex-end;font-weight:400;color:var(--mu)}
 .m .seg{padding:3px}
 .m .seg span{min-height:38px;display:grid;place-items:center;font-size:calc(13px*min(var(--k),1.35))}
 .m .seg span.on{background:var(--ac);color:var(--on)}
@@ -119,8 +119,9 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .cols i{display:block;width:var(--w);border-radius:3px 3px 0 0}
 .cat{margin:6px 0 12px}.cat:last-child{margin-bottom:0}
 .cat>div:first-child{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
-.add{position:absolute;left:20px;right:20px;bottom:100px}
-.m .btn{height:auto;min-height:52px;padding:8px 16px;font-size:calc(17px*min(var(--k),2));text-align:center}
+.add{position:absolute;left:20px;right:20px;bottom:100px;display:flex;justify-content:flex-end}
+.add .fab{position:static;height:auto;min-height:56px;padding:8px 24px;font-size:calc(17px*var(--k));white-space:nowrap}
+.m .btn{height:auto;min-height:52px;padding:8px 16px;font-size:calc(17px*var(--k));text-align:center}
 .btn.ghost{background:var(--s2);color:var(--tx)}
 .btn.danger{background:transparent;color:var(--danger)}
 .btn.off{opacity:.35}
@@ -150,7 +151,7 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .kb{position:absolute;left:0;right:0;bottom:0;height:290px;background:var(--s2);padding:8px 6px 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:48px;gap:7px;align-content:start;font-size:24px}
 .kb span{background:var(--s1);border-radius:6px;display:grid;place-items:center}
 .above{position:absolute;left:0;right:0;bottom:290px;padding:10px 20px;background:var(--bg)}
-.sheetbg{padding-top:56px}
+
 .clip{position:absolute;left:0;right:0;top:56px;bottom:366px;overflow:hidden;padding:0 20px}
 .tick{font-weight:700}
 .alert{position:absolute;left:60px;right:60px;top:300px;background:var(--s2);border-radius:22px;padding:20px 16px 12px;z-index:2}
@@ -221,7 +222,7 @@ const C='SGD';
 const sgd=v=>'S$'+(Number.isInteger(v)?v.toLocaleString('en-SG'):v.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}));
 const BUDGET=900;
 // cumulative spending by day; the last value is the month's total
-const daily=[[0,0],[1,80],[3,112],[6,150],[9,262],[12,298],[15,372],[18,401],[21,470],[24,512],[26,549],[28,588]];
+const daily=[[0,0],[1,80],[3,112],[6,150],[9,262],[12,298],[15,372],[18,401],[21,440],[24,455],[26,555],[28,588]];
 const SPENT=daily.at(-1)[1],EARNED=1800,LEFT=BUDGET-SPENT;
 const PACE=Math.floor(BUDGET*100*28/31)/100-SPENT;
 const year=[['Jan',1800,900],['Feb',1800,840],['Mar',1950,790],['Apr',1800,880],['May',1800,930],['Jun',1950,1040],['Jul',1800,780],['Aug',1800,860],['Sep',1950,810],['Oct',1800,1010],['Nov',2300,870],['Dec',EARNED,SPENT]];
@@ -232,7 +233,7 @@ const nav=(left,title,right='')=>`<div class="nav"><span class="${['Money','Sett
 const chevm=`<span class="chev">${icon('chev',16)}</span>`;
 const seg=(opts,on)=>`<div class="seg">${opts.map(o=>`<span class="${o===on?'on':''}">${o}</span>`).join('')}</div>`;
 const sec=(t,note='',action='')=>`<div class="sec"><h2>${t}</h2>${note?`<span>${note}</span>`:''}${action?`<span class="act">${action}</span>`:''}</div>`;
-const addBtn=()=>`<div class="add"><div class="btn">${icon('plus')}Add entry</div></div>`;
+const addBtn=()=>`<div class="add"><div class="fab">${icon('plus')}Add entry</div></div>`;
 const mhead=()=>`<div class="top"><div><div class="date">December 2026</div><div class="title">Money</div></div><div class="round">${icon('user')}</div></div>`;
 const mtop=(period='Month')=>`${mhead()}${seg(['Month','6 months','Year'],period)}`;
 const stat=(label,v)=>`<div><div class="lab">${label}</div><div class="num">${v}</div></div>`;
@@ -281,13 +282,13 @@ const waiting=[['food','Chicken rice','Today · Waiting to sync','S$5.50'],['mon
 const states=[
   phone('Nothing logged',`${mhead()}${emptyCard}${addBtn()}${tabs('money')}`,''),
   phone('No budget: no pace section',`${mtop()}${hero({budget:0})}${sec('Earned and spent','Last 6 months')}${bars(year.slice(6))}${sec('Where it went')}${where(monthCats)}${recentSec(recent.slice(0,2))}${addBtn()}${tabs('money')}`),
-  phone('Over budget',`${mtop()}${hero({spent:948})}${sec("This month's pace")}${pace(overPts)}${sec('Where it went')}${where([['Food',520],['Shopping',250],['Health',96],['Transport',82]])}${addBtn()}${tabs('money')}`),
+  phone('Over budget (other sections as in Month)',`${mtop()}${hero({spent:948})}${sec("This month's pace")}${pace(overPts)}${sec('Where it went')}${where([['Food',520],['Shopping',250],['Health',96],['Transport',82]])}${addBtn()}${tabs('money')}`),
   phone('Income only',`${mtop()}${hero({spent:0})}${sec('Earned and spent','Last 6 months')}${bars([...year.slice(6,11),['Dec',1800,0]])}${sec("This month's pace")}${pace([[0,0],[28,0]])}${sec('Where it went')}<div class="card"><p class="fn">No spending this month.</p></div>${recentSec([recent[4]])}${addBtn()}${tabs('money')}`),
   phone('Loading',`${mtop()}<div class="card state"><div class="spin"></div><p class="fn">Loading…</p></div>${addBtn()}${tabs('money')}`,''),
   phone('Failed, nothing saved on the phone',`${mhead()}<div class="card state"><p><b>Couldn't load your money</b></p><p class="fn">Check your connection and try again.</p><div class="btn ghost" style="margin-top:20px">Try again</div></div>${addBtn()}${tabs('money')}`,''),
-  phone('Offline, entries waiting',`${mhead()}<div class="note" style="margin:-6px 4px 12px">2 changes waiting for connection</div>${seg(['Month','6 months','Year'],'Month')}${hero()}${recentSec(waiting)}${addBtn()}${tabs('money')}`),
-  phone('Refresh failed, saved data kept',`${mhead()}<div class="list" style="margin-bottom:14px"><div class="li"><div class="main fn">Couldn't refresh. Showing what is saved.</div><span class="act" style="margin:0">Retry</span></div></div>${seg(['Month','6 months','Year'],'Month')}${hero()}${recentSec(recent.slice(0,3))}${addBtn()}${tabs('money')}`),
-  phone('Entries in another currency',`${mtop()}${hero()}<div class="note">2 entries in other currencies are not counted.</div>${recentSec([['food','Nasi lemak','Yesterday · Food','RM12'],recent[1],['money','Toll','20 Dec · Transport','RM9.50'],recent[3]])}${addBtn()}${tabs('money')}`)
+  phone('Offline, entries waiting (other sections as in Month)',`${mhead()}<div class="note" style="margin:-6px 4px 12px">2 changes waiting for connection</div>${seg(['Month','6 months','Year'],'Month')}${hero()}${recentSec(waiting)}${addBtn()}${tabs('money')}`),
+  phone('Refresh failed, saved data kept (other sections as in Month)',`${mhead()}<div class="list" style="margin-bottom:14px"><div class="li"><div class="main fn">Couldn't refresh. Showing what is saved.</div><span class="act" style="margin:0">Retry</span></div></div>${seg(['Month','6 months','Year'],'Month')}${hero()}${recentSec(recent.slice(0,3))}${addBtn()}${tabs('money')}`),
+  phone('Entries in another currency (other sections as in Month)',`${mtop()}${hero()}<div class="note">2 entries in other currencies are not counted.</div>${recentSec([['food','Nasi lemak','Yesterday · Food','RM12'],recent[1],recent[3],['money','Toll','20 Dec · Transport','RM9.50']])}${addBtn()}${tabs('money')}`)
 ];
 
 const keys=`<div class="kb">${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<span>${k}</span>`).join('')}</div>`;
@@ -295,13 +296,14 @@ const OUT=['Food','Transport','Health','Study','Shopping','Bills','Other'],IN=['
 const chips=(c,on)=>`<div class="cats">${c.map(n=>`<span class="${n===on?'on':''}">${n===on?'✓ ':''}${n}</span>`).join('')}</div>`;
 const field=(label,value,cls='',err='')=>`<div class="flab">${label}</div><div class="field ${cls}">${value}</div>${err?`<div class="err">${err}</div>`:''}`;
 const amt=(v,caret=true)=>`<div class="amount"><small>S$</small>${v===''?'<em>0</em>':v}${caret?'<i class="caret"></i>':''}</div>`;
-function form({title='Add entry',kind='Expense',value='12.50',cat='Food',name='',date='Today',dateErr='',amountErr='',save,off=false,kb=true}={}){
+function form({source='',title='Add entry',kind='Expense',value='12.50',cat='Food',name='',date='Today',dateErr='',amountErr='',save,off=false,kb=true}={}){
   const fields=`${nav('Cancel',title)}${seg(['Expense','Income'],kind)}${amt(value,kb)}${amountErr?`<div class="err">${amountErr}</div>`:''}
   ${chips(kind==='Income'?IN:OUT,cat)}<div class="list fields ${dateErr?'bad':''}"><div class="li"><div class="main ${name?'':'fn2'}">${name||'Title (optional)'}</div></div><div class="li"><div class="main">Date</div><span class="${dateErr?'red':'fn2'}">${date}</span>${chevm}</div></div>${dateErr?`<div class="err">${dateErr}</div>`:''}`;
   const btn=`<div class="btn ${off?'off':''}">${save||'Save S$'+value}</div>`;
   const del=title==='Edit entry'?'<div class="btn danger" style="margin-top:8px">Delete entry</div>':'';
+  const from=source?`<div class="note">${source}</div>`:'';
   return kb?`<div class="clip">${fields}</div><div class="above">${btn}</div>${keys}`
-    :`${fields}<div style="margin-top:24px">${btn}</div>${del}`;
+    :`${fields}${from}<div style="margin-top:24px">${btn}</div>${del}`;
 }
 const forms=[
   phone('Add expense, empty: Save is off',form({value:'',cat:'',off:true,save:'Save'}),''),
@@ -309,11 +311,11 @@ const forms=[
   phone('Add income',form({kind:'Income',value:'1,800',cat:'Salary'}),''),
   phone('Refused amount',form({value:'12.5555',amountErr:'Use at most 2 decimal places.',off:true,save:'Save'}),''),
   phone('Refused date',form({date:'3 Jan 2027',dateErr:'Choose a date from 1 January 2026 to today.',off:true,kb:false,save:'Save S$12.50'}),''),
-  phone('Edit a meal expense',form({title:'Edit entry',value:'5.50',name:'Chicken rice',kb:false,save:'Save S$5.50'})+`<div class="note" style="text-align:center">From your meal log</div>`,'short'),
+  phone('Edit a meal expense',form({title:'Edit entry',value:'5.50',name:'Chicken rice',kb:false,save:'Save S$5.50',source:'From your meal log'}),'short'),
   phone('Delete asks first',form({title:'Edit entry',value:'96',cat:'Health',name:'Gym pass',date:'26 Dec 2026',kb:false,save:'Save S$96'})+`<div class="dim"></div><div class="alert centre"><b>Delete this entry?</b><p class="fn">Gym pass, S$96.</p><div class="chips"><span class="chip">Cancel</span><span class="chip red">Delete</span></div></div>`,'')
 ];
 
-const octRows=[['money','Books','18 Nov · Study','S$42'],['money','Salary','25 Nov · Salary','+S$1,800'],['money','Allowance','2 Nov · Allowance','+S$500']];
+const octRows=[['money','Salary','25 Nov · Salary','+S$1,800'],['money','Books','18 Nov · Study','S$42'],['money','Allowance','2 Nov · Allowance','+S$500']];
 const bud=(v,has)=>`<div class="clip">${nav('Cancel','Monthly budget')}${amt(v)}<div class="note" style="text-align:center">Applies to every month, for SGD entries.</div>${has?'<div class="btn danger" style="margin-top:20px">Remove budget</div>':''}</div><div class="above"><div class="btn ${v===''?'off':''}">${v===''?'Save':'Save S$'+v}</div></div>${keys}`;
 const cur=[['SGD','Singapore dollar'],['MYR','Malaysian ringgit'],['USD','US dollar'],['EUR','Euro'],['GBP','British pound'],['AUD','Australian dollar'],['JPY','Japanese yen'],['IDR','Indonesian rupiah']];
 const other=[
@@ -341,7 +343,7 @@ const meal=[
 
 const xlMonth=`${mhead()}${seg(['Month','6 months','Year'],'Month')}${hero()}${sec('Earned and spent','Last 6 months')}${bars(year.slice(6),{xl:true})}${sec("This month's pace")}${pace()}${sec('Where it went')}${where(monthCats)}${recentSec(recent.slice(0,2))}${addBtn()}${tabs('money')}`;
 const large=[
-  phone('Largest text: Money, whole scroll',xlMonth,'tall xl'),
+  phone('Largest text: Money, whole scroll (Recent cut to two)',xlMonth,'tall xl'),
   phone('Largest text: add form, keyboard up',form(),'xl'),
   phone('Largest text: add form, whole scroll',form({kb:false}),'short xl')
 ];

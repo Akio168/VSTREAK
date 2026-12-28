@@ -36,15 +36,16 @@ A segmented control (Month, 6 months, Year) sets the period. "Year" is the last 
 | Where it went | expenses by category | same, for the period |
 | Recent | newest 5 entries, "All" opens the list of the last 12 months | same |
 
-Below these: "Recent" with "All", and one filled "Add entry" button above the tab bar. There is no **Accounts** section until statement import or a bank connection works (decided).
+Below these: "Recent" with "All", and a floating "Add entry" button at the bottom right, the shared `FloatingButton`. There is no **Accounts** section until statement import or a bank connection works (decided).
 
-- The top card holds the budget as a row that opens the budget sheet ("Set a monthly budget" when there is none). No figure appears twice on the screen.
+- The top card holds the budget as a row that opens the budget sheet ("Set a monthly budget" when there is none). Section headers do not repeat the top card's totals.
 - With no budget the top card shows "Spent this month" and Earned.
 - Add and edit: Expense or Income, amount with the decimal keypad, category chips, title and date; "Save S$12.50" sits above the keyboard and is off until the amount and category are valid. Delete asks first.
 - Currency is a new row in Settings that opens a list.
+- Largest text: figures and rows stack. The large title, big figures, stat figures and segmented labels stop growing early enough to stay on one line.
 
 **Calculations**
-- Left = budget − spent. Income does not raise it. Over budget reads "Over by S$20", in words as well as colour.
+- Left = budget − spent. Income does not raise it. Over budget reads "Over budget by" over the amount, in words as well as colour.
 - Pace = `floor(budget × day / days in month) − spent`: at or above zero "S$20 under pace", below "S$20 over pace". The solid line is spending added up day by day to today; the dashed line runs from zero to the budget at month end. Its scale starts at zero and covers the whole month. Sample: S$900 budget, S$588 spent on day 28 of 31 is S$224.90 under pace.
 - Category bars are relative to the largest category.
 - Minor units are shown only when they are not zero: S$9, S$9.50.
@@ -157,7 +158,7 @@ The order follows the dependencies: the assistant is only useful once it can rea
 - One table `money_entries` for expenses and income replaces `expenses` and `expense_categories`; categories are a list in the app.
 - Currency is a profile field, like the weight unit.
 - The manifest gains an optional `MealExpense`.
-- Accounts are left out of phase 1, unlike in the mockup.
+- Accounts are left out of phase 1.
 
 ## 13. Decisions for the owner
 
