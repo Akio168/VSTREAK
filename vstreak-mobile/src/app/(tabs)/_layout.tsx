@@ -12,9 +12,9 @@ export default function TabsLayout() {
   useTimezoneSync();
   const { colors } = useTheme();
   // A module's `add` screen is a task of its own, from photo to saved, so it has the whole screen. So do the
-  // forms of a budget and of an entry.
+  // forms of a budget, of an entry and of a task.
   const segments: readonly string[] = useSegments();
-  const task = ['add', 'budget'].includes(segments.at(-1) ?? '') || segments.includes('entry');
+  const form = ['add', 'budget'].includes(segments.at(-1) ?? '') || ['entry', 'task'].some((s) => segments.includes(s));
   // The provider is around every tab: the food screens ask it for the price of a meal.
   return (
     <MealExpenseProvider source={registry.mealExpense()}>
@@ -23,7 +23,7 @@ export default function TabsLayout() {
           headerShown: false,
           // Android lifts the bar above the keyboard, where it covers what is being typed about.
           tabBarHideOnKeyboard: Platform.OS === 'android',
-          tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator, display: task ? 'none' : 'flex' },
+          tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator, display: form ? 'none' : 'flex' },
           tabBarActiveTintColor: colors.tint,
           tabBarInactiveTintColor: colors.textMuted,
           tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },

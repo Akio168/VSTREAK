@@ -1,18 +1,10 @@
-import { Stack, useRouter } from 'expo-router';
+import { Stack } from 'expo-router';
+import { formOptions } from '@/ui/formOptions';
 import { headerOptions } from '@/ui/headerOptions';
-import { LinkButton } from '@/ui/LinkButton';
 import { useTheme } from '@/ui/theme';
 
 // The Money screen lies below a screen opened from a deep link or with `withAnchor`.
 export const unstable_settings = { anchor: 'index' };
-
-function Cancel() {
-  const router = useRouter();
-  return <LinkButton title="Cancel" onPress={() => router.back()} />;
-}
-
-// A form is left with Cancel, not with a back arrow.
-const form = (title: string) => ({ title, headerBackVisible: false, headerLeft: () => <Cancel /> });
 
 export default function MoneyLayout() {
   const { colors } = useTheme();
@@ -25,9 +17,9 @@ export default function MoneyLayout() {
     >
       <Stack.Screen name="index" options={{ title: 'Money', headerShown: false }} />
       <Stack.Screen name="all" options={{ title: 'All entries' }} />
-      <Stack.Screen name="add" options={form('Add entry')} />
-      <Stack.Screen name="budget" options={form('Monthly budget')} />
-      <Stack.Screen name="entry/[id]" options={form('Edit entry')} />
+      <Stack.Screen name="add" options={formOptions('Add entry')} />
+      <Stack.Screen name="budget" options={formOptions('Monthly budget')} />
+      <Stack.Screen name="entry/[id]" options={formOptions('Edit entry')} />
     </Stack>
   );
 }
