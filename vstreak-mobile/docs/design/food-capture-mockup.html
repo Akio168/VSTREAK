@@ -63,7 +63,7 @@ p,div,span,button{overflow-wrap:break-word}
 
 /* Day hero: each segment of the tape is one meal, as wide as its share of the target. */
 .tape{display:flex;gap:3px;height:76px;border-radius:16px;overflow:hidden;background:var(--fill);position:relative;margin-top:8px;flex:none}
-.tape>div{min-width:14px;position:relative;overflow:hidden;background:var(--tintFill)}
+.tape>div{min-width:14px;position:relative;overflow:hidden}.tape>.plain{background:var(--tintFill)}
 .tape svg.dish{position:absolute;inset:0;width:100%;height:100%}
 .tape .free{background:transparent;flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .mark{position:absolute;top:0;bottom:0;width:3px;background:var(--text)}
@@ -216,7 +216,7 @@ const coffee = [food('Coffee with milk', '1 cup', 60, 3, 5, 3, false)];
 const toast = [food('Toast with peanut butter', '2 slices', 310, null, null, null, false)];
 const salmon = [food('Salmon fillet', '1 piece, about 160 g', 330, 34, 0, 21), food('White rice', '1 cup, about 180 g', 234, 5, 51, 1), food('Broccoli', '1 cup, about 100 g', 35, 2, 7, 0)];
 const meal = (time, items, photo) => ({ time, items, photo });
-const M1 = meal('08:10', oats, 'oats'), M2 = meal('10:30', coffee, 'coffee'), M3 = meal('12:40', bowl, 'bowl'), M4 = meal('19:20', salmon, 'salmon'), MT = meal('15:00', toast);
+const M1 = meal('08:10', oats, 'oats'), M2 = meal('10:30', coffee, 'coffee'), M3 = meal('12:40', bowl, 'bowl'), M4 = meal('19:20', salmon, 'salmon'), MT = meal('21:00', toast);
 const TARGET = { kcal: 2200, p: 140 };
 const mealName = m => m.items.map((i, n) => (n ? i.name.toLowerCase() : i.name)).join(', ');
 
@@ -246,7 +246,7 @@ const status = '<div class="status"><span>9:41</span><i></i></div>';
 const tabs = `<div class="tabs" role="tablist">${[['Dashboard', I.grid], ['Gym', I.bar], ['Food', I.camera], ['Settings', I.gear]].map(([n, i]) => `<div class="${n === 'Food' ? 'on' : ''}" role="tab">${svg(i)}${n}</div>`).join('')}</div>`;
 const dockButtons = `<button class="side">${svg(I.library, 28)}Library</button>
   <button class="shoot" aria-label="Take a photo of your meal"><span>${svg(I.camera, 34)}</span></button>
-  <button class="side">${svg(I.pencil, 28)}Enter myself</button>`;
+  <button class="side">${svg(I.pencil, 28)}Enter it myself</button>`;
 const dock = `<div class="dock">${dockButtons}</div>`;
 /* At large text the dock is not pinned: it would cover half of the screen. */
 const bigDock = `<div class="stack">${btn(svg(I.camera) + 'Take photo')}${btn('Choose from library', 'ghost')}${btn('Enter it myself', 'ghost')}</div>`;
@@ -260,7 +260,7 @@ function dayHero(meals, target, big) {
   const scale = Math.max(target.kcal || kcal || 1, kcal);
   const headline = left === null ? [fmt(kcal), 'kcal eaten'] : left >= 0 ? [fmt(left), 'kcal left'] : [fmt(-left), 'kcal over'];
   const tape = `<div class="tape" role="img" aria-label="${fmt(kcal)}${target.kcal ? ` of ${fmt(target.kcal)}` : ''} kilocalories, in ${meals.length} meals">
-    ${meals.map(m => `<div style="flex:0 0 calc(${(sum(m.items, 'kcal') / scale) * 100}% - 3px)">${m.photo ? dish(m.photo, '') : ''}</div>`).join('')}
+    ${meals.map(m => `<div class="${m.photo ? '' : 'plain'}" style="flex:0 0 calc(${(sum(m.items, 'kcal') / scale) * 100}% - 3px)">${m.photo ? dish(m.photo, '') : ''}</div>`).join('')}
     ${kcal < scale || !meals.length ? `<div class="free">${meals.length ? '' : `<span class="foot">Your first meal starts here</span>`}</div>` : ''}
     ${target.kcal && kcal > target.kcal ? `<span class="mark" style="left:${(target.kcal / scale) * 100}%"></span>` : ''}</div>`;
   const macro = (label, value, goal) => `<div class="macro"><span class="foot muted">${goal !== undefined ? '<span class="dot"></span>' : ''}${label}</span>
@@ -269,14 +269,14 @@ function dayHero(meals, target, big) {
   return `<div class="stack" style="gap:0">
     <div><span class="hero">${headline[0]}</span> <span class="headline muted">${headline[1]}</span></div>
     ${tape}
-    <div class="axis foot muted"><span>${target.kcal ? `${fmt(kcal)} eaten` : `${meals.length} ${meals.length === 1 ? 'meal' : 'meals'}`}</span>${target.kcal ? `<span>Target ${fmt(target.kcal)}</span>` : link('Set a daily target')}</div>
+    <div class="axis foot muted"><span>${target.kcal ? `${fmt(kcal)} eaten${items.some(i => i.est) ? ' · estimated' : ''}` : `${meals.length} ${meals.length === 1 ? 'meal' : 'meals'}${items.some(i => i.est) ? ' · estimated' : ''}`}</span>${target.kcal ? `<span>Target ${fmt(target.kcal)}</span>` : link('Set a daily target')}</div>
     <div class="macros">${macro('Protein', p, target.p ?? null)}${macro('Carbs', c)}${macro('Fat', f)}</div>
     ${missing ? '<div class="foot muted" style="margin-top:8px">Some foods have no protein, carbs or fat value.</div>' : ''}</div>`;
 }
 const thumb = m => `<span class="thumb">${m.photo ? dish(m.photo) : svg(I.fork)}</span>`;
 const mealRow = m => {
   const items = m.items, missing = items.some(i => i.p === null);
-  return `<button class="row meal">${thumb(m)}<span class="grow"><span class="headline">${mealName(m)}</span><br><span class="foot muted">${m.time} · ${missing ? 'protein not known' : `${sum(items, 'p')} g protein`}</span></span>
+  return `<button class="row meal">${thumb(m)}<span class="grow"><span class="headline">${mealName(m)}</span><br><span class="foot muted">${m.time} · ${missing ? 'protein not known' : `${sum(items, 'p')} g protein`}${items.some(i => i.est) ? ' · estimated' : ''}</span></span>
     <span style="flex:none;text-align:right"><span class="headline">${fmt(sum(items, 'kcal'))}</span><br><span class="foot muted">kcal</span></span></button>`;
 };
 const header = (big) => `<div class="sh"><div><div class="foot muted">MONDAY 28 DECEMBER</div><div class="large" role="heading">Food</div></div><button class="link">${svg(I.target)}Targets</button></div>`;
@@ -294,7 +294,7 @@ function home({ meals = [M1, M2, M3], target = TARGET, state, big, over = '' } =
 /* ---------- 2. Capture ---------- */
 const systemCamera = `<div class="sys"><div class="top2">System camera</div><div class="view">${dish('bowl', 'Camera preview')}</div><div class="ctl"><span>Cancel</span><i></i><span style="width:52px"></span></div></div>`;
 const systemLibrary = `<div class="sys" style="padding-top:60px"><div style="display:flex;justify-content:space-between;padding:12px 20px"><span>Cancel</span><b>Photos</b><span style="width:52px"></span></div><div class="grid3">${['salmon', 'bowl', 'oats', 'coffee', 'bowl', 'salmon', 'oats', 'salmon', 'coffee', 'bowl', 'oats', 'bowl', 'salmon', 'coffee', 'oats'].map(k => dish(k, 'Photo')).join('')}</div></div>`;
-const denied = home({ over: `<div class="dim mid"><div class="alert" role="alertdialog"><div><b class="headline">Camera access is off</b><p>Turn it on in Settings, or choose a photo instead.</p></div><footer><button>Library</button><button style="color:var(--tint)">Settings</button></footer></div></div>` });
+const denied = home({ over: `<div class="dim mid"><div class="alert" role="alertdialog"><div><b class="headline">Camera access is off</b><p>Turn it on in Settings, or choose a photo instead.</p></div><footer style="grid-template-columns:1fr"><button style="border-bottom:.5px solid var(--sep)">Choose from library</button><button style="border:0;border-bottom:.5px solid var(--sep);color:var(--tint);font-weight:400">Open Settings</button><button style="border:0;color:var(--tint);font-weight:600">Cancel</button></footer></div></div>` });
 
 /* ---------- 3. Analyzing ---------- */
 const sweepSvg = () => { const id = 'sw' + uid++; return `<div class="sweep"><svg preserveAspectRatio="none" viewBox="0 0 10 140"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7450f5" stop-opacity="0"/><stop offset=".5" stop-color="#b7a5ff" stop-opacity=".75"/><stop offset=".52" stop-color="#fff" stop-opacity=".95"/><stop offset=".54" stop-color="#b7a5ff" stop-opacity=".75"/><stop offset="1" stop-color="#7450f5" stop-opacity="0"/></linearGradient></defs><rect width="10" height="140" fill="url(#${id})"/></svg></div>`; };
@@ -319,15 +319,16 @@ function totals(items, title = 'This meal') {
     <div><span class="hero">${fmt(sum(items, 'kcal'))}</span> <span class="headline muted">kcal</span></div>
     <div class="four"><div class="macro"><span class="foot muted"><span class="dot"></span>Protein</span><span class="num">${sum(items, 'p')} g</span></div><div class="macro"><span class="foot muted">Carbs</span><span class="num">${sum(items, 'c')} g</span></div><div class="macro"><span class="foot muted">Fat</span><span class="num">${sum(items, 'f')} g</span></div></div></div>`;
 }
-const input = (label, value, wide) => `<div class="field ${wide ? 'wide' : ''}"><span class="foot muted">${label}</span><button class="input" aria-label="${label}, ${value}">${value}</button></div>`;
+const input = (label, value, wide) => `<div class="field ${wide ? 'wide' : ''}"><span class="foot muted">${label}</span><button class="input" aria-label="${label}, ${value}">${['Required', 'Optional', 'Not known'].includes(value) ? `<span class="muted">${value}</span>` : value}</button></div>`;
 function foodRow(i, open, times = 1) {
-  const head = `<button class="row" aria-expanded="${!!open}"><span class="grow"><span class="headline">${i.name}</span><br><span class="foot muted">${i.portion}${times === 1 ? '' : ` × ${times === 1.5 ? '1½' : times}`}</span><br><span class="foot muted">Protein ${g(i.p)} · Carbs ${g(i.c)} · Fat ${g(i.f)}</span></span>
+  const portion = times === 1 ? i.portion : `${times === 1.5 ? '1½' : times === .5 ? '½' : times} × ${i.portion}`;
+  const head = `<button class="row" aria-expanded="${!!open}"><span class="grow"><span class="headline">${i.name}</span><br><span class="foot muted">${portion}</span><br><span class="foot muted">Protein ${g(i.p)} · Carbs ${g(i.c)} · Fat ${g(i.f)}</span></span>
     <span style="flex:none;text-align:right"><span class="headline">${fmt(i.kcal)}</span><br><span class="foot muted">kcal</span></span><span class="chev">${svg(I.chev, 18)}</span></button>`;
   if (!open) return `<div>${head}</div>`;
   return `<div class="open">${head}<div class="edit"><div class="field"><span class="label">How much did you eat?</span>
     <div class="times" role="radiogroup" aria-label="Portion, compared with the estimate">${[[.5, '½×'], [1, '1×'], [1.5, '1½×'], [2, '2×']].map(([v, t]) => `<button role="radio" aria-checked="${v === times}">${t}</button>`).join('')}</div>
     <span class="foot muted">Changes calories, protein, carbs and fat together.</span></div>
-    <div class="fields">${input('Name', i.name, true)}${input('Portion', i.portion, true)}${input('Calories (kcal)', i.kcal)}${input('Protein (g)', i.p)}${input('Carbs (g)', i.c)}${input('Fat (g)', i.f)}</div>
+    <div class="fields">${input('Name', i.name, true)}${input('Portion', portion, true)}${input('Calories (kcal)', i.kcal)}${input('Protein (g)', i.p)}${input('Carbs (g)', i.c)}${input('Fat (g)', i.f)}</div>
     ${link('Remove food', 'danger')}</div></div>`;
 }
 const scaled = (i, k) => ({ ...i, kcal: Math.round(i.kcal * k), p: Math.round(i.p * k), c: Math.round(i.c * k), f: Math.round(i.f * k) });
@@ -365,22 +366,22 @@ const discardAlert = `<div class="dim mid"><div class="alert" role="alertdialog"
 
 /* ---------- Gallery ---------- */
 const phone = (title, sub, inner, { big, tall } = {}) =>
-  `<figure><figcaption>${title}<span>${sub}</span></figcaption><div class="phone ${big ? 'big' : ''} ${tall ? 'tall' : ''}" ${big ? 'style="--fs:3.12"' : ''}>${inner}</div></figure>`;
+  `<figure><figcaption>${title}<span>${sub}</span></figcaption><div class="phone ${big ? 'big' : ''} ${tall ? 'tall' : ''}" ${big ? 'style="--fs:3.571"' : ''}>${inner}</div></figure>`;
 
 const SECTIONS = [
   ['Food tab', 'The hero is what is left today, over a tape of the meals that used it: each piece is that meal’s photo, as wide as its share of the target. Protein is the only other target the app has, so only it gets a bar. The camera sits under the thumb and the tab icon is a camera.', () => [
     phone('A day in progress', 'Newest meal first', home()),
     phone('The empty day', 'The tape is the invitation', home({ meals: [] })),
     phone('No targets yet', 'Eaten amounts, one link to set a target', home({ target: {} })),
-    phone('Over target', 'The vertical line is the target. A typed meal has no photo or protein.', home({ meals: [M1, M2, M3, MT, M4, M4], target: { kcal: 2200, p: 100 } })),
+    phone('Over target', 'The vertical line is the target. A typed meal has no photo or protein.', home({ meals: [M1, M2, M3, M4, MT], target: { kcal: 1800, p: 100 } })),
     phone('Loading', 'Never zeros while loading', home({ state: 'loading' })),
     phone('Could not load', 'Capture still works', home({ state: 'failed' })),
   ]],
-  ['Capture', 'One tap on the camera button opens the system camera: no screen in between. Accepting the picture starts the analysis at once. Library and Enter myself sit beside the button, so they are there before the camera opens and after it is cancelled.', () => [
+  ['Capture', 'One tap on the camera button opens the system camera: no screen in between. Accepting the picture starts the analysis at once. Library and Enter it myself sit beside the button, so they are there before the camera opens and after it is cancelled.', () => [
     phone('1. Tap the camera button', '', home()),
     phone('2. System camera', 'Drawn for context; the app cannot change it. Cancel returns to Food.', systemCamera),
     phone('Library instead', 'The system picker; choosing starts the same analysis', systemLibrary),
-    phone('Camera access off', 'A system alert', denied),
+    phone('Camera access off', 'The app’s alert', denied),
   ]],
   ['Analyzing', 'The photo, large, with a light band moving down it and corner brackets that close in slightly. Built with Animated (translateY, scale, opacity, native driver) and one react-native-svg gradient. The text only says what the app knows: preparing, then waiting, then a note after 12 seconds. No percentage, no invented food names.', () => [
     phone('Preparing', 'While the photo is being read', analyzing({ stage: 'prep' })),
@@ -397,13 +398,14 @@ const SECTIONS = [
   ]],
   ['Consent, failures and typing', 'The photo stays on every one. Messages are the app’s own; signed out and a rejected photo use this layout with their existing messages.', () => [
     phone('First estimate only', 'After the photo is taken, before it is sent', consent),
+    phone('Cancelled, or notice dismissed', 'After Cancel while analyzing, or swiping the notice down. Nothing more is sent until Estimate.', failure({ icon: I.camera, message: 'This photo has not been estimated.', actions: btn('Estimate') + btn('Enter it myself', 'ghost') })),
     phone('No estimate', 'Service or connection error', failure({ message: 'The estimate did not work. Try again or enter it yourself.', actions: btn('Try again') + btn('Enter it myself', 'ghost') })),
     phone('No food found', 'A new photo comes first', failure({ message: 'No food was found in the photo. Try another photo or enter it yourself.', actions: btn('Retake photo') + btn('Enter it myself', 'ghost') })),
     phone('Offline', 'Retry turns on when the connection is back', failure({ icon: I.offline, message: 'You are offline. Enter the numbers yourself.', actions: btn('Enter it myself') + `<button class="btn ghost" disabled style="opacity:.45">Try again</button>` })),
     phone('Daily limit of 20', 'No retry: it cannot work today', failure({ icon: I.clock, message: 'You have used today\'s estimates. You can still enter meals yourself.', actions: btn('Enter it myself') })),
     phone('Enter it myself', 'Also where the Food tab button leads, then without the photo', typing),
   ]],
-  ['Largest text size', 'Font scale about 3.1. Columns stack, the pinned camera dock moves into the page, and the big numbers stop growing early. Tab bar and status bar keep their size.', () => [
+  ['Largest text size', 'iOS accessibility size 5 (font scale 3.571). Columns stack, the pinned camera dock moves into the page, and the big numbers stop growing early. Tab bar and status bar keep their size.', () => [
     phone('Food tab', 'Whole screen', home({ big: true }), { big: true, tall: true }),
     phone('Result', 'Whole screen', result({ big: true }), { big: true, tall: true }),
     phone('Analyzing', 'The photo gets shorter so the text and Cancel stay reachable', analyzing(), { big: true, tall: true }),
