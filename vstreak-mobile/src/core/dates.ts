@@ -52,6 +52,23 @@ export function addDays(localDate: string, days: number): string {
   return format(new Date(Date.UTC(y, m - 1, d + days)));
 }
 
+/** "2026-12". */
+export function monthOf(localDate: string): string {
+  return localDate.slice(0, 7);
+}
+
+export function addMonths(month: string, n: number): string {
+  const [y, m] = parse(month);
+  return format(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7);
+}
+
+/** The first and last day of a month, and how many days it has. */
+export function monthRange(month: string): { start: string; end: string; days: number } {
+  const [y, m] = parse(month);
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { start: `${month}-01`, end: `${month}-${pad(days)}`, days };
+}
+
 /** Monday to Sunday week containing the given local date. */
 export function weekRange(localDate: string): { start: string; end: string } {
   const [y, m, d] = parse(localDate);

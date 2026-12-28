@@ -1,4 +1,4 @@
-import { addDays, dayLabel, isValidTimeZone, localDateString, longDate, resolveTimeZone, weekRange } from '@/core/dates';
+import { addDays, addMonths, dayLabel, isValidTimeZone, localDateString, longDate, monthOf, monthRange, resolveTimeZone, weekRange } from '@/core/dates';
 
 describe('localDateString', () => {
   const instant = new Date('2026-01-01T02:00:00Z');
@@ -85,4 +85,23 @@ test.each([
   ['2027-01-03', 'Sunday 3 January'],
 ])('longDate(%s) is %s', (date, text) => {
   expect(longDate(date)).toBe(text);
+});
+
+describe('months', () => {
+  test('monthOf is the year and month of a date', () => {
+    expect(monthOf('2026-12-28')).toBe('2026-12');
+  });
+
+  test('addMonths crosses years both ways', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01');
+    expect(addMonths('2027-01', -1)).toBe('2026-12');
+    expect(addMonths('2026-12', -11)).toBe('2026-01');
+    expect(addMonths('2026-12', 0)).toBe('2026-12');
+  });
+
+  test('monthRange gives the first day, the last day and the length, leap years included', () => {
+    expect(monthRange('2026-12')).toEqual({ start: '2026-12-01', end: '2026-12-31', days: 31 });
+    expect(monthRange('2026-02')).toEqual({ start: '2026-02-01', end: '2026-02-28', days: 28 });
+    expect(monthRange('2028-02')).toEqual({ start: '2028-02-01', end: '2028-02-29', days: 29 });
+  });
 });
