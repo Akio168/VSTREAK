@@ -81,6 +81,7 @@ const useStyles = createStyles(({ colors }) => ({
     minHeight: 48,
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignContent: 'center',
     alignItems: 'center',
     gap: theme.spacing.sm,
     paddingHorizontal: theme.spacing.md,

@@ -21,6 +21,7 @@ type Props = {
   outlineError?: boolean;
   /** Stands inside the field before the text, such as a currency symbol. */
   prefix?: string;
+  autoFocus?: boolean;
 };
 
 export function TextField({
@@ -38,6 +39,7 @@ export function TextField({
   editable = true,
   outlineError,
   prefix,
+  autoFocus,
 }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -56,6 +58,7 @@ export function TextField({
       multiline={multiline}
       maxLength={maxLength}
       editable={editable}
+      autoFocus={autoFocus}
     />
   );
   return (
