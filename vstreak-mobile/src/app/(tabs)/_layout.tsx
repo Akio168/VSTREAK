@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, useSegments } from 'expo-router';
 import { Platform } from 'react-native';
 import { useTimezoneSync } from '@/core/profile/useTimezoneSync';
 import { registry } from '@/modules';
@@ -10,13 +10,16 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export default function TabsLayout() {
   useTimezoneSync();
   const { colors } = useTheme();
+  // A module's `add` screen is a task of its own, from photo to saved, so it has the whole screen.
+  const segments: readonly string[] = useSegments();
+  const adding = segments.at(-1) === 'add';
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         // Android lifts the bar above the keyboard, where it covers what is being typed about.
         tabBarHideOnKeyboard: Platform.OS === 'android',
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator },
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator, display: adding ? 'none' : 'flex' },
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.textMuted,
       }}

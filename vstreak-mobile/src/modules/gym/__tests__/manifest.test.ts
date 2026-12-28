@@ -22,7 +22,7 @@ test('the app registry includes the gym tab', () => {
 });
 
 test('the dashboard shows the gym widgets in the designed order', () => {
-  expect(registry.widgets()).toEqual([
+  expect(gymManifest.widgets).toEqual([
     { id: 'gym-week', order: 10, title: 'This week', Component: WeekWidget },
     { id: 'gym-numbers', order: 20, title: 'Calories and sets', Component: NumbersWidget },
     { id: 'gym-workout', order: 30, title: 'Workout', Component: WorkoutWidget },

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VSTREAK Food capture mockup</title>
+<style>
+/* Colours, spacing and type are those of src/ui/theme.ts. One new token is proposed: --protein. */
+[data-theme=dark]{--page:#161618;--bg:#000;--card:#1c1c1e;--fill:#2c2c2e;--text:#fff;--muted:#98989f;--sep:#38383a;--tint:#9d85ff;--tintFill:#7450f5;--danger:#ff6961;--protein:#40d6b8}
+[data-theme=light]{--page:#dcdce1;--bg:#f2f2f7;--card:#fff;--fill:#e9e9ee;--text:#000;--muted:#636366;--sep:#d8d8dc;--tint:#5b3dd6;--tintFill:#6344e0;--danger:#c4000f;--protein:#007a66}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--text);padding:20px}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;text-align:inherit}
+button{cursor:pointer}button:active{opacity:.6}
+
+/* The page around the phones */
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top h1{font-size:20px}.note{font-size:13px;color:var(--muted);max-width:780px;line-height:1.45}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px}
+.seg button{min-height:44px;min-width:44px;padding:0 18px;border-radius:7px;font-size:13px;font-weight:600;text-align:center}.seg [aria-pressed=true]{background:var(--card)}
+.toc{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0}.toc a{color:var(--tint);font-size:13px}
+section{margin-top:36px}section>h2{font-size:18px;margin-bottom:4px}
+.frames{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-top:12px}
+figure{width:377px}figcaption{font-size:13px;font-weight:600;margin-bottom:6px;min-height:50px}figcaption span{display:block;font-weight:400;color:var(--muted)}
+
+/* Phone: 375 x 812 pt, clipped like a real screen. .tall grows to show everything that scrolls. */
+.phone{--fs:1;width:377px;height:814px;background:var(--bg);border:1px solid var(--sep);border-radius:44px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.phone.tall{height:auto;min-height:814px}
+.status{height:47px;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0;font-size:15px;font-weight:600;flex:none}
+.status i{display:block;width:24px;height:11px;border:1.5px solid currentColor;border-radius:3px;opacity:.6}
+.body{padding:0 16px 16px;display:flex;flex-direction:column;gap:16px;flex:1;min-height:0;overflow:hidden}
+.phone.tall .body{overflow:visible}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:.5px solid var(--sep);padding:6px 0 28px;flex:none}
+.tabs div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--muted)}.tabs .on{color:var(--tint)}
+
+/* Type: font sizes follow the text size, spacing does not, as in React Native. */
+.large{font-size:calc(34px*var(--fs));font-weight:700;line-height:1.15}
+.title{font-size:calc(28px*var(--fs));font-weight:700;line-height:1.2}
+.heading{font-size:calc(20px*var(--fs));font-weight:700}
+.headline{font-size:calc(17px*var(--fs));font-weight:600}
+.t{font-size:calc(17px*var(--fs));line-height:1.35}
+.label{font-size:calc(15px*var(--fs));font-weight:600}
+.foot{font-size:calc(13px*var(--fs));line-height:1.4}
+.cap{font-size:calc(12px*var(--fs))}
+.hero{font-size:calc(64px*var(--fs));font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.big .hero{font-size:calc(34px*var(--fs))}
+.num{font-size:calc(22px*var(--fs));font-weight:600;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.accent{color:var(--tint)}.danger{color:var(--danger)}.center{text-align:center}
+p,div,span,button{overflow-wrap:break-word}
+
+/* Shared components */
+.list{background:var(--card);border-radius:12px;overflow:hidden;flex:none}
+.list>*+*{border-top:.5px solid var(--sep)}
+.card{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;flex:none}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;text-align:left}
+.grow{flex:1;min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;flex:none;border-radius:14px;padding:8px 20px;text-align:center;font-size:calc(17px*var(--fs));font-weight:600;background:var(--tintFill);color:#fff}
+.btn.ghost{background:var(--fill);color:var(--text)}
+.link{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;color:var(--tint);font-size:calc(17px*var(--fs));text-align:center}
+.link.danger{color:var(--danger)}
+.stack{display:flex;flex-direction:column;gap:8px;flex:none}
+.sh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px}
+
+/* Day hero: each segment of the tape is one meal, as wide as its share of the target. */
+.tape{display:flex;gap:3px;height:76px;border-radius:16px;overflow:hidden;background:var(--fill);position:relative;margin-top:8px;flex:none}
+.tape>div{min-width:14px;position:relative;overflow:hidden}.tape>.plain{background:var(--tintFill)}
+.tape svg.dish{position:absolute;inset:0;width:100%;height:100%}
+.tape .free{background:transparent;flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.mark{position:absolute;top:0;bottom:0;width:3px;background:var(--text)}
+.axis{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px}
+.macro{display:flex;flex-direction:column;gap:2px;min-width:0}
+.macros{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:12px;border-top:.5px solid var(--sep);padding-top:12px;margin-top:12px}
+.big .macros{grid-template-columns:1fr}
+.bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:3px;background:var(--protein)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--protein);margin-right:5px}
+
+.thumb{width:60px;height:60px;border-radius:12px;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--fill);color:var(--muted)}
+.thumb svg.dish{width:100%;height:100%}
+.big .meal{flex-wrap:wrap}.big .meal .grow{flex-basis:100%}
+
+/* Capture dock: camera in the middle, the two other ways in beside it. */
+.dock{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 24px 10px;flex:none;background:var(--bg);border-top:.5px solid var(--sep)}
+.dock .side{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;font-size:12px;color:var(--tint);text-align:center}
+.shoot{width:84px;height:84px;border-radius:42px;border:3px solid var(--tintFill);display:grid;place-items:center}
+.shoot span{width:70px;height:70px;border-radius:35px;background:var(--tintFill);color:#fff;display:grid;place-items:center}
+
+/* System camera and library, drawn only to show where the app is not in control. */
+.sys{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column}
+.sys .view{height:500px;position:relative;flex:none}.sys .view svg.dish{width:100%;height:100%}
+.sys .ctl{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:17px}
+.sys .ctl i{width:66px;height:66px;border-radius:33px;background:#fff;box-shadow:0 0 0 3px #000,0 0 0 6px #fff}
+.sys .top2{height:110px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font-size:13px;color:#ffd60a;flex:none}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.grid3 svg{width:100%;aspect-ratio:1}
+
+/* Analyzing */
+.photo{position:relative;overflow:hidden;background:var(--fill);flex:none}
+.photo>svg.dish{display:block;width:100%;height:100%}
+.analyze .photo{height:480px;border-radius:24px}
+.big .analyze .photo,.big.analyze-phone .photo{height:300px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.22)}
+.sweep{position:absolute;left:0;right:0;top:0;height:140px;animation:sweep 2.4s ease-in-out infinite alternate}
+.sweep svg{display:block;width:100%;height:100%}
+@keyframes sweep{from{transform:translateY(-70px)}to{transform:translateY(410px)}}
+.corners{position:absolute;inset:18px;animation:breathe 1.2s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(1);opacity:.75}to{transform:scale(.965);opacity:1}}
+.corners i{position:absolute;width:36px;height:36px;border:0 solid #fff}
+.corners i:nth-child(1){top:0;left:0;border-width:3px 0 0 3px;border-top-left-radius:14px}
+.corners i:nth-child(2){top:0;right:0;border-width:3px 3px 0 0;border-top-right-radius:14px}
+.corners i:nth-child(3){bottom:0;left:0;border-width:0 0 3px 3px;border-bottom-left-radius:14px}
+.corners i:nth-child(4){bottom:0;right:0;border-width:0 3px 3px 0;border-bottom-right-radius:14px}
+.steps{display:flex;gap:6px;justify-content:center}.steps i{width:28px;height:4px;border-radius:2px;background:var(--fill)}.steps i.on{background:var(--tintFill)}
+.still .sweep{display:none}.still .corners{animation:none}
+@media(prefers-reduced-motion:reduce){.sweep{display:none}.corners{animation:none}}
+
+/* Result */
+.result .photo{height:232px;margin:0 -16px}
+.result .photo.short{height:168px}
+.over{position:absolute;min-width:44px;min-height:44px;border-radius:22px;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font-size:15px;font-weight:600}
+.lift{margin-top:-44px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.four{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:.5px solid var(--sep);padding-top:12px}
+.big .four{grid-template-columns:1fr}
+.food .row{min-height:60px;padding:10px 16px}
+.chev{color:var(--muted);flex:none}.open .chev{transform:rotate(90deg)}
+.big .food .row{flex-wrap:wrap}.big .food .row .grow{flex-basis:100%}
+.edit{padding:0 16px 8px;display:flex;flex-direction:column;gap:12px}
+.times{display:grid;grid-template-columns:repeat(4,1fr);background:var(--fill);border-radius:10px;padding:2px}
+.times button{min-height:44px;border-radius:8px;text-align:center;font-weight:600;font-size:calc(15px*var(--fs))}
+.times [aria-checked=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.big .times{grid-template-columns:1fr 1fr}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.fields .wide{grid-column:1/-1}.big .fields{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.input{display:flex;align-items:center;width:100%;min-height:48px;border-radius:10px;background:var(--fill);padding:10px 14px;font-size:calc(17px*var(--fs));line-height:1.3}
+.pinned{flex:none;padding:10px 16px 34px;border-top:.5px solid var(--sep);background:var(--bg)}
+.pics{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Failure, sheet, alert */
+.banner{display:flex;gap:12px;align-items:flex-start}
+.big .banner{flex-direction:column}
+.sign{width:36px;height:36px;border-radius:18px;background:var(--fill);display:grid;place-items:center;flex:none}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:var(--card);border-radius:16px 16px 0 0;padding:28px 24px 34px;display:flex;flex-direction:column;gap:16px}
+.dim.mid{justify-content:center;align-items:center}
+.alert{width:270px;border-radius:14px;background:var(--card);border:.5px solid var(--sep);text-align:center;overflow:hidden}
+.alert>div{padding:18px 16px}.alert p{font-size:13px;margin-top:4px}
+.alert footer{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--sep)}
+.alert button{min-height:44px;color:var(--tint);font-size:17px;text-align:center}.alert button+button{border-left:.5px solid var(--sep);color:var(--danger);font-weight:600}
+.spin{height:20px;border-radius:6px;background:var(--fill)}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Food: capture, analyzing and result (for approval)</h1>
+  <div class="seg" role="group" aria-label="Appearance"><button data-t="dark" aria-pressed="true">Dark</button><button data-t="light" aria-pressed="false">Light</button></div>
+</div>
+<p class="note">Sample data and drawn food instead of photos. Nothing here is built yet. Phones are 375 × 812 pt and clip like a real screen; frames marked "whole screen" grow to show everything that scrolls. The camera and photo library are the system's own screens.</p>
+<nav class="toc" id="toc"></nav>
+<main id="main"></main>
+
+<script>
+'use strict';
+const fmt = n => n.toLocaleString('en-US');
+const sum = (list, k) => list.reduce((a, i) => a + (i[k] ?? 0), 0);
+
+/* ---------- Drawn food, standing in for photos ---------- */
+let uid = 0;
+function dish(kind, label = 'Photo of the meal') {
+  let seed = { bowl: 7, oats: 11, salmon: 23, coffee: 5 }[kind];
+  const r = (a = 0, b = 1) => a + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (b - a);
+  const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const inCircle = (cx, cy, rad) => { const a = r(0, 6.283), d = Math.sqrt(r()) * rad; return [cx + Math.cos(a) * d, cy + Math.sin(a) * d]; };
+  const scatter = (n, cx, cy, rad, rx, ry, colors) => many(n, () => {
+    const [x, y] = inCircle(cx, cy, rad);
+    return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${r(0, 180) | 0} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${colors[(r() * colors.length) | 0]}"/>`;
+  });
+  const id = 'g' + uid++;
+  const plate = (cx, cy, rad, outer, inner) => `<circle cx="${cx + 6}" cy="${cy + 14}" r="${rad}" fill="#000" opacity=".28"/><circle cx="${cx}" cy="${cy}" r="${rad}" fill="${outer}"/><circle cx="${cx}" cy="${cy}" r="${rad - 18}" fill="${inner}"/>`;
+  let food = '';
+  if (kind === 'bowl') {
+    food = plate(200, 205, 165, '#f1ede6', '#e2dcd0')
+      + scatter(260, 160, 175, 80, 7, 3, ['#f0c766', '#e6b34e', '#f6d98c', '#d99d3f'])
+      + scatter(16, 160, 175, 72, 5, 5, ['#5fa04b', '#e8732c', '#7dbb5c'])
+      + many(4, i => `<g transform="translate(${215 + i * 27} ${150 + i * 9}) rotate(${22 + i * 5})"><rect x="-13" y="-42" width="28" height="92" rx="13" fill="#b9773f"/><rect x="-9" y="-37" width="20" height="82" rx="10" fill="#dda86a"/>${many(4, j => `<path d="M-9 ${-24 + j * 20}l20 10" stroke="#7c4522" stroke-width="4" stroke-linecap="round"/>`)}</g>`)
+      + many(9, () => { const [x, y] = inCircle(205, 292, 52); return `<circle cx="${x}" cy="${y}" r="24" fill="#3f7d3a"/><circle cx="${x}" cy="${y}" r="19" fill="#cfe6a8"/><circle cx="${x}" cy="${y}" r="8" fill="#b4d689"/>`; })
+      + scatter(46, 180, 200, 110, 3.5, 1.6, ['#2f6d2b', '#f7f2e4']);
+  }
+  if (kind === 'oats') {
+    food = plate(200, 205, 158, '#3f5f78', '#d9bf94')
+      + scatter(150, 200, 205, 122, 8, 6, ['#cfae7c', '#e4ceA6', '#c19c68', '#ead9b4'])
+      + many(7, i => { const x = 105 + i * 23, y = 150 + Math.sin(i) * 14 + i * 6; return `<circle cx="${x}" cy="${y}" r="29" fill="#e9cf72"/><circle cx="${x}" cy="${y}" r="24" fill="#fbeaa6"/><circle cx="${x}" cy="${y}" r="7" fill="#e3c35f"/>`; })
+      + many(11, () => { const [x, y] = inCircle(235, 285, 60); return `<circle cx="${x}" cy="${y}" r="15" fill="#43386f"/><circle cx="${x - 4}" cy="${y - 4}" r="4" fill="#8f86bd"/>`; });
+  }
+  if (kind === 'salmon') {
+    food = plate(200, 205, 168, '#26282c', '#33363b')
+      + scatter(240, 148, 235, 68, 7, 3.4, ['#f7f4ea', '#ffffff', '#e8e2d2'])
+      + `<g transform="rotate(-24 238 165)"><rect x="160" y="125" width="165" height="88" rx="34" fill="#e26b43"/>${many(6, i => `<path d="M${180 + i * 24} 129q16 40 -2 80" stroke="#f7b194" stroke-width="5" fill="none"/>`)}<rect x="160" y="125" width="165" height="88" rx="34" fill="none" stroke="#a9431f" stroke-width="5"/></g>`
+      + many(14, () => { const [x, y] = inCircle(252, 285, 55); return `<circle cx="${x}" cy="${y}" r="18" fill="#2e7031"/>${scatter(7, x, y, 12, 6, 6, ['#4d9a45', '#3c8338'])}`; });
+  }
+  if (kind === 'coffee') {
+    food = plate(200, 210, 135, '#d8d4cc', '#c9c4ba')
+      + `<circle cx="200" cy="200" r="92" fill="#fbfaf7"/><circle cx="200" cy="200" r="76" fill="#a9713f"/><path d="M200 252c-52-30-58-78-26-84 14-2 22 8 26 18 4-10 12-20 26-18 32 6 26 54-26 84z" fill="#f1dcc0"/><path d="M288 178q48 4 40 40t-52 22" stroke="#fbfaf7" stroke-width="18" fill="none"/>`;
+  }
+  return `<svg class="dish" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">
+    <defs><radialGradient id="${id}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#8a6446"/><stop offset="1" stop-color="#3a281d"/></radialGradient></defs>
+    <rect width="400" height="400" fill="url(#${id})"/>${many(9, i => `<path d="M0 ${i * 48 + 12}q200 ${r(-14, 14)} 400 0" stroke="#000" stroke-opacity=".16" stroke-width="2" fill="none"/>`)}${food}</svg>`;
+}
+
+/* ---------- Sample data. Every total on the page is computed from it. ---------- */
+const food = (name, portion, kcal, p, c, f, est = true) => ({ name, portion, kcal, p, c, f, est });
+const bowl = [
+  food('Chicken breast, grilled', '4 slices, about 150 g', 248, 46, 0, 5),
+  food('Fried rice', '1 cup, about 200 g', 340, 8, 52, 11),
+  food('Cucumber', '9 slices, about 90 g', 14, 1, 3, 0),
+];
+const oats = [food('Oats with milk', '1 bowl, about 250 g', 310, 12, 48, 8), food('Banana and blueberries', '1 banana, a handful', 140, 2, 35, 1)];
+const coffee = [food('Coffee with milk', '1 cup', 60, 3, 5, 3, false)];
+const toast = [food('Toast with peanut butter', '2 slices', 310, null, null, null, false)];
+const salmon = [food('Salmon fillet', '1 piece, about 160 g', 330, 34, 0, 21), food('White rice', '1 cup, about 180 g', 234, 5, 51, 1), food('Broccoli', '1 cup, about 100 g', 35, 2, 7, 0)];
+const meal = (time, items, photo) => ({ time, items, photo });
+const M1 = meal('08:10', oats, 'oats'), M2 = meal('10:30', coffee, 'coffee'), M3 = meal('12:40', bowl, 'bowl'), M4 = meal('19:20', salmon, 'salmon'), MT = meal('21:00', toast);
+const TARGET = { kcal: 2200, p: 140 };
+const mealName = m => m.items.map((i, n) => (n ? i.name.toLowerCase() : i.name)).join(', ');
+
+/* ---------- Icons ---------- */
+const svg = (p, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = {
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  bar: '<path d="M2 12h2M20 12h2M5 8v8M8 6v12M16 6v12M19 8v8M8 12h8"/>',
+  camera: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2.5h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.500z"/><circle cx="12" cy="13" r="3.500"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  library: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 3 3-3 5 4"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',
+  fork: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M18 3c-2 1-3.5 4-3.5 8H18v10"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  offline: '<path d="M3 3l18 18M8.500 15.500a5 5 0 0 1 6 -.5M5.500 12a9.500 9.500 0 0 1 3.500-2.2M12 9.200a9.500 9.500 0 0 1 6.500 2.8M12 19h.01"/>',
+  alert: '<path d="M12 8v5M12 16.500h.01"/><circle cx="12" cy="12" r="9"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
+};
+
+/* ---------- Components ---------- */
+const btn = (t, kind = '') => `<button class="btn ${kind}">${t}</button>`;
+const link = (t, cls = '') => `<button class="link ${cls}">${t}</button>`;
+const status = '<div class="status"><span>9:41</span><i></i></div>';
+const tabs = `<div class="tabs" role="tablist">${[['Dashboard', I.grid], ['Gym', I.bar], ['Food', I.camera], ['Settings', I.gear]].map(([n, i]) => `<div class="${n === 'Food' ? 'on' : ''}" role="tab">${svg(i)}${n}</div>`).join('')}</div>`;
+const dockButtons = `<button class="side">${svg(I.library, 28)}Library</button>
+  <button class="shoot" aria-label="Take a photo of your meal"><span>${svg(I.camera, 34)}</span></button>
+  <button class="side">${svg(I.pencil, 28)}Enter it myself</button>`;
+const dock = `<div class="dock">${dockButtons}</div>`;
+/* At large text the dock is not pinned: it would cover half of the screen. */
+const bigDock = `<div class="stack">${btn(svg(I.camera) + 'Take photo')}${btn('Choose from library', 'ghost')}${btn('Enter it myself', 'ghost')}</div>`;
+
+/* ---------- 1. Food tab ---------- */
+function dayHero(meals, target, big) {
+  const items = meals.flatMap(m => m.items);
+  const kcal = sum(items, 'kcal'), p = sum(items, 'p'), c = sum(items, 'c'), f = sum(items, 'f');
+  const missing = items.some(i => i.p === null);
+  const left = target.kcal ? target.kcal - kcal : null;
+  const scale = Math.max(target.kcal || kcal || 1, kcal);
+  const headline = left === null ? [fmt(kcal), 'kcal eaten'] : left >= 0 ? [fmt(left), 'kcal left'] : [fmt(-left), 'kcal over'];
+  const tape = `<div class="tape" role="img" aria-label="${fmt(kcal)}${target.kcal ? ` of ${fmt(target.kcal)}` : ''} kilocalories, in ${meals.length} meals">
+    ${meals.map(m => `<div class="${m.photo ? '' : 'plain'}" style="flex:0 0 calc(${(sum(m.items, 'kcal') / scale) * 100}% - 3px)">${m.photo ? dish(m.photo, '') : ''}</div>`).join('')}
+    ${kcal < scale || !meals.length ? `<div class="free">${meals.length ? '' : `<span class="foot">Your first meal starts here</span>`}</div>` : ''}
+    ${target.kcal && kcal > target.kcal ? `<span class="mark" style="left:${(target.kcal / scale) * 100}%"></span>` : ''}</div>`;
+  const macro = (label, value, goal) => `<div class="macro"><span class="foot muted">${goal !== undefined ? '<span class="dot"></span>' : ''}${label}</span>
+    <span><span class="num">${value} g</span>${goal ? `<span class="foot muted"> of ${goal}</span>` : ''}</span>
+    ${goal ? `<div class="bar"><i style="width:${Math.min(100, (value / goal) * 100)}%"></i></div>` : ''}</div>`;
+  return `<div class="stack" style="gap:0">
+    <div><span class="hero">${headline[0]}</span> <span class="headline muted">${headline[1]}</span></div>
+    ${tape}
+    <div class="axis foot muted"><span>${target.kcal ? `${fmt(kcal)} eaten${items.some(i => i.est) ? ' · estimated' : ''}` : `${meals.length} ${meals.length === 1 ? 'meal' : 'meals'}${items.some(i => i.est) ? ' · estimated' : ''}`}</span>${target.kcal ? `<span>Target ${fmt(target.kcal)}</span>` : link('Set a daily target')}</div>
+    <div class="macros">${macro('Protein', p, target.p ?? null)}${macro('Carbs', c)}${macro('Fat', f)}</div>
+    ${missing ? '<div class="foot muted" style="margin-top:8px">Some foods have no protein, carbs or fat value.</div>' : ''}</div>`;
+}
+const thumb = m => `<span class="thumb">${m.photo ? dish(m.photo) : svg(I.fork)}</span>`;
+const mealRow = m => {
+  const items = m.items, missing = items.some(i => i.p === null);
+  return `<button class="row meal">${thumb(m)}<span class="grow"><span class="headline">${mealName(m)}</span><br><span class="foot muted">${m.time} · ${missing ? 'protein not known' : `${sum(items, 'p')} g protein`}${items.some(i => i.est) ? ' · estimated' : ''}</span></span>
+    <span style="flex:none;text-align:right"><span class="headline">${fmt(sum(items, 'kcal'))}</span><br><span class="foot muted">kcal</span></span></button>`;
+};
+const header = (big) => `<div class="sh"><div><div class="foot muted">MONDAY 28 DECEMBER</div><div class="large" role="heading">Food</div></div><button class="link">${svg(I.target)}Targets</button></div>`;
+
+function home({ meals = [M1, M2, M3], target = TARGET, state, big, over = '' } = {}) {
+  let body;
+  if (state === 'loading') body = `${header()}<div class="spin" style="height:64px;width:60%"></div><div class="spin" style="height:76px"></div><div class="spin" style="height:56px"></div><div class="spin" style="height:200px"></div><span class="foot muted">Loading your meals…</span>`;
+  else if (state === 'failed') body = `${header()}<div class="card"><span class="t">Couldn’t load your food. Check your connection.</span>${btn('Retry', 'ghost')}</div>`;
+  else body = `${header(big)}${dayHero(meals, target, big)}${big ? bigDock : ''}
+    ${meals.length ? `<div class="stack"><div class="heading" role="heading">Meals</div><div class="list">${[...meals].reverse().map(mealRow).join('')}</div></div>`
+      : `<div class="card center" style="align-items:center;padding:24px">${svg(I.camera, 36)}<span class="headline">No meals yet today</span><span class="foot muted">Take a photo of your plate. You get calories and protein to check before anything is saved.</span></div>`}`;
+  return `${status}<div class="body">${body}</div>${big ? '' : dock}${tabs}${over}`;
+}
+
+/* ---------- 2. Capture ---------- */
+const systemCamera = `<div class="sys"><div class="top2">System camera</div><div class="view">${dish('bowl', 'Camera preview')}</div><div class="ctl"><span>Cancel</span><i></i><span style="width:52px"></span></div></div>`;
+const systemLibrary = `<div class="sys" style="padding-top:60px"><div style="display:flex;justify-content:space-between;padding:12px 20px"><span>Cancel</span><b>Photos</b><span style="width:52px"></span></div><div class="grid3">${['salmon', 'bowl', 'oats', 'coffee', 'bowl', 'salmon', 'oats', 'salmon', 'coffee', 'bowl', 'oats', 'bowl', 'salmon', 'coffee', 'oats'].map(k => dish(k, 'Photo')).join('')}</div></div>`;
+const denied = home({ over: `<div class="dim mid"><div class="alert" role="alertdialog"><div><b class="headline">Camera access is off</b><p>Turn it on in Settings, or choose a photo instead.</p></div><footer style="grid-template-columns:1fr"><button style="border-bottom:.5px solid var(--sep)">Choose from library</button><button style="border:0;border-bottom:.5px solid var(--sep);color:var(--tint);font-weight:400">Open Settings</button><button style="border:0;color:var(--tint);font-weight:600">Cancel</button></footer></div></div>` });
+
+/* ---------- 3. Analyzing ---------- */
+const sweepSvg = () => { const id = 'sw' + uid++; return `<div class="sweep"><svg preserveAspectRatio="none" viewBox="0 0 10 140"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7450f5" stop-opacity="0"/><stop offset=".5" stop-color="#b7a5ff" stop-opacity=".75"/><stop offset=".52" stop-color="#fff" stop-opacity=".95"/><stop offset=".54" stop-color="#b7a5ff" stop-opacity=".75"/><stop offset="1" stop-color="#7450f5" stop-opacity="0"/></linearGradient></defs><rect width="10" height="140" fill="url(#${id})"/></svg></div>`; };
+function analyzing({ stage = 'wait', still } = {}) {
+  const s = {
+    prep: ['Preparing your photo', 'Location data is removed before it is sent.', 1],
+    wait: ['Analyzing your meal', 'You check the result before anything is saved.', 2],
+    long: ['Still working', 'This can take a minute. You can keep waiting or cancel.', 2],
+  }[stage];
+  return `${status}<div class="body analyze ${still ? 'still' : ''}" style="padding-top:8px">
+    <div class="photo">${dish('bowl')}<div class="shade"></div>${sweepSvg()}<div class="corners"><i></i><i></i><i></i><i></i></div></div>
+    <div class="stack center" aria-live="polite"><div class="steps" aria-hidden="true"><i class="on"></i><i class="${s[2] > 1 ? 'on' : ''}"></i></div>
+      <div class="heading">${s[0]}</div><div class="foot muted">${s[1]}</div></div>
+    <div style="flex:1"></div>${btn('Cancel', 'ghost')}</div><div style="height:34px;flex:none"></div>`;
+}
+
+/* ---------- 4. Result ---------- */
+const g = v => (v === null ? '–' : `${v} g`);
+function totals(items, title = 'This meal') {
+  const est = items.some(i => i.est);
+  return `<div class="card lift"><div class="sh"><span class="foot muted">${title}</span>${est ? '<span class="foot muted">Estimated</span>' : ''}</div>
+    <div><span class="hero">${fmt(sum(items, 'kcal'))}</span> <span class="headline muted">kcal</span></div>
+    <div class="four"><div class="macro"><span class="foot muted"><span class="dot"></span>Protein</span><span class="num">${sum(items, 'p')} g</span></div><div class="macro"><span class="foot muted">Carbs</span><span class="num">${sum(items, 'c')} g</span></div><div class="macro"><span class="foot muted">Fat</span><span class="num">${sum(items, 'f')} g</span></div></div></div>`;
+}
+const input = (label, value, wide) => `<div class="field ${wide ? 'wide' : ''}"><span class="foot muted">${label}</span><button class="input" aria-label="${label}, ${value}">${['Required', 'Optional', 'Not known'].includes(value) ? `<span class="muted">${value}</span>` : value}</button></div>`;
+function foodRow(i, open, times = 1) {
+  const portion = times === 1 ? i.portion : `${times === 1.5 ? '1½' : times === .5 ? '½' : times} × ${i.portion}`;
+  const head = `<button class="row" aria-expanded="${!!open}"><span class="grow"><span class="headline">${i.name}</span><br><span class="foot muted">${portion}</span><br><span class="foot muted">Protein ${g(i.p)} · Carbs ${g(i.c)} · Fat ${g(i.f)}</span></span>
+    <span style="flex:none;text-align:right"><span class="headline">${fmt(i.kcal)}</span><br><span class="foot muted">kcal</span></span><span class="chev">${svg(I.chev, 18)}</span></button>`;
+  if (!open) return `<div>${head}</div>`;
+  return `<div class="open">${head}<div class="edit"><div class="field"><span class="label">How much did you eat?</span>
+    <div class="times" role="radiogroup" aria-label="Portion, compared with the estimate">${[[.5, '½×'], [1, '1×'], [1.5, '1½×'], [2, '2×']].map(([v, t]) => `<button role="radio" aria-checked="${v === times}">${t}</button>`).join('')}</div>
+    <span class="foot muted">Changes calories, protein, carbs and fat together.</span></div>
+    <div class="fields">${input('Name', i.name, true)}${input('Portion', portion, true)}${input('Calories (kcal)', i.kcal)}${input('Protein (g)', i.p)}${input('Carbs (g)', i.c)}${input('Fat (g)', i.f)}</div>
+    ${link('Remove food', 'danger')}</div></div>`;
+}
+const scaled = (i, k) => ({ ...i, kcal: Math.round(i.kcal * k), p: Math.round(i.p * k), c: Math.round(i.c * k), f: Math.round(i.f * k) });
+const resultPhoto = (short, extra = '') => `<div class="photo ${short ? 'short' : ''}">${dish('bowl')}<button class="over" style="top:12px;left:16px" aria-label="Close without saving">${svg(I.close, 22)}</button>${extra}</div>`;
+const refine = `<div class="list"><button class="row">${svg(I.plus)}<span class="grow"><span class="t accent">Add a note or photo and re-estimate</span></span></button></div>`;
+const refineOpen = `<div class="card"><span class="headline">Improve the estimate</span>
+  <div class="field"><span class="foot muted">Note (optional)</span><button class="input" style="min-height:72px;align-items:flex-start">Cooked in two spoons of oil</button></div>
+  <div class="pics">${['bowl', 'bowl'].map((k, n) => `<span class="thumb" style="width:72px;height:72px">${dish(k, `Photo ${n + 1}`)}</span>`).join('')}<button class="thumb" style="width:72px;height:72px;text-align:center" aria-label="Add a photo">${svg(I.camera)}</button></div>
+  <span class="foot muted">Up to 4 photos: another angle, or a label. Uses one of today’s 20 estimates.</span>${btn('Estimate again', 'ghost')}</div>`;
+function result({ open = -1, times = 1, refining, big, over = '' } = {}) {
+  const items = bowl.map((i, n) => (n === open ? scaled(i, times) : i));
+  return `${status}<div class="body result">${resultPhoto(refining || big)}${totals(items)}
+    <div class="stack"><div class="heading" role="heading">Foods</div><div class="foot muted">Check these before you save. Tap one to change it.</div>
+    <div class="list food">${items.map((i, n) => foodRow(i, n === open, n === open ? times : 1)).join('')}<button class="row"><span class="t accent">Add food</span></button></div></div>
+    ${refining ? refineOpen : refine}</div><div class="pinned">${btn('Save meal')}</div>${over}`;
+}
+
+/* ---------- 5. Problems, consent, typing ---------- */
+const NOTICE_TITLE = 'Photos are sent to DeepSeek';
+const NOTICE = 'To estimate a meal, its photos and your note are sent to DeepSeek, an AI provider in China. Location data is removed first. Avoid photos that show people or documents. The results are estimates and can be wrong.';
+const consent = `${status}<div class="body result">${resultPhoto(false)}</div><div class="dim"><div class="sheet" role="dialog" aria-label="${NOTICE_TITLE}">
+  <div class="title">${NOTICE_TITLE}</div><div class="t">${NOTICE}</div>
+  <div class="stack" style="margin-top:40px">${btn('Agree and estimate')}${link('Enter it myself')}</div></div></div>`;
+function failure({ icon = I.alert, message, actions, big }) {
+  return `${status}<div class="body result">${resultPhoto(big)}
+    <div class="card lift"><div class="banner" role="alert"><span class="sign">${svg(icon, 22)}</span><span class="t grow">${message}</span></div></div>
+    <div class="stack">${actions}</div><span class="foot muted center">Your photo is kept until you save or close.</span></div>`;
+}
+const typing = `${status}<div class="body result">${resultPhoto(true)}
+  <div class="stack"><div class="title" role="heading">Enter it yourself</div>
+  <div class="list food"><div class="edit" style="padding-top:12px"><div class="fields">${input('Name', 'Required', true)}${input('Portion', 'Optional', true)}${input('Calories (kcal)', 'Required')}${input('Protein (g)', 'Not known')}${input('Carbs (g)', 'Not known')}${input('Fat (g)', 'Not known')}</div></div><button class="row"><span class="t accent">Add food</span></button></div></div></div>
+  <div class="pinned">${btn('Save meal')}</div>`;
+const replaceAlert = `<div class="dim mid"><div class="alert" role="alertdialog"><div><b class="headline">Replace these foods?</b><p>The new estimate replaces the foods in this meal, with your changes.</p></div><footer><button>Cancel</button><button>Replace</button></footer></div></div>`;
+const discardAlert = `<div class="dim mid"><div class="alert" role="alertdialog"><div><b class="headline">Discard this meal?</b><p>It has not been saved.</p></div><footer><button>Cancel</button><button>Discard</button></footer></div></div>`;
+
+/* ---------- Gallery ---------- */
+const phone = (title, sub, inner, { big, tall } = {}) =>
+  `<figure><figcaption>${title}<span>${sub}</span></figcaption><div class="phone ${big ? 'big' : ''} ${tall ? 'tall' : ''}" ${big ? 'style="--fs:3.571"' : ''}>${inner}</div></figure>`;
+
+const SECTIONS = [
+  ['Food tab', 'The hero is what is left today, over a tape of the meals that used it: each piece is that meal’s photo, as wide as its share of the target. Protein is the only other target the app has, so only it gets a bar. The camera sits under the thumb and the tab icon is a camera.', () => [
+    phone('A day in progress', 'Newest meal first', home()),
+    phone('The empty day', 'The tape is the invitation', home({ meals: [] })),
+    phone('No targets yet', 'Eaten amounts, one link to set a target', home({ target: {} })),
+    phone('Over target', 'The vertical line is the target. A typed meal has no photo or protein.', home({ meals: [M1, M2, M3, M4, MT], target: { kcal: 1800, p: 100 } })),
+    phone('Loading', 'Never zeros while loading', home({ state: 'loading' })),
+    phone('Could not load', 'Capture still works', home({ state: 'failed' })),
+  ]],
+  ['Capture', 'One tap on the camera button opens the system camera: no screen in between. Accepting the picture starts the analysis at once. Library and Enter it myself sit beside the button, so they are there before the camera opens and after it is cancelled.', () => [
+    phone('1. Tap the camera button', '', home()),
+    phone('2. System camera', 'Drawn for context; the app cannot change it. Cancel returns to Food.', systemCamera),
+    phone('Library instead', 'The system picker; choosing starts the same analysis', systemLibrary),
+    phone('Camera access off', 'The app’s alert', denied),
+  ]],
+  ['Analyzing', 'The photo, large, with a light band moving down it and corner brackets that close in slightly. Built with Animated (translateY, scale, opacity, native driver) and one react-native-svg gradient. The text only says what the app knows: preparing, then waiting, then a note after 12 seconds. No percentage, no invented food names.', () => [
+    phone('Preparing', 'While the photo is being read', analyzing({ stage: 'prep' })),
+    phone('Analyzing', 'Waiting for the answer', analyzing()),
+    phone('After 12 seconds', 'Cancel keeps the photo; the estimate may still count', analyzing({ stage: 'long' })),
+    phone('Reduce Motion on', 'No band, still brackets; text changes as before', analyzing({ still: true })),
+  ]],
+  ['Result', 'Calories and macros first, over the photo. A food opens to a portion multiplier and the fields it has today. Save stays pinned. Nothing is saved before it is tapped.', () => [
+    phone('As it arrives', 'First screen; the rest scrolls', result()),
+    phone('One food opened, 1½×', 'Whole screen. The meal total follows.', result({ open: 1, times: 1.5 }), { tall: true }),
+    phone('Note or photo, opened', 'Whole screen', result({ refining: true }), { tall: true }),
+    phone('Re-estimate', 'The alert the app has today', result({ over: replaceAlert })),
+    phone('Close without saving', '', result({ over: discardAlert })),
+  ]],
+  ['Consent, failures and typing', 'The photo stays on every one. Messages are the app’s own; signed out and a rejected photo use this layout with their existing messages.', () => [
+    phone('First estimate only', 'After the photo is taken, before it is sent', consent),
+    phone('Cancelled, or notice dismissed', 'After Cancel while analyzing, or swiping the notice down. Nothing more is sent until Estimate.', failure({ icon: I.camera, message: 'This photo has not been estimated.', actions: btn('Estimate') + btn('Enter it myself', 'ghost') })),
+    phone('No estimate', 'Service or connection error', failure({ message: 'The estimate did not work. Try again or enter it yourself.', actions: btn('Try again') + btn('Enter it myself', 'ghost') })),
+    phone('No food found', 'A new photo comes first', failure({ message: 'No food was found in the photo. Try another photo or enter it yourself.', actions: btn('Retake photo') + btn('Enter it myself', 'ghost') })),
+    phone('Offline', 'Retry turns on when the connection is back', failure({ icon: I.offline, message: 'You are offline. Enter the numbers yourself.', actions: btn('Enter it myself') + `<button class="btn ghost" disabled style="opacity:.45">Try again</button>` })),
+    phone('Daily limit of 20', 'No retry: it cannot work today', failure({ icon: I.clock, message: 'You have used today\'s estimates. You can still enter meals yourself.', actions: btn('Enter it myself') })),
+    phone('Enter it myself', 'Also where the Food tab button leads, then without the photo', typing),
+  ]],
+  ['Largest text size', 'iOS accessibility size 5 (font scale 3.571). Columns stack, the pinned camera dock moves into the page, and the big numbers stop growing early. Tab bar and status bar keep their size.', () => [
+    phone('Food tab', 'Whole screen', home({ big: true }), { big: true, tall: true }),
+    phone('Result', 'Whole screen', result({ big: true }), { big: true, tall: true }),
+    phone('Analyzing', 'The photo gets shorter so the text and Cancel stay reachable', analyzing(), { big: true, tall: true }),
+    phone('Daily limit', 'Whole screen', failure({ icon: I.clock, message: 'You have used today\'s estimates. You can still enter meals yourself.', actions: btn('Enter it myself'), big: true }), { big: true, tall: true }),
+  ]],
+];
+
+const params = new URLSearchParams(location.search);
+const only = Number(params.get('s'));
+document.getElementById('toc').innerHTML = SECTIONS.map(([t], i) => `<a href="#s${i + 1}">${i + 1}. ${t}</a>`).join('');
+document.getElementById('main').innerHTML = SECTIONS.map(([title, sub, frames], i) => (only && only !== i + 1 ? '' :
+  `<section id="s${i + 1}"><h2>${i + 1}. ${title}</h2><p class="note">${sub}</p><div class="frames">${frames().join('')}</div></section>`)).join('');
+
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+};
+document.querySelectorAll('[data-t]').forEach(b => (b.onclick = () => setTheme(b.dataset.t)));
+setTheme(params.get('theme') === 'light' ? 'light' : 'dark');
+
+/* ?check writes layout problems into the page: text wider than its box, and controls under 44 pt. */
+if (params.has('check')) {
+  const problems = [];
+  document.querySelectorAll('.phone *').forEach(el => {
+    if (el.closest('svg, .sys, .sweep, .corners, .tape')) return;
+    const where = () => `${el.closest('section').id} "${el.closest('figure').querySelector('figcaption').firstChild.textContent}" ${el.tagName}.${el.getAttribute('class')} "${el.textContent.trim().slice(0, 40)}"`;
+    if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) problems.push(`overflow ${el.scrollWidth}>${el.clientWidth} ${where()}`);
+    if (el.matches('button')) {
+      const r = el.getBoundingClientRect();
+      if (r.height < 43.5 || r.width < 43.5) problems.push(`small ${Math.round(r.width)}x${Math.round(r.height)} ${where()}`);
+    }
+  });
+  const out = document.createElement('pre');
+  out.id = 'report';
+  out.textContent = `HEIGHT ${document.documentElement.scrollHeight} PROBLEMS ${problems.length}\n${problems.join('\n')}`;
+  document.body.append(out);
+}
+</script>
+</body>
+</html>

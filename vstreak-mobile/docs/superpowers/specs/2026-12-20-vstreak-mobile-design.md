@@ -16,6 +16,8 @@ VSTREAK Mobile is a new app. It does not reuse code from the old Flask version, 
 
 This spec covers the architecture shared by all of them and the detailed design of the gym module, dashboard and muscle map. Finance, tasks and the coach are specified at the level needed to keep the architecture honest and get their own detailed specs later.
 
+A food tracker (calorie estimates from meal photos) was added afterwards. It is designed in `2026-12-28-food-estimates-design.md`, which also lists where it differs from this document.
+
 ## 2. Architecture
 
 ### Layers

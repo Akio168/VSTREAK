@@ -14,7 +14,46 @@ export type ItemDraft = {
   carbsG: string;
   fatG: string;
   original: FoodItem | null;
+  /** Set while the food is shown as a multiple of `base`, the values it had at 1×. */
+  scale?: { times: Portion; base: Scaled };
 };
+
+export const PORTIONS = [0.5, 1, 1.5, 2] as const;
+export type Portion = (typeof PORTIONS)[number];
+export const PORTION_LABEL: Record<Portion, string> = { 0.5: '½×', 1: '1×', 1.5: '1½×', 2: '2×' };
+
+type Scaled = Pick<ItemDraft, 'portion' | 'kcal' | 'proteinG' | 'carbsG' | 'fatG'>;
+
+export const portionOf = (draft: ItemDraft): Portion => draft.scale?.times ?? 1;
+
+const scaledPortion = (portion: string, times: Portion) =>
+  times === 1 || portion === '' ? portion : `${PORTION_LABEL[times].slice(0, -1)} × ${portion}`.slice(0, MAX_TEXT);
+
+/** The food as a multiple of what it was at 1×. A value that is empty or not a number stays as it is. */
+export function scaleDraft(draft: ItemDraft, times: Portion): ItemDraft {
+  const { portion, kcal, proteinG, carbsG, fatG } = draft;
+  const base = draft.scale?.base ?? { portion, kcal, proteinG, carbsG, fatG };
+  const multiply = (value: string) => {
+    const number = amount(value, Number.MAX_SAFE_INTEGER);
+    return number === null || number === undefined ? value : String(Math.round(number * times));
+  };
+  return {
+    ...draft,
+    // A portion the user has typed over is theirs.
+    portion: portion === scaledPortion(base.portion, portionOf(draft)) ? scaledPortion(base.portion, times) : portion,
+    kcal: multiply(base.kcal),
+    proteinG: multiply(base.proteinG),
+    carbsG: multiply(base.carbsG),
+    fatG: multiply(base.fatG),
+    scale: { times, base },
+  };
+}
+
+/** A change by hand. Typed numbers are what later portions are a multiple of. */
+export function editDraft(draft: ItemDraft, changes: Partial<ItemDraft>): ItemDraft {
+  const numbers = ['kcal', 'proteinG', 'carbsG', 'fatG'].some((key) => key in changes);
+  return { ...draft, ...changes, scale: numbers ? undefined : draft.scale };
+}
 
 const text = (value: number | null) => (value === null ? '' : String(value));
 
@@ -44,7 +83,7 @@ export const draftOf = (item: FoodItem): ItemDraft => ({
 const THOUSANDS = /^[1-9]\d{0,2}[.,]\d{3}$/;
 
 /** A whole number, null when empty, or undefined when it is not a number in range. */
-function amount(value: string, max: number): number | null | undefined {
+export function amount(value: string, max: number): number | null | undefined {
   const typed = value.trim();
   const cleaned = THOUSANDS.test(typed) ? typed.replace(/[.,]/, '') : typed.replace(',', '.');
   if (cleaned === '') return null;
@@ -71,8 +110,15 @@ export function readDrafts(drafts: readonly ItemDraft[]): DraftResult {
     const [proteinG, carbsG, fatG] = [draft.proteinG, draft.carbsG, draft.fatG].map((value) => amount(value, 1000));
     if (proteinG === undefined || carbsG === undefined || fatG === undefined) return problem('Grams must be from 0 to 1,000, or empty.');
     const was = draft.original;
+    // A portion of an estimate is still the model's numbers.
+    const base = draft.scale?.base ?? draft;
     const isEstimate =
-      was !== null && was.isEstimate && was.kcal === kcal && was.proteinG === proteinG && was.carbsG === carbsG && was.fatG === fatG;
+      was !== null &&
+      was.isEstimate &&
+      was.kcal === amount(base.kcal, 10_000) &&
+      was.proteinG === amount(base.proteinG, 1000) &&
+      was.carbsG === amount(base.carbsG, 1000) &&
+      was.fatG === amount(base.fatG, 1000);
     items.push({ id: draft.id, name, portion, kcal, proteinG, carbsG, fatG, isEstimate });
   }
   return { ok: true, items };

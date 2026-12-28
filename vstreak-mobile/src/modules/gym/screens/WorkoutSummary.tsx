@@ -18,6 +18,7 @@ import { analyzeAll } from '@/modules/gym/pr';
 import { workoutStats } from '@/modules/gym/workout';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { grouped } from '@/ui/format';
 import { Screen } from '@/ui/Screen';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
@@ -99,7 +100,7 @@ export function WorkoutSummary() {
             <Button title="Body stats" variant="ghost" onPress={() => router.push(href('/body-stats'))} />
           </>
         ) : (
-          <Text>{`${calories.kcal} kcal${calories.source === 'estimate' ? ' (approximate)' : ''}`}</Text>
+          <Text>{`${grouped(Math.round(calories.kcal ?? 0))} kcal${calories.source === 'estimate' ? ' (approximate)' : ''}`}</Text>
         )}
         <TextField label="Calories (kcal)" value={kcalText} onChangeText={setKcalText} keyboardType="decimal-pad" error={kcalError} />
         <Button title="Save calories" onPress={saveCalories} />

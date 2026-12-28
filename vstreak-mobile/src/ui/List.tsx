@@ -73,6 +73,8 @@ function Accessory({ children }: { children: ReactNode }) {
 
 type RowProps = {
   title: string;
+  /** A second line under the title. */
+  subtitle?: string;
   value?: string;
   /** Shows a chevron and makes the row a button. */
   onPress?: () => void;
@@ -80,14 +82,14 @@ type RowProps = {
   accessory?: ReactNode;
 };
 
-export function ListRow({ title, value, onPress, accessory }: RowProps) {
+export function ListRow({ title, subtitle, value, onPress, accessory }: RowProps) {
   const styles = useStyles();
   if (!onPress) {
     return (
       <View style={styles.row}>
         {/* Title and value are read together. */}
         <View accessible style={styles.main}>
-          <RowText title={title} value={value} />
+          <RowText title={title} subtitle={subtitle} value={value} />
         </View>
         <Accessory>{accessory}</Accessory>
       </View>
@@ -97,11 +99,11 @@ export function ListRow({ title, value, onPress, accessory }: RowProps) {
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={spoken(title, value)}
+        accessibilityLabel={spoken(title, subtitle, value)}
         onPress={onPress}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
-        <RowText title={title} value={value} />
+        <RowText title={title} subtitle={subtitle} value={value} />
         {accessory ? null : <Chevron />}
       </Pressable>
       <Accessory>{accessory}</Accessory>
