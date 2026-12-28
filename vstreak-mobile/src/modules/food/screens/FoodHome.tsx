@@ -104,7 +104,7 @@ export function FoodHome() {
 
   // At large text the actions scroll with the page: pinned, they would cover half of the screen.
   const actions = (
-    <View style={styles.actions}>
+    <View style={[styles.actions, !large && styles.pinned]}>
       {busy ? (
         <Text variant="footnote" tone="muted" accessibilityLiveRegion="polite" style={styles.center}>
           Preparing your photo…
@@ -120,8 +120,8 @@ export function FoodHome() {
       <View style={styles.others}>
         <LinkButton title="Library" disabled={busy} onPress={() => void capture('library')} />
         <LinkButton title="Enter it myself" disabled={busy} onPress={() => add('type')} />
-        {/* Without a target the card above offers to set one. */}
-        {settings && settings.kcalTarget !== null ? <LinkButton title="Targets" onPress={targets} /> : null}
+        {/* Without a calorie target the card above offers to set one, so there is no second way here. */}
+        {day && settings?.kcalTarget === null ? null : <LinkButton title="Targets" onPress={targets} />}
       </View>
     </View>
   );
@@ -179,7 +179,9 @@ export function FoodHome() {
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  actions: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, gap: theme.spacing.xs },
+  actions: { gap: theme.spacing.xs },
+  // In the page, its padding is already there.
+  pinned: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
   others: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', columnGap: theme.spacing.md },
   section: { gap: theme.spacing.sm },
   skeleton: { borderRadius: theme.radius.lg, backgroundColor: colors.fill },

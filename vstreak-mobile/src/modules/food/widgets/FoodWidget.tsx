@@ -111,7 +111,7 @@ export function FoodWidget() {
             </Text>
           </View>
         </Ring>
-        <View style={[styles.stats, !large && styles.beside]}>
+        <View style={[styles.stats, large ? styles.under : styles.beside]}>
           {kcalTarget === null ? null : (
             <View accessible>
               <Name label={`Eaten${estimated}`} color={colors.calories} />
@@ -146,12 +146,13 @@ export function FoodWidget() {
 const useStyles = createStyles(() => ({
   card: { padding: theme.spacing.lg - theme.spacing.xs },
   hero: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.lg - theme.spacing.xs },
-  stacked: { flexDirection: 'column', alignItems: 'stretch' },
+  stacked: { flexDirection: 'column' },
   empty: { alignItems: 'center' },
   text: { textAlign: 'center' },
   centre: { alignItems: 'center' },
   stats: { gap: theme.spacing.md },
   beside: { flex: 1 },
+  under: { alignSelf: 'stretch' },
   protein: { gap: theme.spacing.xs },
   name: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs },
   dot: { width: 8, height: 8, borderRadius: 4 },

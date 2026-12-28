@@ -184,3 +184,11 @@ test('an empty day shows no zero macros', async () => {
   expect(screen.queryByText('Protein')).toBeNull();
   expect(screen.queryByText('0 g')).toBeNull();
 });
+
+test('keeps Targets within reach when the food could not be loaded', async () => {
+  mockDay.mockReturnValue(null);
+  mockSettings.mockReturnValue({ data: { kcalTarget: null, proteinTargetG: null, photoConsentAt: null } });
+  await render(<FoodHome />);
+  await press('Targets');
+  expect(mockPush).toHaveBeenCalledWith('/food/targets');
+});

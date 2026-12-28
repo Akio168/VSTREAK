@@ -57,7 +57,8 @@ function Gate() {
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={status === 'signedIn'}>
-          <Stack.Screen name="(tabs)" />
+          {/* It has no header; its title is what the back button of the screens above it says. */}
+          <Stack.Screen name="(tabs)" options={{ title: 'Back' }} />
           <Stack.Screen
             name="body-stats"
             options={{
