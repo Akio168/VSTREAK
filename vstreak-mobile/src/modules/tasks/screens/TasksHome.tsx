@@ -52,7 +52,7 @@ const MODES: readonly { value: CalendarMode; label: string }[] = [
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
 ];
-// A second press this soon is the same press, not an untick.
+// A second press this soon is the same press: not an untick, and not a tick of what moved under the finger.
 const TWICE_MS = 500;
 
 export function TasksHome() {
@@ -74,6 +74,7 @@ export function TasksHome() {
   const [picked, setPicked] = useState<string | null>(null);
   const [moving, setMoving] = useState<Missed | null>(null);
   const pressed = useRef(new Map<string, number>());
+  const heldUntil = useRef(0);
 
   const selected = picked ?? today;
   const first = today ? addDays(today, -HISTORY_DAYS) : null;
@@ -86,7 +87,7 @@ export function TasksHome() {
   const toggle = (taskId: string, title: string, localDate: string, done: boolean) => {
     const key = `${taskId}:${localDate}`;
     const now = Date.now();
-    if (now - (pressed.current.get(key) ?? 0) < TWICE_MS) return;
+    if (now < heldUntil.current || now - (pressed.current.get(key) ?? 0) < TWICE_MS) return;
     pressed.current.set(key, now);
     if (done) report(reopenTask(taskId, localDate), `Unticked “${title}”`);
     else report(completeTask(taskId, localDate), `Completed “${title}”`);
@@ -97,7 +98,8 @@ export function TasksHome() {
   const occurrences = ready ? occurrencesOn(selected, state.tasks, state.days) : [];
   const missed = ready ? missedTasks(state.tasks, state.days, today) : [];
   const none = !!ready && state.tasks.length === 0 && occurrences.length === 0;
-  const allDone = occurrences.length > 0 && occurrences.every((o) => o.status === 'done' || o.status === 'skipped');
+  const allDone =
+    occurrences.some((o) => o.status === 'done') && occurrences.every((o) => o.status === 'done' || o.status === 'skipped');
   const nowMinutes = minutesOfDay(nowMs, resolveTimeZone(profile?.timezone));
 
   const metaOf = ({ task, localDate, status }: Occurrence): MetaPart[] => {
@@ -177,7 +179,11 @@ export function TasksHome() {
               <MissedList
                 missed={missed}
                 today={today}
-                onTick={(m) => toggle(m.task.id, m.task.title, m.localDate, false)}
+                onTick={(m) => {
+                  toggle(m.task.id, m.task.title, m.localDate, false);
+                  // Its row goes, or shows the day before: another takes its place under the finger.
+                  heldUntil.current = Date.now() + TWICE_MS;
+                }}
                 onOpen={(id) => open(`/tasks/task/${id}`)}
                 onMove={(m) => {
                   clearNotice();

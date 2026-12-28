@@ -6,6 +6,7 @@ import { LinkButton } from '@/ui/LinkButton';
 import { Chevron } from '@/ui/List';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
+import { useLargeText } from '@/ui/useLargeText';
 
 type Props = { value: number | null; onChange: (minutes: number | null) => void };
 
@@ -19,6 +20,8 @@ export function TimeRow({ value, onChange }: Props) {
   const styles = useStyles();
   const { scheme } = useTheme();
   const [open, setOpen] = useState(false);
+  // Beside the row, Remove would squeeze the time apart.
+  const large = useLargeText();
   const inRow = Platform.OS === 'ios' && value !== null;
   const shown = value === null ? 'None' : timeText(value);
   const press = () => (Platform.OS === 'ios' ? onChange(FIRST_TIME) : setOpen(true));
@@ -36,23 +39,26 @@ export function TimeRow({ value, onChange }: Props) {
             themeVariant={scheme}
             onValueChange={(_, date) => onChange(toMinutes(date))}
           />
-          {remove}
+          {large ? null : remove}
         </View>
       ) : (
-        <View style={styles.split}>
+        <View style={!large && styles.split}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Time, ${shown}`}
             onPress={press}
-            style={({ pressed }) => [styles.row, styles.grow, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.row, !large && styles.grow, pressed && styles.pressed]}
           >
             <Text style={styles.label}>Time</Text>
-            <Text tone="muted">{shown}</Text>
-            <Chevron />
+            <View style={styles.value}>
+              <Text tone="muted">{shown}</Text>
+              <Chevron />
+            </View>
           </Pressable>
-          {remove ? <View style={styles.after}>{remove}</View> : null}
+          {remove && !large ? <View style={styles.side}>{remove}</View> : null}
         </View>
       )}
+      {remove && large ? <View style={styles.side}>{remove}</View> : null}
       {open ? (
         <DateTimePicker
           value={toDate(value ?? FIRST_TIME)}
@@ -83,6 +89,7 @@ const useStyles = createStyles(({ colors }) => ({
   },
   grow: { flex: 1 },
   label: { flexGrow: 1, flexShrink: 1 },
-  after: { paddingRight: theme.spacing.md },
+  value: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
+  side: { paddingHorizontal: theme.spacing.md },
   pressed: { backgroundColor: colors.fill },
 }));

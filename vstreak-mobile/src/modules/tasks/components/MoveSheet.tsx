@@ -72,6 +72,7 @@ export function MoveSheet({ missed, today, onClose }: { missed: Missed; today: s
             </View>
             <ChipRow
               label="New day"
+              wrap
               options={[
                 { value: 'today', label: 'Today' },
                 { value: 'tomorrow', label: 'Tomorrow' },

@@ -38,6 +38,7 @@ jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezo
 jest.mock('@/core/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u' } } }) }));
 let mockState: TaskState | undefined;
 jest.mock('@/modules/tasks/hooks/useTaskState', () => ({ useTaskState: () => ({ data: mockState }) }));
+let mockPaused = 0;
 let mockProgress: any;
 jest.mock('@/modules/tasks/hooks/useProgress', () => ({ useProgress: () => ({ data: mockProgress }) }));
 let mockLoad = { failed: false, outdated: false, retry: jest.fn() };
@@ -53,7 +54,7 @@ const mockActions = {
   undo: jest.fn(),
 };
 jest.mock('@/modules/tasks/hooks/useTaskActions', () => ({ useTaskActions: () => mockActions }));
-jest.mock('@/core/offline/syncStatus', () => ({ useSyncStatus: () => ({ pending: 0, paused: 0 }) }));
+jest.mock('@/core/offline/syncStatus', () => ({ useSyncStatus: () => ({ pending: mockPaused, paused: mockPaused }) }));
 jest.mock('@/modules/tasks/components/useWaitingTasks', () => ({ useWaitingTasks: () => new Set(['groceries']) }));
 
 const wrote = { ok: true, value: {}, writes: [{ table: 'task_days', row: { user_id: 'u' } }], undo: [] };
@@ -78,6 +79,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   clearNotice();
   mockParams = {};
+  mockPaused = 0;
   mockState = state();
   mockProgress = { xp: 600, level, streak: 12 };
   mockLoad = { failed: false, outdated: false, retry: jest.fn() };
@@ -104,6 +106,37 @@ describe('Tasks screen', () => {
     await press('Undo');
     expect(mockActions.undo).toHaveBeenCalledWith(wrote);
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  const late = (id: string) => task(id, { title: id, localDate: '2026-12-29' });
+  test.each([
+    ['a series', [task('walk', { title: 'walk', localDate: '2026-12-27', repeatDays: 127 })], 'walk', '2026-12-29'],
+    ['two single tasks', [late('alpha'), late('beta')], 'alpha', '2026-12-29'],
+  ])('a double press in Missed ticks once, with %s', async (_, tasks, name, date) => {
+    mockState = state({ tasks, days: [] });
+    const view = await render(<TasksHome />);
+    mockActions.completeTask.mockImplementation((id: string, localDate: string) => {
+      mockState = state({ tasks, days: [day(id, localDate, 'done')] });
+      return wrote;
+    });
+    // The first row of Missed comes before the day's own.
+    const first = () => fireEvent.press(screen.getAllByRole('checkbox')[0]);
+    await first();
+    await view.rerender(<TasksHome />);
+    await first();
+    expect(mockActions.completeTask.mock.calls).toEqual([[name, date]]);
+  });
+
+  test('a day with everything skipped is not all done', async () => {
+    mockState = state({ days: ['email', 'read', 'groceries'].map((id) => day(id, '2026-12-30', 'skipped')) });
+    await render(<TasksHome />);
+    expect(screen.queryByText('All done')).toBeNull();
+  });
+
+  test('offline says how many changes wait', async () => {
+    mockPaused = 1;
+    await render(<TasksHome />);
+    expect(screen.getByText('1 change waiting for connection')).toBeTruthy();
   });
 
   test('an action that wrote nothing keeps the Undo there was, and a refused one says why', async () => {
