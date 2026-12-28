@@ -5,8 +5,8 @@ import { currencyOf } from '@/core/money/currencies';
 /** The database's limit. JavaScript holds it exactly. */
 export const MAX_MINOR = 999_999_999_999;
 
-// Digits alone, or groups of three after the first, always with the same separator.
-const WHOLE = /^(?:\d*|\d{1,3}([.,])\d{3}(?:\1\d{3})*)$/;
+// Digits alone, or groups of three after a first one that does not start with zero, always with the same separator.
+const WHOLE = /^(?:\d*|[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*)$/;
 
 /** The typed amount in minor units. Null when nothing is typed, undefined when it is not a positive amount within the limit. */
 export function readAmount(text: string, code: string): number | null | undefined {

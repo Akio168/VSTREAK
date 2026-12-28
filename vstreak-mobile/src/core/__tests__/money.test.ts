@@ -35,6 +35,7 @@ describe('readAmount', () => {
     ['1,234.567', 'KWD', 1234567],
     ['1,200', 'JPY', 1200],
     ['.50', 'SGD', 50],
+    ['0.500', 'KWD', 500],
     ['12.', 'SGD', 1200],
     [' 007 ', 'SGD', 700],
     ['9999999999.99', 'SGD', MAX_MINOR],
@@ -50,6 +51,11 @@ describe('readAmount', () => {
   test.each([
     ['0', 'SGD'],
     ['0.00', 'SGD'],
+    // A group of thousands cannot start with zero.
+    ['0.500', 'SGD'],
+    ['0,125', 'SGD'],
+    ['00.500', 'SGD'],
+    ['0.500', 'JPY'],
     ['.', 'SGD'],
     ['-5', 'SGD'],
     ['abc', 'SGD'],
