@@ -31,7 +31,7 @@ Not included: subtasks, notes, shared tasks, monthly repeats, custom categories,
 
 | Part | Content |
 |---|---|
-| Header | "Pro · 12-day streak" over the title. The level is shown by its name. |
+| Header | "Veteran · 12-day streak" over the title. The level is shown by its name. |
 | Week or Month | A segmented control. Week is Monday to Sunday; both can be paged. |
 | Day | Number and a mark: done, open, or missed. The marks differ in shape, not only in colour. |
 | Missed | Shown only when there are any, above the chosen day, with their number. Each row has "Move". |
@@ -43,9 +43,9 @@ Not included: subtasks, notes, shared tasks, monthly repeats, custom categories,
 - "Phone calendar on" and the lecture row belong to phase 3, the assistant button to the assistant. Both are left out.
 - It shows "Level 3", but levels have names.
 
-**Colour.** One new token, `task`: dark `#7AA2FF`, light `#2F5FC4`, for done marks and ticks only. Contrast is computed in the mockup task.
+**Colour.** One new token, `task`: dark `#7AA2FF`, light `#2F5FC4`, for done marks and ticks only.
 
-**Day marks.** Done is a check (`task`), open a hollow ring (`textMuted`), missed a cross (`danger`). A day with several shows missed first, then open, then done. Today, when not selected, has an outline. On the selected day every mark is `onTint`, because the coloured marks fall below 3:1 on `tintFill` (2.49 to 3.19); the shape carries the meaning there.
+**Day marks.** Done is a check (`task`), open a hollow ring (`textMuted`), missed a cross (`danger`). A day with several shows missed first, then open, then done. Today, when not selected, has an outline. On the selected day every mark is `onTint`, because on `tintFill` the coloured marks fail 3:1 in dark (`task` 2.49, `danger` 2.82) and only just pass in light (3.19, 3.01); the shape carries the meaning there.
 
 | Contrast | Card | Screen background |
 |---|---|---|

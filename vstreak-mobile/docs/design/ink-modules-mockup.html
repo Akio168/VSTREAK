@@ -383,7 +383,7 @@ const weekNums=[28,29,30,31,1,2,3];
 function week(marks,sel=2){return `${pager('28 Dec – 3 Jan')}<div class="cal">${WD.map(d=>`<span class="wd">${d}</span>`).join('')}${weekNums.map((n,i)=>cell(n,marks[i]||'',`${i===sel?'on':''} ${i===2?'now':''}`)).join('')}</div>`}
 function month(){
   const m={14:'x',28:'d',29:'x',30:'o',31:'o'};
-  [1,2,3,4,7,8,9,10,11,15,16,18,21,22,23,24].forEach(d=>m[d]='d');
+  [1,2,3,4,7,8,9,10,11,15,16,17,18,21,22,23,24,25].forEach(d=>m[d]='d');
   const days=Array.from({length:31},(_,i)=>i+1);
   return `${pager('December 2026')}<div class="cal">${WD.map(d=>`<span class="wd">${d}</span>`).join('')}<div></div>${days.map(d=>cell(d,m[d]||'',d===30?'on now':'')).join('')}</div><div class="key"><span>${mk('d')}Done</span><span>${mk('o')}Open</span><span>${mk('x')}Missed</span></div>`;
 }
@@ -415,7 +415,7 @@ const tScreens=[
   phone('A later day: ticks are off',`${thead()}${tseg()}${week(W.clean,3)}${sec('Thursday, 31 Dec')}${laterRows}<div class="note">You can tick these on Thursday.</div>${foot()}`,''),
   phone('Several missed',`${thead('Veteran')}${tseg()}${week(W.several)}${missed(missedMany)}${sec('Today')}${todayRows()}${foot()}`),
   phone('All done today',`${thead('Veteran · 13-day streak')}${tseg()}${week(W.won)}${sec('Today','All done')}${doneRows}${foot()}`,''),
-  phone('New level, said once',`${thead('Veteran · 13-day streak')}${banner('<b>You reached Veteran</b><div class="fn">500 XP</div>','OK')}${tseg()}${week(W.won)}${sec('Today','All done')}${doneRows}${foot()}`)
+  phone('New level, said once',`${thead('All-Star · 13-day streak')}${banner('<b>You reached All-Star</b><div class="fn">1,000 XP</div>','OK')}${tseg()}${week(W.won)}${sec('Today','All done')}${doneRows}${foot()}`)
 ];
 const tStates=[
   phone('No tasks yet',`${thead('Rookie')}${tseg()}${week(W.none)}${stateCard('No tasks yet','Add your first task to start a streak.')}${foot()}`,''),
@@ -426,13 +426,13 @@ const tStates=[
   phone('Refresh failed, saved tasks kept',`${thead()}${banner('<span class="fn">Couldn\'t refresh. Showing what is saved.</span>','Retry')}${tseg()}${week(W.clean)}${sec('Today')}${todayRows()}${foot()}`)
 ];
 const abc=`<div class="kb abc">${[...'qwertyuiopasdfghjkl'].map(k=>`<span>${k}</span>`).join('')}<span>⇧</span>${[...'zxcvbnm'].map(k=>`<span>${k}</span>`).join('')}<span>⌫</span><span class="sp" style="grid-row:4">space</span></div>`;
-const pick=(label,value)=>`<div class="li pick"><div class="main">${label}</div><span>${value}${chevm}</span></div>`;
+const pick=(label,value,fixed=false)=>`<div class="li pick"><div class="main">${label}</div><span>${value}${fixed?'':chevm}</span></div>`;
 const sw=(label,on)=>`<div class="li" role="switch" aria-checked="${on}"><div class="main">${label}</div><span class="sw ${on?'on':''}"></span></div>`;
 const days=on=>`<div class="days">${WD.map((d,i)=>`<span class="${on.includes(i)?'on':''}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}">${d}</span>`).join('')}</div>`;
 function tform({title='New task',name='',day='Today',time='None',cat='General',repeat='Never',on=[],reminder='None',workout=false,kb=false,off=false,series=false,del=false,refused=false,note=''}={}){
   const fields=`${nav('Cancel',title)}${series?'<div class="note" style="margin:-4px 4px 12px">Changes apply to the whole series. Past days keep their results.</div>':''}
   <div class="field ${name?'':'ph'}"><span style="margin-right:auto">${name||'Title'}${kb?' <i class="caret" style="display:inline-block;vertical-align:middle"></i>':''}</span></div>
-  <div class="list fields">${pick(series?'Starts':'Day',day)}${pick('Time',time)}${time!=='None'?pick('Reminder',reminder):''}${pick('Category',cat)}</div>
+  <div class="list fields">${pick(series?'Starts':'Day',day,series)}${pick('Time',time)}${time!=='None'?pick('Reminder',reminder):''}${pick('Category',cat)}</div>
   ${refused?'<div class="note">Notifications are off for VSTREAK, so this reminder will not arrive. You can still save the task.</div><div class="link" style="margin:0 4px" role="link">Open Settings</div>':''}
   <div class="flab">Repeat</div>${seg(['Never','Daily','Some days'],repeat)}${repeat==='Some days'?days(on):''}
   <div class="list fields">${sw('Tick after a workout',workout)}</div>${workout?'<div class="note">Ticked for you on a day when you finish a workout.</div>':''}${note}`;
@@ -455,9 +455,9 @@ const tForms=[
   phone('Delete a single task',tform(single)+alertBox('Delete this task?','“Submit assignment” is removed.'),''),
   phone('Delete a repeating task',tform({title:'Edit task',...filled,day:'Mon 7 Dec',series:true,del:true})+alertBox('Delete this repeating task?','All coming days of “Read 10 pages” are removed. Past days keep their results.'),'')
 ];
-function moveBody({name='Submit assignment',sub='Missed yesterday, 6:00 pm',sel='Today',time='6:00 pm',go='Move to today',note='',skip='Skip'}={}){
+function moveBody({name='Submit assignment',sub='Missed yesterday, 6:00 pm',sel='Today',other='Choose a day',time='6:00 pm',go='Move to today',note='',skip='Skip'}={}){
   return `<b style="font-size:calc(20px*var(--k))">${name}</b><div class="fn" style="margin-bottom:14px">${sub}</div>
-  <div class="cats">${['Today','Tomorrow','Choose a day'].map(n=>`<span class="${n===sel?'on':''}">${n===sel?'✓ ':''}${n}</span>`).join('')}</div>
+  <div class="cats">${['Today','Tomorrow',other].map(n=>`<span class="${n===sel?'on':''}">${n===sel?'✓ ':''}${n}</span>`).join('')}</div>
   <div class="list fields" style="background:var(--s2)">${pick('Time',time)}</div>${note?`<div class="note">${note}</div>`:''}
   <div class="btn" style="margin-top:20px">${go}</div><div class="btn ghost" style="margin-top:8px">${skip}</div><div class="btn danger" style="margin-top:8px">Delete task</div>`;
 }
@@ -466,7 +466,7 @@ const sheet=b=>`<div class="sheet"><div class="grab"></div>${b}</div>`;
 const many={name:'Read 10 pages',sub:'Missed 3 times, last yesterday',time:'9:00 pm',skip:'Skip all 3',note:'Makes one copy on the new day and keeps the series. The 2 older missed days are skipped.'};
 const tMove=[
   phone('Move a missed task',under+sheet(moveBody()),''),
-  phone('A chosen day',under+sheet(moveBody({sel:'Choose a day',go:'Move to Mon 4 Jan'})),''),
+  phone('A chosen day',under+sheet(moveBody({sel:'Mon 4 Jan',other:'Mon 4 Jan',go:'Move to Mon 4 Jan'})),''),
   phone('A missed repeating task',under+sheet(moveBody(many)),''),
   phone('Settings: the missed notice',`${nav('Tasks','Settings')}<div class="list fields">${sw('Missed task notice',true)}</div><div class="note">A notification at 9:00 am after a day with tasks left undone.</div>`,'')
 ];
