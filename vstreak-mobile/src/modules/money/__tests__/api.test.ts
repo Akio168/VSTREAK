@@ -1,6 +1,7 @@
+import type { ActionResult } from '@/core/actions';
 import type { WriteRequest } from '@/core/offline/writes';
 import { MAX_MINOR } from '@/core/money/amount';
-import { deleteEntry, editEntry, logEntry, setBudget, type ActionContext, type ActionResult } from '@/modules/money/api';
+import { deleteEntry, editEntry, logEntry, setBudget, type ActionContext } from '@/modules/money/api';
 import { rowToBudget, rowToEntry } from '@/modules/money/mappers';
 import { entry } from '@/modules/money/fixtures';
 
