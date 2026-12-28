@@ -1,7 +1,7 @@
 # Money Module Design
 
 Date: 2026-12-28
-Status: the mockup is complete and waits for approval before any screen is built. The choices of section 13 marked "decided" are approved.
+Status: the mockup is approved (2026-12-28). The choices of section 13 marked "decided" are approved.
 Builds on: `2026-12-20-vstreak-mobile-design.md` (main design) and `docs/design/ink-modules-mockup.html` (its Money phones show every part, screen and state of section 3; `?theme=` and `?show=` narrow the page). Section 12 lists the differences.
 
 ## 1. Scope
@@ -162,7 +162,7 @@ The order follows the dependencies: the assistant is only useful once it can rea
 
 ## 13. Decisions for the owner
 
-1. **Open:** approval of the completed mockup.
+1. Decided: the completed mockup is approved (2026-12-28).
 2. Decided: green means spending only; earnings are white or black (section 3).
 3. Decided: deleting a meal keeps its expense (section 6).
 4. Decided: the category lists (section 5). No Accounts section until import or bank connection works.
