@@ -9,6 +9,7 @@ export const foodManifest: ModuleManifest = {
   symbol: icons.camera.symbol,
   route: 'food',
   tabOrder: 20,
-  // Between the gym's week and its numbers.
+  action: { label: 'Log meal', icon: icons.camera, route: '/food/add' },
+  // Between the gym's week and its muscle map.
   widgets: [{ id: 'food-today', order: 15, title: 'Food today', Component: FoodWidget }],
 };

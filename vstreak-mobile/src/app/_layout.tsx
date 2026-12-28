@@ -66,6 +66,14 @@ function Gate() {
               ...headerOptions(colors),
             }}
           />
+          <Stack.Screen
+            name="settings"
+            options={{
+              headerShown: true,
+              title: 'Settings',
+              ...headerOptions(colors),
+            }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="sign-in" />

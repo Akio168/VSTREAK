@@ -12,6 +12,7 @@ export const theme = {
   spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
   radius: { sm: 12, md: 16, lg: 22 },
   font: {
+    display: { fontSize: 56, fontWeight: bold },
     largeTitle: { fontSize: 34, fontWeight: bold },
     title: { fontSize: 28, fontWeight: bold },
     heading: { fontSize: 20, fontWeight: bold },

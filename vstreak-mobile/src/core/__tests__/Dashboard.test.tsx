@@ -14,8 +14,12 @@ jest.mock('@/core/profile/profile', () => ({ useProfile: () => mockProfile() }))
 // useFocusEffect runs its callback while the screen is focused; in tests the screen is always focused.
 jest.mock('expo-router', () => {
   const React = require('react');
-  return { useFocusEffect: (callback: () => void | (() => void)) => React.useEffect(callback, [callback]) };
+  return {
+    useRouter: () => ({ push: mockPush }),
+    useFocusEffect: (callback: () => void | (() => void)) => React.useEffect(callback, [callback]),
+  };
 });
+const mockPush = jest.fn();
 
 const manifest = (id: string, order: number, Widget: () => React.ReactElement) => ({
   id,
@@ -44,7 +48,7 @@ test('shows the title and the date in the profile time zone', async () => {
   jest.setSystemTime(new Date('2026-12-25T20:00:00.000Z'));
   mockProfile.mockReturnValue({ data: { timezone: 'Asia/Tokyo' } });
   await render(<Dashboard registry={createRegistry([])} />);
-  expect(screen.getByText('Summary')).toBeTruthy();
+  expect(screen.getByText('Today')).toBeTruthy();
   expect(screen.getByText('Saturday 26 December')).toBeTruthy();
   jest.useRealTimers();
 });
@@ -98,4 +102,17 @@ test('widgets can read the burned calories of the module that supplies them', as
   ));
   await render(<Dashboard registry={createRegistry([supplier, reader])} />);
   expect(screen.getByText('280 kcal burned')).toBeTruthy();
+});
+
+test('the profile button opens Settings', async () => {
+  await render(<Dashboard registry={createRegistry([])} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
+  expect(mockPush).toHaveBeenCalledWith('/settings');
+});
+
+test("offers a module's action over the content, with the module's screens behind what it opens", async () => {
+  const logger = { ...manifest('logger', 1, () => <Text>Logger widget</Text>), action: { label: 'Log meal', icon: { ion: 'x' }, route: '/food/add' } };
+  await render(<Dashboard registry={createRegistry([logger])} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Log meal' }));
+  expect(mockPush).toHaveBeenCalledWith('/food/add', { withAnchor: true });
 });

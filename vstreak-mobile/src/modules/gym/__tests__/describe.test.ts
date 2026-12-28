@@ -1,4 +1,4 @@
-import { bestNote, bestValue, describePr, recordNote, recordValue } from '@/modules/gym/describe';
+import { bestNote, bestValue, describePr, lastSessionLine, recordNote, recordValue } from '@/modules/gym/describe';
 import type { PrEvent } from '@/modules/gym/pr';
 import type { AllTimeRecord } from '@/modules/gym/records';
 
@@ -66,4 +66,29 @@ test.each([
 ] as const)('all-time, %s (%#)', (_name, record, unit, value, note) => {
   expect(bestValue(record, unit)).toBe(value);
   expect(bestNote(record, unit)).toBe(note);
+});
+
+const logged = (localDate: string, weightKg: number, reps: number, isWarmup = false, exerciseId = 'e') => ({
+  exerciseId, localDate, weightKg, reps, isWarmup,
+});
+
+test('the last session shows its day, its working sets and the heaviest one', () => {
+  const sets = [
+    logged('2026-12-01', 100, 5),
+    logged('2026-12-20', 40, 12),
+    logged('2026-12-20', 45, 10),
+    logged('2026-12-20', 60, 8, true),
+    logged('2026-12-21', 90, 3, false, 'other'),
+  ];
+  expect(lastSessionLine(sets, 'e', '2026-12-21', 'kg')).toBe('Yesterday · 2 sets · 45 kg × 10');
+});
+
+test('the last session without weight shows the most reps', () => {
+  expect(lastSessionLine([logged('2026-12-21', 0, 8), logged('2026-12-21', 0, 11)], 'e', '2026-12-21', 'kg')).toBe(
+    'Today · 2 sets · 11 reps',
+  );
+});
+
+test('an exercise with only warm-ups has no last session', () => {
+  expect(lastSessionLine([logged('2026-12-21', 20, 10, true)], 'e', '2026-12-21', 'kg')).toBeUndefined();
 });

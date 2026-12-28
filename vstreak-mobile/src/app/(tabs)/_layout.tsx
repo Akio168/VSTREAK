@@ -25,7 +25,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Dashboard', tabBarIcon: ({ color, size }) => <Icon icon={icons.today} color={color} size={size} /> }}
+        options={{ title: 'Today', tabBarIcon: ({ color, size }) => <Icon icon={icons.today} color={color} size={size} /> }}
       />
       {registry.tabs().map((m) => (
         <Tabs.Screen
@@ -37,10 +37,6 @@ export default function TabsLayout() {
           }}
         />
       ))}
-      <Tabs.Screen
-        name="settings"
-        options={{ title: 'Settings', tabBarIcon: ({ color, size }) => <Icon icon={icons.profile} color={color} size={size} /> }}
-      />
     </Tabs>
   );
 }

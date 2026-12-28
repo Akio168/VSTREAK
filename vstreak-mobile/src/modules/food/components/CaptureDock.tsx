@@ -11,15 +11,10 @@ type Props = {
   onType: () => void;
   /** A photo is being taken or prepared. */
   busy?: boolean;
-  /** Draws the line that sets a pinned dock apart from what scrolls above it. */
-  pinned?: boolean;
 };
 
-/**
- * The camera, with the two other ways to add a meal beside it. At large text the three go under each other,
- * and belong in the scrolling page: pinned, they would cover half of the screen.
- */
-export function CaptureDock({ onCamera, onLibrary, onType, busy = false, pinned = false }: Props) {
+/** The camera, with the two other ways to add a meal beside it. At large text the three go under each other. */
+export function CaptureDock({ onCamera, onLibrary, onType, busy = false }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const large = useLargeText();
@@ -58,7 +53,7 @@ export function CaptureDock({ onCamera, onLibrary, onType, busy = false, pinned 
   );
 
   return (
-    <View style={[styles.dock, pinned && styles.pinned]}>
+    <View style={styles.dock}>
       {preparing}
       <View style={styles.row}>
         {side('Library', 'images-outline', onLibrary)}
@@ -83,7 +78,6 @@ export function CaptureDock({ onCamera, onLibrary, onType, busy = false, pinned 
 const useStyles = createStyles(({ colors }) => ({
   column: { gap: theme.spacing.sm },
   dock: { gap: theme.spacing.xs, paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.sm },
-  pinned: { borderTopWidth: 0.5, borderTopColor: colors.separator, backgroundColor: colors.background },
   row: { flexDirection: 'row', alignItems: 'center' },
   side: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: theme.spacing.xs },
   shutter: {

@@ -3,10 +3,9 @@ import { GymBurnedToday } from '@/modules/gym/BurnedToday';
 import { REPDB_CREDIT } from '@/modules/gym/credits';
 import { gymManifest } from '@/modules/gym/manifest';
 import { MusclesWidget } from '@/modules/gym/widgets/MusclesWidget';
-import { NumbersWidget } from '@/modules/gym/widgets/NumbersWidget';
 import { RecordsWidget } from '@/modules/gym/widgets/RecordsWidget';
+import { TrainingWidget } from '@/modules/gym/widgets/TrainingWidget';
 import { WeekWidget } from '@/modules/gym/widgets/WeekWidget';
-import { WorkoutWidget } from '@/modules/gym/widgets/WorkoutWidget';
 import { registry } from '@/modules';
 
 // The widgets reach the client through their hooks.
@@ -24,9 +23,8 @@ test('the app registry includes the gym tab', () => {
 test('the dashboard shows the gym widgets in the designed order', () => {
   expect(gymManifest.widgets).toEqual([
     { id: 'gym-week', order: 10, title: 'This week', Component: WeekWidget },
-    { id: 'gym-numbers', order: 20, title: 'Calories and sets', Component: NumbersWidget },
-    { id: 'gym-workout', order: 30, title: 'Workout', Component: WorkoutWidget },
-    { id: 'gym-muscles', order: 40, title: 'Muscles', Component: MusclesWidget },
+    { id: 'gym-muscles', order: 17, title: 'Muscles', Component: MusclesWidget },
+    { id: 'gym-training', order: 20, title: 'Training', Component: TrainingWidget },
     { id: 'gym-records', order: 50, title: 'Records', Component: RecordsWidget },
   ]);
 });

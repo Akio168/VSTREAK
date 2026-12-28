@@ -47,9 +47,6 @@ export default function Settings() {
 
   return (
     <Screen>
-      <Text variant="largeTitle" accessibilityRole="header">
-        Settings
-      </Text>
       <Card>
         <Text variant="label">Signed in as</Text>
         <Text tone="muted">{session?.user.email}</Text>

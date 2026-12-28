@@ -11,11 +11,13 @@ type Props = {
   loading?: boolean;
   /** Drawn before the title. */
   icon?: IconSpec;
+  /** When the title is too short to say it to a screen reader. */
+  accessibilityLabel?: string;
 };
 
 const labelTone = { primary: 'onTint', ghost: 'default', danger: 'danger' } as const;
 
-export function Button({ title, onPress, variant = 'primary', disabled, loading, icon }: Props) {
+export function Button({ title, onPress, variant = 'primary', disabled, loading, icon, accessibilityLabel }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
   const inactive = disabled || loading;
@@ -23,6 +25,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
       onPress={inactive ? undefined : onPress}

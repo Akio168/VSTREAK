@@ -17,13 +17,15 @@ type Props<T> = {
    */
   search?: (onFocus: () => void) => ReactElement;
   footer?: ReactElement;
+  /** Stays below the list, such as the screen's main action. */
+  pinned?: ReactElement;
   empty: ReactElement;
   /** Set on a screen with a native header, which already covers the top inset. */
   inStack?: boolean;
 };
 
 /** A screen that is one long list. Rows are not spaced apart, so they can draw one continuous card. */
-export function ListScreen<T>({ data, keyExtractor, renderItem, header, search, footer, empty, inStack }: Props<T>) {
+export function ListScreen<T>({ data, keyExtractor, renderItem, header, search, footer, pinned, empty, inStack }: Props<T>) {
   const styles = useStyles();
   const edges = useScreenEdges(inStack);
   const reduceMotion = useReduceMotion();
@@ -69,6 +71,7 @@ export function ListScreen<T>({ data, keyExtractor, renderItem, header, search, 
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       />
+      {pinned ? <View style={styles.pinned}>{pinned}</View> : null}
     </SafeAreaView>
   );
 }
@@ -79,4 +82,5 @@ const useStyles = createStyles(({ colors }) => ({
   header: { marginBottom: theme.spacing.sm },
   headerStack: { gap: theme.spacing.sm },
   footer: { marginTop: theme.spacing.md },
+  pinned: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, gap: theme.spacing.xs },
 }));

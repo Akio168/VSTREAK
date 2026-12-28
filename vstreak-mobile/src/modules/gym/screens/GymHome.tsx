@@ -6,7 +6,8 @@ import { useProfile } from '@/core/profile/profile';
 import { ActiveWorkoutCard } from '@/modules/gym/components/ActiveWorkoutCard';
 import { ExerciseRow } from '@/modules/gym/components/ExerciseRow';
 import { RepDbCredit } from '@/modules/gym/components/RepDbCredit';
-import { describePr } from '@/modules/gym/describe';
+import { WeekCard } from '@/modules/gym/components/WeekCard';
+import { describePr, lastSessionLine } from '@/modules/gym/describe';
 import { recentExerciseIds } from '@/modules/gym/exercises';
 import { useExerciseList } from '@/modules/gym/hooks/useExerciseList';
 import { useExercises } from '@/modules/gym/hooks/useExercises';
@@ -15,7 +16,10 @@ import { useWeeklyPrs } from '@/modules/gym/hooks/useWeeklyPrs';
 import { useWorkoutControls } from '@/modules/gym/hooks/useWorkoutControls';
 import { href } from '@/modules/gym/href';
 import { Button } from '@/ui/Button';
+import { Card } from '@/ui/Card';
 import { ChipRow } from '@/ui/ChipRow';
+import { icons } from '@/ui/Icon';
+import { LinkButton } from '@/ui/LinkButton';
 import { DisclosureRow, List, ListRow } from '@/ui/List';
 import { ListScreen } from '@/ui/ListScreen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
@@ -23,10 +27,12 @@ import { SearchField } from '@/ui/SearchField';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
 import { createStyles, theme } from '@/ui/theme';
+import { useLargeText } from '@/ui/useLargeText';
 
 export function GymHome() {
   const styles = useStyles();
   const router = useRouter();
+  const large = useLargeText();
   const { data: history } = useGymHistory();
   const { data: exercises } = useExercises();
   const { data: profile } = useProfile();
@@ -36,14 +42,6 @@ export function GymHome() {
   const timeZone = resolveTimeZone(profile?.timezone);
 
   const today = localDateString(new Date(), timeZone);
-  const todaySets = useMemo(() => (history ?? []).filter((s) => s.localDate === today), [history, today]);
-  const todayExercises = new Set(todaySets.map((s) => s.exerciseId)).size;
-  const todayLine =
-    history === undefined
-      ? 'Loading…'
-      : todaySets.length === 0
-        ? 'No sets logged today.'
-        : `${todaySets.length} ${todaySets.length === 1 ? 'set' : 'sets'} across ${todayExercises} ${todayExercises === 1 ? 'exercise' : 'exercises'}`;
   const nameOf = (id: string) => exercises?.find((e) => e.id === id)?.name ?? 'Exercise';
   const recent = useMemo(() => {
     // Waits for the exercises, so no row appears without its name or for an archived one.
@@ -55,54 +53,62 @@ export function GymHome() {
   const { active, start, logSet, finish } = useWorkoutControls();
   const open = (path: string) => router.push(href(path));
 
+  // A workout in progress has its own buttons. At large text these scroll with the page, not pinned over it.
+  const actions = active ? undefined : (
+    <View style={styles.tight}>
+      {active === null ? <Button title="Start workout" icon={icons.plus} onPress={start} /> : null}
+      <LinkButton centered title="Log a set" onPress={logSet} />
+    </View>
+  );
+
   const header = (
     <View style={styles.header}>
-      <View>
-        <ScreenHeader title="Gym" />
-        <Text tone="muted">{todayLine}</Text>
+      <ScreenHeader eyebrow="This week" title="Gym" onProfile={() => router.push(href('/settings'))} />
+      <WeekCard />
+
+      {active ? <ActiveWorkoutCard session={active} onLogSet={logSet} onFinish={finish} /> : large ? actions : null}
+
+      <View style={styles.tight}>
+        <SectionHeader title="Recent" action={{ label: 'History', onPress: () => open('/gym/history') }} />
+        {recent.length > 0 ? (
+          <View testID="recent">
+            <List>
+              {recent.map((id) => (
+                <ListRow
+                  key={id}
+                  icon={icons.gym}
+                  title={nameOf(id)}
+                  subtitle={lastSessionLine(history ?? [], id, today, unit)}
+                  onPress={() => open(`/gym/log?exerciseId=${id}`)}
+                  accessory={
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Details for ${nameOf(id)}`}
+                      onPress={() => open(`/gym/exercise/${id}`)}
+                      style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+                    >
+                      <Text variant="headline" tone="accent">
+                        Details
+                      </Text>
+                    </Pressable>
+                  }
+                />
+              ))}
+            </List>
+          </View>
+        ) : (
+          <Card>
+            <Text tone="muted">
+              {history === undefined || exercises === undefined ? 'Loading…' : 'Exercises you log will show here.'}
+            </Text>
+          </Card>
+        )}
       </View>
 
-      {active ? (
-        <ActiveWorkoutCard session={active} onLogSet={logSet} onFinish={finish} />
-      ) : (
-        <View style={styles.tight}>
-          {active === null ? <Button title="Start workout" onPress={start} /> : null}
-          <Button title="Log a set" variant="ghost" onPress={logSet} />
-        </View>
-      )}
-
       <List>
-        <ListRow title="History" onPress={() => open('/gym/history')} />
         <ListRow title="Progress" onPress={() => open('/gym/progress')} />
         <ListRow title="Body stats" onPress={() => open('/body-stats')} />
       </List>
-
-      {recent.length > 0 ? (
-        <View testID="recent" style={styles.tight}>
-          <SectionHeader title="Recent" />
-          <List>
-            {recent.map((id) => (
-              <ListRow
-                key={id}
-                title={nameOf(id)}
-                onPress={() => open(`/gym/log?exerciseId=${id}`)}
-                accessory={
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Details for ${nameOf(id)}`}
-                    onPress={() => open(`/gym/exercise/${id}`)}
-                    style={({ pressed }) => [styles.details, pressed && styles.pressed]}
-                  >
-                    <Text variant="headline" tone="accent">
-                      Details
-                    </Text>
-                  </Pressable>
-                }
-              />
-            ))}
-          </List>
-        </View>
-      ) : null}
 
       <List>
         <DisclosureRow
@@ -145,6 +151,7 @@ export function GymHome() {
         </View>
       )}
       footer={<RepDbCredit />}
+      pinned={large ? undefined : actions}
       empty={
         <Text tone="muted" style={styles.empty}>
           {list.loading ? 'Loading exercises…' : 'No exercises match your search.'}
