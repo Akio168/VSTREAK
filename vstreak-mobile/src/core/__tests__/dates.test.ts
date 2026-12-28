@@ -1,4 +1,4 @@
-import { addDays, addMonths, dayLabel, fullDate, isValidTimeZone, localDateString, longDate, monthOf, monthRange, resolveTimeZone, weekRange } from '@/core/dates';
+import { monthLabel, shortDate, shortMonth, addDays, addMonths, dayLabel, fullDate, isValidTimeZone, localDateString, longDate, monthOf, monthRange, resolveTimeZone, weekRange } from '@/core/dates';
 
 describe('localDateString', () => {
   const instant = new Date('2026-01-01T02:00:00Z');
@@ -108,4 +108,11 @@ describe('months', () => {
     expect(monthRange('2026-02')).toEqual({ start: '2026-02-01', end: '2026-02-28', days: 28 });
     expect(monthRange('2028-02')).toEqual({ start: '2028-02-01', end: '2028-02-29', days: 29 });
   });
+});
+
+test('names months and short dates, with the year only when it is not this one', () => {
+  expect(monthLabel('2026-12')).toBe('December 2026');
+  expect(shortMonth('2026-01')).toBe('Jan');
+  expect(shortDate('2026-12-06', '2026-12-28')).toBe('6 Dec');
+  expect(shortDate('2025-12-26', '2026-01-02')).toBe('26 Dec 2025');
 });

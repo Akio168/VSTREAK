@@ -11,6 +11,8 @@ type Props = {
   keyboard?: boolean;
   /** Stays below the scrolling content. With `keyboard`, Android lifts it too; on iOS the keyboard covers it. */
   footer?: ReactNode;
+  /** With `keyboard` and `footer`: keeps the footer above the keyboard on iOS too. */
+  liftFooter?: boolean;
   /** Floats over the content at the bottom right. The content can be scrolled clear of it. */
   floating?: ReactNode;
   /** A tab's first screen, whose sections stand further apart. */
@@ -19,10 +21,12 @@ type Props = {
   edges?: readonly Edge[];
 };
 
-export function Screen({ children, keyboard = false, footer, floating, home = false, edges }: Props) {
+export function Screen({ children, keyboard = false, footer, liftFooter = false, floating, home = false, edges }: Props) {
   const styles = useStyles();
   const ownEdges = useScreenEdges();
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  // Android draws edge to edge, so its window no longer shrinks for the keyboard.
+  const avoid = keyboard && (Platform.OS === 'android' || liftFooter);
   // Measured, because it grows with the text size.
   const [floatingHeight, setFloatingHeight] = useState(0);
   const content = (
@@ -34,8 +38,8 @@ export function Screen({ children, keyboard = false, footer, floating, home = fa
         floating ? { paddingBottom: floatingHeight + theme.spacing.md * 2 } : null,
       ]}
       keyboardShouldPersistTaps="handled"
-      // For iOS, where the keyboard covers the screen. Android ignores it.
-      automaticallyAdjustKeyboardInsets={keyboard}
+      // For iOS, where the keyboard covers the screen. Android ignores it. Not on top of the avoiding view.
+      automaticallyAdjustKeyboardInsets={keyboard && !avoid}
       keyboardDismissMode={keyboard ? 'on-drag' : 'none'}
     >
       {children}
@@ -60,8 +64,7 @@ export function Screen({ children, keyboard = false, footer, floating, home = fa
   );
   return (
     <SafeAreaView style={styles.root} edges={edges ?? ownEdges}>
-      {/* Android draws edge to edge, so its window no longer shrinks for the keyboard. */}
-      {keyboard && Platform.OS === 'android' ? (
+      {avoid ? (
         <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={headerHeight} style={styles.fill}>
           {body}
         </KeyboardAvoidingView>

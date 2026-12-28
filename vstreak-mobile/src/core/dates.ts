@@ -96,6 +96,24 @@ export function dayLabel(localDate: string, today: string): string {
   return y === ty ? date : `${date} ${y}`;
 }
 
+/** "December 2026" for "2026-12". */
+export function monthLabel(month: string): string {
+  const [y, m] = parse(month);
+  return `${MONTHS[m - 1]} ${y}`;
+}
+
+/** "Dec" for "2026-12". */
+export function shortMonth(month: string): string {
+  return MONTHS[parse(month)[1] - 1].slice(0, 3);
+}
+
+/** "26 Dec", with the year if it differs from today's. */
+export function shortDate(localDate: string, today: string): string {
+  const [y, , d] = parse(localDate);
+  const date = `${d} ${shortMonth(monthOf(localDate))}`;
+  return y === parse(today)[0] ? date : `${date} ${y}`;
+}
+
 /** "1 January 2026". */
 export function fullDate(localDate: string): string {
   const [y, m, d] = parse(localDate);

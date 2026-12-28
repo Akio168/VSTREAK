@@ -28,7 +28,12 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             style={({ pressed }) => [styles.target, pressed && styles.pressed]}
           >
             <View style={[styles.segment, selected && styles.selected]}>
-              <Text variant="footnote" tone={selected ? 'onTint' : 'default'} style={[styles.label, selected && styles.selectedLabel]}>
+              <Text
+                variant="footnote"
+                tone={selected ? 'onTint' : 'default'}
+                maxFontSizeMultiplier={MAX_LABEL_SCALE}
+                style={[styles.label, selected && styles.selectedLabel]}
+              >
                 {option.label}
               </Text>
             </View>
@@ -39,6 +44,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
   );
 }
 
+// Labels stop growing here, so that each stays on one line in its share of the width.
+const MAX_LABEL_SCALE = 1.35;
 // The control looks 32 high and takes touches over 44: the track is drawn inside the targets.
 const INSET = 6;
 

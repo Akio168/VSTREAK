@@ -75,6 +75,15 @@ test('a form with a footer still scrolls the field being typed in above the keyb
   expect(node?.props.automaticallyAdjustKeyboardInsets).toBe(true);
 });
 
+test('a lifted footer does not inset the page a second time', async () => {
+  await render(
+    <Screen keyboard liftFooter footer={<Text>footer</Text>}>
+      <Text>content</Text>
+    </Screen>,
+  );
+  expect(screen.getByTestId('screen-scroll').props.automaticallyAdjustKeyboardInsets).toBe(false);
+});
+
 test('the page can be scrolled clear of a floating button, however tall it is', async () => {
   await render(
     <Screen floating={<Text>Log meal</Text>}>
