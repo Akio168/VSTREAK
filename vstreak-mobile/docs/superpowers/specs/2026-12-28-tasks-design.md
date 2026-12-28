@@ -1,7 +1,7 @@
 # Tasks Module Design
 
 Date: 2026-12-28
-Status: decisions 4 to 8 of section 13 approved on 2026-12-28; the others are open. Until they are made, the text describes the recommended choice.
+Status: the mockup and decisions 4 to 8 of section 13 approved on 2026-12-28; the others are open. Until they are made, the text describes the recommended choice.
 Builds on: `2026-12-20-vstreak-mobile-design.md` (main design), the Tasks phone of `docs/design/ink-modules-mockup.html`, and the XP rules in `CLAUDE.md`.
 
 ## 1. Scope
@@ -188,7 +188,7 @@ Events are read when shown. They are not stored, uploaded or given to the assist
 
 Decisions 4 to 8 were approved as recommended on 2026-12-28.
 
-1. The completed mockup, when it is drawn.
+1. The completed mockup. Approved on 2026-12-28.
 2. **Package `expo-notifications`** (reminders), before its download.
 3. The hosted migration, when it is ready.
 4. **Unticking takes the XP back**, and ticking again returns it (recommended). The alternative keeps XP once earned.
