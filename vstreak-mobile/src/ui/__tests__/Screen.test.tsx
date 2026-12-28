@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { Screen } from '@/ui/Screen';
 
 jest.mock('react-native-safe-area-context', () => {
@@ -73,4 +73,16 @@ test('a form with a footer still scrolls the field being typed in above the keyb
   let node = screen.getByText('content').parent;
   while (node && node.props.automaticallyAdjustKeyboardInsets === undefined) node = node.parent;
   expect(node?.props.automaticallyAdjustKeyboardInsets).toBe(true);
+});
+
+test('the page can be scrolled clear of a floating button, however tall it is', async () => {
+  await render(
+    <Screen floating={<Text>Log meal</Text>}>
+      <Text>content</Text>
+    </Screen>,
+  );
+  await fireEvent(screen.getByTestId('floating'), 'layout', { nativeEvent: { layout: { height: 90 } } });
+  const padding = StyleSheet.flatten(screen.getByTestId('screen-scroll').props.contentContainerStyle).paddingBottom;
+  // The button, the room under it and the same room over it.
+  expect(padding).toBe(90 + 2 * 16);
 });

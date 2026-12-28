@@ -64,7 +64,7 @@ test('shows what is left, the bar of the day and the meals, newest first', async
     ),
   );
   await render(<FoodHome />);
-  expect(screen.getByText('Monday 21 December')).toBeTruthy();
+  expect(screen.getByText('Today')).toBeTruthy();
   expect(screen.getByText('830')).toBeTruthy();
   expect(screen.getByText('kcal left of 2,200 · estimated')).toBeTruthy();
   expect(screen.getByText('2 today')).toBeTruthy();
@@ -94,15 +94,16 @@ test('the empty day invites a first meal', async () => {
 test('without a target, shows what was eaten and offers to set one', async () => {
   mockSettings.mockReturnValue({ data: { kcalTarget: null, proteinTargetG: null, photoConsentAt: null } });
   await render(<FoodHome />);
-  // Nothing eaten and nothing to count down from: no zeros.
-  expect(screen.queryByText(/kcal/)).toBeNull();
+  expect(screen.getByText('kcal eaten')).toBeTruthy();
+  // The card offers to set a target, so the list does not offer it a second time.
+  expect(screen.queryByRole('button', { name: 'Targets' })).toBeNull();
   await press('Set a daily target');
   expect(mockPush).toHaveBeenCalledWith('/food/targets');
 });
 
 test.each([
   ['Take a photo of your meal', mockTake],
-  ['Library', mockPick],
+  ['Choose from library', mockPick],
 ])('"%s" hands the photo to the meal', async (name, picker) => {
   picker.mockResolvedValue({ ok: true, photos: [photo] });
   await render(<FoodHome />);
@@ -185,10 +186,10 @@ test('offers to try again when the food could not be loaded', async () => {
   expect(retry).toHaveBeenCalled();
 });
 
-test('an empty day shows no zero macros', async () => {
+test('an empty day keeps the whole card, with nothing eaten yet', async () => {
   await render(<FoodHome />);
-  expect(screen.queryByText('Protein')).toBeNull();
-  expect(screen.queryByText('0 g')).toBeNull();
+  expect(screen.getByLabelText('Protein 0 grams of 120')).toBeTruthy();
+  expect(screen.getByLabelText('Carbs 0 grams')).toBeTruthy();
 });
 
 test('keeps Targets within reach when the food could not be loaded', async () => {

@@ -66,7 +66,12 @@ export function WeekWidget() {
               onPress={() => setPicked(day.isToday ? null : day.localDate)}
               style={({ pressed }) => [styles.day, day.isToday && styles.today, on && styles.chosen, pressed && styles.pressed]}
             >
-              <Text variant="caption" tone={on ? 'onTint' : 'muted'} maxFontSizeMultiplier={MAX_DAY_SCALE}>
+              <Text
+                variant="caption"
+                tone={on ? 'onTint' : 'muted'}
+                style={styles.letter}
+                maxFontSizeMultiplier={MAX_DAY_SCALE}
+              >
                 {weekday(day).charAt(0)}
               </Text>
               <Text variant="headline" tone={on ? 'onTint' : 'default'} maxFontSizeMultiplier={MAX_DAY_SCALE}>
@@ -88,18 +93,19 @@ const useStyles = createStyles(({ colors }) => ({
   days: { flexDirection: 'row', justifyContent: 'space-between' },
   day: {
     flex: 1,
-    maxWidth: 46,
+    maxWidth: 44,
     minHeight: 60,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.tile,
     borderWidth: 1,
     borderColor: 'transparent',
   },
   // Today keeps an edge while another day is chosen.
   today: { borderColor: colors.textMuted },
   chosen: { backgroundColor: colors.tintFill, borderColor: colors.tintFill },
+  letter: { fontWeight: '600' },
   dot: { width: 6, height: 6, borderRadius: 3 },
   trained: { backgroundColor: colors.muscle },
   pressed: { opacity: 0.6 },

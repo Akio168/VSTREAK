@@ -41,11 +41,13 @@ export function MealRow({ meal, timeZone, onPress }: { meal: Meal; timeZone: str
       )}
       <View style={[styles.body, large && styles.stacked]}>
         <View style={!large && styles.titles}>
-          <Text numberOfLines={large ? undefined : 2}>{name}</Text>
+          <Text variant="label" numberOfLines={large ? undefined : 2}>
+            {name}
+          </Text>
           <Text variant="footnote" tone="muted">{`${time} · ${protein}${totals.isEstimate ? ' · estimated' : ''}`}</Text>
         </View>
         <View style={!large && styles.figure}>
-          <Text variant="headline" style={styles.numeric}>
+          <Text variant="label" style={styles.numeric}>
             {grouped(totals.kcal)}
           </Text>
         </View>
@@ -60,7 +62,7 @@ const useStyles = createStyles(({ colors }) => ({
     minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.sm,
+    gap: 12,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.sm,
   },
@@ -68,7 +70,7 @@ const useStyles = createStyles(({ colors }) => ({
   noPhoto: {
     width: THUMB,
     height: THUMB,
-    borderRadius: theme.radius.sm,
+    borderRadius: theme.radius.tile,
     backgroundColor: colors.fill,
     alignItems: 'center',
     justifyContent: 'center',

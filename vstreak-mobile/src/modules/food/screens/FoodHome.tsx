@@ -18,14 +18,13 @@ import { useFoodSettings } from '@/modules/food/hooks/useFoodSettings';
 import { CAMERA_DENIED_HELP, CAMERA_DENIED_TITLE, PICK_FAILED } from '@/modules/food/messages';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { Icon, icons } from '@/ui/Icon';
-import { LinkButton } from '@/ui/LinkButton';
-import { List } from '@/ui/List';
+import { icons } from '@/ui/Icon';
+import { List, ListRow } from '@/ui/List';
 import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
-import { createStyles, theme, useTheme } from '@/ui/theme';
+import { createStyles, theme } from '@/ui/theme';
 import { useLargeText } from '@/ui/useLargeText';
 
 /** Takes or picks the photo here, so that the camera opens with no screen in between. */
@@ -88,7 +87,6 @@ function useCapture(add: (mode?: 'type') => void) {
 
 export function FoodHome() {
   const styles = useStyles();
-  const { colors } = useTheme();
   const router = useRouter();
   const large = useLargeText();
   const { today } = useToday();
@@ -102,8 +100,8 @@ export function FoodHome() {
   const { busy, capture } = useCapture(add);
   const targets = () => open('/food/targets');
 
-  // At large text the actions scroll with the page: pinned, they would cover half of the screen.
-  const actions = (
+  // At large text the button scrolls with the page: pinned, it would cover too much of the screen.
+  const camera = (
     <View style={[styles.actions, !large && styles.pinned]}>
       {busy ? (
         <Text variant="footnote" tone="muted" accessibilityLiveRegion="polite" style={styles.center}>
@@ -117,26 +115,20 @@ export function FoodHome() {
         loading={busy}
         onPress={() => void capture('camera')}
       />
-      <View style={styles.others}>
-        <LinkButton title="Library" disabled={busy} onPress={() => void capture('library')} />
-        <LinkButton title="Enter it myself" disabled={busy} onPress={() => add('type')} />
-        {/* Without a calorie target the card above offers to set one, so there is no second way here. */}
-        {day && settings?.kcalTarget === null ? null : <LinkButton title="Targets" onPress={targets} />}
-      </View>
     </View>
   );
 
+  // Nothing else is started while a photo is being prepared.
+  const unlessBusy = (action: () => void) => () => {
+    if (!busy) action();
+  };
+
   return (
-    <Screen footer={large ? undefined : actions}>
-      <ScreenHeader
-        eyebrow={today === null ? undefined : longDate(today)}
-        title="Food"
-        onProfile={() => router.push(href('/settings'))}
-      />
+    <Screen home footer={large ? undefined : camera}>
+      <ScreenHeader eyebrow="Today" title="Food" onProfile={() => router.push(href('/settings'))} />
 
       {day ? <DayHero meals={day.meals} settings={settings} onSetTarget={targets} /> : null}
-      {day ? <Button title="What should I eat?" variant="ghost" onPress={() => open('/food/suggest')} /> : null}
-      {large ? actions : null}
+      {large ? camera : null}
 
       {!day ? (
         load.failed ? (
@@ -153,28 +145,35 @@ export function FoodHome() {
             </Text>
           </View>
         )
-      ) : day.meals.length > 0 ? (
-        <View style={styles.section}>
-          <SectionHeader title="Meals" note={`${day.meals.length} today`} />
-          <List>
-            {[...day.meals]
-              .sort((a, b) => b.eatenAt.localeCompare(a.eatenAt))
-              .map((meal) => (
-                <MealRow key={meal.id} meal={meal} timeZone={timeZone} onPress={() => open(`/food/meal/${meal.id}`)} />
-              ))}
-          </List>
-        </View>
       ) : (
-        <Card style={styles.empty}>
-          <Icon icon={icons.camera} size={36} color={colors.text} />
-          <Text variant="headline" style={styles.center}>
-            No meals yet today
-          </Text>
-          <Text variant="footnote" tone="muted" style={styles.center}>
-            Take a photo of your plate. You get calories and protein to check before anything is saved.
-          </Text>
-        </Card>
+        <View style={styles.section}>
+          <SectionHeader title="Meals" note={day.meals.length > 0 ? `${day.meals.length} today` : undefined} />
+          {day.meals.length > 0 ? (
+            <List>
+              {[...day.meals]
+                .sort((a, b) => b.eatenAt.localeCompare(a.eatenAt))
+                .map((meal) => (
+                  <MealRow key={meal.id} meal={meal} timeZone={timeZone} onPress={() => open(`/food/meal/${meal.id}`)} />
+                ))}
+            </List>
+          ) : (
+            <Card>
+              <Text variant="label">No meals yet today</Text>
+              <Text variant="footnote" tone="muted">
+                Take a photo of your plate. You get calories and protein to check before anything is saved.
+              </Text>
+            </Card>
+          )}
+        </View>
       )}
+
+      <List>
+        {day ? <ListRow title="What should I eat?" onPress={() => open('/food/suggest')} /> : null}
+        <ListRow title="Choose from library" onPress={unlessBusy(() => void capture('library'))} />
+        <ListRow title="Enter it myself" onPress={unlessBusy(() => add('type'))} />
+        {/* Without a calorie target the card above offers to set one, so there is no second way here. */}
+        {day && settings?.kcalTarget === null ? null : <ListRow title="Targets" onPress={targets} />}
+      </List>
     </Screen>
   );
 }
@@ -182,12 +181,10 @@ export function FoodHome() {
 const useStyles = createStyles(({ colors }) => ({
   actions: { gap: theme.spacing.xs },
   // In the page, its padding is already there.
-  pinned: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
-  others: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', columnGap: theme.spacing.md },
+  pinned: { paddingHorizontal: theme.spacing.gutter, paddingTop: theme.spacing.sm, paddingBottom: theme.spacing.md },
   section: { gap: theme.spacing.sm },
   skeleton: { borderRadius: theme.radius.lg, backgroundColor: colors.fill },
   skeletonFigure: { height: 200 },
   skeletonList: { height: 200 },
-  empty: { alignItems: 'center', padding: theme.spacing.lg },
   center: { textAlign: 'center' },
 }));

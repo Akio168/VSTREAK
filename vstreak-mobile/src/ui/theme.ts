@@ -9,16 +9,20 @@ export const boldWeight = (os: string) => (os === 'android' ? ('600' as const) :
 const bold = boldWeight(Platform.OS);
 
 export const theme = {
-  spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
-  radius: { sm: 12, md: 16, lg: 22 },
+  // `gutter` is the margin at both sides of a screen and the padding of a large card.
+  spacing: { xs: 4, sm: 8, md: 16, gutter: 20, lg: 24, xl: 32 },
+  radius: { sm: 12, tile: 14, md: 16, lg: 22 },
   font: {
     display: { fontSize: 56, fontWeight: bold },
-    largeTitle: { fontSize: 34, fontWeight: bold },
+    largeTitle: { fontSize: 34, fontWeight: bold, letterSpacing: -0.6 },
     title: { fontSize: 28, fontWeight: bold },
     heading: { fontSize: 20, fontWeight: bold },
     headline: { fontSize: 17, fontWeight: '600' as const },
     body: { fontSize: 17, fontWeight: '400' as const },
     label: { fontSize: 15, fontWeight: '600' as const },
+    subhead: { fontSize: 15, fontWeight: '400' as const },
+    /** A figure beside a ring or in a row of figures. */
+    stat: { fontSize: 22, fontWeight: '600' as const, letterSpacing: -0.3, fontVariant: ['tabular-nums' as const] },
     footnote: { fontSize: 13, fontWeight: '400' as const },
     caption: { fontSize: 12, fontWeight: '400' as const },
     number: { fontSize: 28, fontWeight: '600' as const, fontVariant: ['tabular-nums' as const] },

@@ -9,7 +9,6 @@ import { progressOf } from '@/modules/food/totals';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { grouped } from '@/ui/format';
-import { Icon, icons } from '@/ui/Icon';
 import { LinkButton } from '@/ui/LinkButton';
 import { Meter } from '@/ui/Meter';
 import { Ring } from '@/ui/Ring';
@@ -66,26 +65,6 @@ export function FoodWidget() {
       <LinkButton title="Set targets" onPress={() => router.push(href('/food/targets'), { withAnchor: true })} />
     ) : null;
 
-  // One message and no zeros. The dashboard's own button, below, logs the meal.
-  if (day.meals.length === 0) {
-    const goals = [
-      kcalTarget === null ? null : `${grouped(kcalTarget)} kcal`,
-      proteinTargetG === null ? null : `${grouped(proteinTargetG)} g protein`,
-    ].filter(Boolean);
-    return (
-      <Card style={[styles.card, styles.empty]}>
-        <Icon icon={icons.camera} size={36} color={colors.text} />
-        <Text variant="headline" style={styles.text}>
-          No meals yet today
-        </Text>
-        <Text variant="footnote" tone="muted" style={styles.text}>
-          {goals.length === 0 ? 'Log your first meal with the camera.' : `Log your first meal towards ${goals.join(' and ')}.`}
-        </Text>
-        {setTargets}
-      </Card>
-    );
-  }
-
   const calories = kcalTarget === null ? null : progressOf(totals.kcal, kcalTarget);
   const [figure, unit] = !calories
     ? [totals.kcal, 'kcal eaten']
@@ -115,7 +94,7 @@ export function FoodWidget() {
           {kcalTarget === null ? null : (
             <View accessible>
               <Name label={`Eaten${estimated}`} color={colors.calories} />
-              <Text variant="heading" style={styles.numeric}>
+              <Text variant="stat">
                 {grouped(totals.kcal)}
                 <Text variant="footnote" tone="muted">{` of ${grouped(kcalTarget)}`}</Text>
               </Text>
@@ -123,7 +102,7 @@ export function FoodWidget() {
           )}
           <View accessible style={styles.protein}>
             <Name label={`Protein${kcalTarget === null ? estimated : ''}`} color={colors.protein} />
-            <Text variant="heading" style={styles.numeric}>
+            <Text variant="stat">
               {protein}
               {proteinTargetG === null ? null : <Text variant="footnote" tone="muted">{` of ${grouped(proteinTargetG)}`}</Text>}
             </Text>
@@ -131,6 +110,7 @@ export function FoodWidget() {
               <Meter testID="bar-protein" fraction={totals.proteinG / proteinTargetG} color={colors.protein} />
             )}
           </View>
+          {setTargets}
         </View>
       </View>
       {totals.incomplete.includes('proteinG') ? (
@@ -138,17 +118,14 @@ export function FoodWidget() {
           Some foods have no protein value
         </Text>
       ) : null}
-      {setTargets}
     </Card>
   );
 }
 
 const useStyles = createStyles(() => ({
-  card: { padding: theme.spacing.lg - theme.spacing.xs },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.lg - theme.spacing.xs },
+  card: { padding: theme.spacing.gutter },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.gutter },
   stacked: { flexDirection: 'column' },
-  empty: { alignItems: 'center' },
-  text: { textAlign: 'center' },
   centre: { alignItems: 'center' },
   stats: { gap: theme.spacing.md },
   beside: { flex: 1 },

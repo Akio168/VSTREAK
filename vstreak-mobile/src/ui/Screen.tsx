@@ -1,6 +1,6 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
-import { useContext, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { useContext, useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { createStyles, theme } from '@/ui/theme';
 import { useScreenEdges } from '@/ui/useScreenEdges';
@@ -11,17 +11,28 @@ type Props = {
   keyboard?: boolean;
   /** Stays below the scrolling content. With `keyboard`, Android lifts it too; on iOS the keyboard covers it. */
   footer?: ReactNode;
+  /** Floats over the content at the bottom right. The content can be scrolled clear of it. */
+  floating?: ReactNode;
+  /** A tab's first screen, whose sections stand further apart. */
+  home?: boolean;
   /** For a screen that knows better, such as one that hides the tab bar. */
   edges?: readonly Edge[];
 };
 
-export function Screen({ children, keyboard = false, footer, edges }: Props) {
+export function Screen({ children, keyboard = false, footer, floating, home = false, edges }: Props) {
   const styles = useStyles();
   const ownEdges = useScreenEdges();
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  // Measured, because it grows with the text size.
+  const [floatingHeight, setFloatingHeight] = useState(0);
   const content = (
     <ScrollView
-      contentContainerStyle={styles.content}
+      testID="screen-scroll"
+      contentContainerStyle={[
+        styles.content,
+        home && styles.home,
+        floating ? { paddingBottom: floatingHeight + theme.spacing.md * 2 } : null,
+      ]}
       keyboardShouldPersistTaps="handled"
       // For iOS, where the keyboard covers the screen. Android ignores it.
       automaticallyAdjustKeyboardInsets={keyboard}
@@ -34,6 +45,17 @@ export function Screen({ children, keyboard = false, footer, edges }: Props) {
     <>
       {content}
       {footer}
+      {floating ? (
+        <View
+          testID="floating"
+          // Only the button takes touches: the rest of the row lets them through to the page.
+          pointerEvents="box-none"
+          style={styles.floating}
+          onLayout={(e) => setFloatingHeight(e.nativeEvent.layout.height)}
+        >
+          {floating}
+        </View>
+      ) : null}
     </>
   );
   return (
@@ -53,5 +75,13 @@ export function Screen({ children, keyboard = false, footer, edges }: Props) {
 const useStyles = createStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
-  content: { padding: theme.spacing.md, gap: theme.spacing.md },
+  content: { paddingVertical: theme.spacing.md, paddingHorizontal: theme.spacing.gutter, gap: theme.spacing.md },
+  home: { gap: theme.spacing.lg },
+  floating: {
+    position: 'absolute',
+    left: theme.spacing.gutter,
+    right: theme.spacing.gutter,
+    bottom: theme.spacing.md,
+    alignItems: 'flex-end',
+  },
 }));
