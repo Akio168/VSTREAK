@@ -5,6 +5,7 @@ import { setAppearance, useAppearance, type AppearanceChoice } from '@/core/appe
 import { useAuth } from '@/core/auth/AuthProvider';
 import { deleteAccount } from '@/core/auth/deleteAccount';
 import { href } from '@/core/href';
+import { useCurrency } from '@/core/money/useCurrency';
 import { SyncIndicator } from '@/core/offline/SyncIndicator';
 import { registry } from '@/modules';
 import { Button } from '@/ui/Button';
@@ -26,6 +27,7 @@ export default function Settings() {
   const { session, signOut } = useAuth();
   const [deleting, setDeleting] = useState(false);
   const appearance = useAppearance();
+  const currency = useCurrency();
 
   function confirmDelete() {
     if (deleting) return;
@@ -54,6 +56,7 @@ export default function Settings() {
       </Card>
       <List>
         <ListRow title="Body stats" onPress={() => router.push(href('/body-stats'))} />
+        <ListRow title="Currency" value={currency} onPress={() => router.push(href('/currency'))} />
       </List>
       <SectionHeader title="Appearance" />
       <SegmentedControl label="Appearance" options={APPEARANCES} value={appearance} onChange={setAppearance} />

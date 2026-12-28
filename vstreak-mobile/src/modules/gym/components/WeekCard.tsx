@@ -47,7 +47,7 @@ export function WeekCard() {
             <View
               style={[styles.bar, { height: Math.max(STUB, (d.workingSets / most) * BAR) }, trained(d) && styles.trained]}
             />
-            <Text variant="caption" tone="muted" maxFontSizeMultiplier={MAX_LETTER_SCALE}>
+            <Text variant="caption" tone="muted" style={styles.letter} maxFontSizeMultiplier={MAX_LETTER_SCALE}>
               {longDate(d.localDate).charAt(0)}
             </Text>
           </View>
@@ -66,7 +66,8 @@ export function WeekCard() {
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  card: { padding: theme.spacing.lg - theme.spacing.xs, gap: theme.spacing.md },
+  card: { padding: theme.spacing.gutter, gap: theme.spacing.md },
+  letter: { fontWeight: '600' },
   bars: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   column: { alignItems: 'center', gap: theme.spacing.xs },
   bar: { width: 28, borderRadius: theme.spacing.sm, backgroundColor: colors.fill },

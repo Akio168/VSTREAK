@@ -22,6 +22,7 @@ const profile: Profile = {
   gender: null,
   height_cm: null,
   weight_unit: 'kg',
+  currency: 'SGD',
 };
 
 beforeEach(() => {
@@ -50,6 +51,17 @@ test('writes only the changed columns plus the id, and updates a loaded profile 
   expect(from).toHaveBeenCalledWith('profiles');
   expect(upsert.mock.calls[0][0]).toEqual({ id: 'u1', height_cm: 180 });
   expect(client.getQueryData<Profile>(profileKey('u1'))).toMatchObject({ height_cm: 180, weight_unit: 'kg' });
+});
+
+test('writes the currency', async () => {
+  const { wrapper, client } = setup(profile);
+  const { result } = await renderHook(() => useUpdateProfile(), { wrapper });
+  await act(async () => {
+    result.current({ currency: 'MYR' });
+    await flush();
+  });
+  expect(upsert.mock.calls[0][0]).toEqual({ id: 'u1', currency: 'MYR' });
+  expect(client.getQueryData<Profile>(profileKey('u1'))).toMatchObject({ currency: 'MYR' });
 });
 
 test('does not create a partial profile cache when the profile has not loaded', async () => {

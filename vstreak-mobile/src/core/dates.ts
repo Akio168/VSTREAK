@@ -52,6 +52,23 @@ export function addDays(localDate: string, days: number): string {
   return format(new Date(Date.UTC(y, m - 1, d + days)));
 }
 
+/** "2026-12". */
+export function monthOf(localDate: string): string {
+  return localDate.slice(0, 7);
+}
+
+export function addMonths(month: string, n: number): string {
+  const [y, m] = parse(month);
+  return format(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7);
+}
+
+/** The first and last day of a month, and how many days it has. */
+export function monthRange(month: string): { start: string; end: string; days: number } {
+  const [y, m] = parse(month);
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { start: `${month}-01`, end: `${month}-${pad(days)}`, days };
+}
+
 /** Monday to Sunday week containing the given local date. */
 export function weekRange(localDate: string): { start: string; end: string } {
   const [y, m, d] = parse(localDate);
@@ -77,6 +94,30 @@ export function dayLabel(localDate: string, today: string): string {
   if (daysAgo > 1 && daysAgo < 7) return WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
   const date = `${d} ${MONTHS[m - 1]}`;
   return y === ty ? date : `${date} ${y}`;
+}
+
+/** "December 2026" for "2026-12". */
+export function monthLabel(month: string): string {
+  const [y, m] = parse(month);
+  return `${MONTHS[m - 1]} ${y}`;
+}
+
+/** "Dec" for "2026-12". */
+export function shortMonth(month: string): string {
+  return MONTHS[parse(month)[1] - 1].slice(0, 3);
+}
+
+/** "26 Dec", with the year if it differs from today's. */
+export function shortDate(localDate: string, today: string): string {
+  const [y, , d] = parse(localDate);
+  const date = `${d} ${shortMonth(monthOf(localDate))}`;
+  return y === parse(today)[0] ? date : `${date} ${y}`;
+}
+
+/** "1 January 2026". */
+export function fullDate(localDate: string): string {
+  const [y, m, d] = parse(localDate);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
 /** "Friday 25 December". */

@@ -16,7 +16,11 @@ export function SectionHeader({ title, note, action }: Props) {
       <Text variant="heading" accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
-      {note ? <Text tone="muted">{note}</Text> : null}
+      {note ? (
+        <Text variant="subhead" tone="muted">
+          {note}
+        </Text>
+      ) : null}
       {action ? (
         <Pressable
           accessibilityRole="button"
@@ -24,7 +28,7 @@ export function SectionHeader({ title, note, action }: Props) {
           onPress={action.onPress}
           style={({ pressed }) => [styles.action, pressed && styles.pressed]}
         >
-          <Text variant="headline" tone="accent">
+          <Text variant="subhead" tone="muted">
             {action.label}
           </Text>
         </Pressable>
@@ -35,8 +39,9 @@ export function SectionHeader({ title, note, action }: Props) {
 
 const useStyles = createStyles(() => ({
   // At large text the action moves under the title instead of squeezing it.
-  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing.sm },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: theme.spacing.sm, paddingHorizontal: theme.spacing.xs },
   title: { flexGrow: 1, flexShrink: 1 },
-  action: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  // A 44 pt target that does not push the title and the card below it further apart.
+  action: { minHeight: 44, minWidth: 44, marginVertical: -10, alignItems: 'flex-end', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
 }));

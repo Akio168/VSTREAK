@@ -10,6 +10,9 @@ type Props = {
   onProfile: () => void;
 };
 
+// The large title stops growing here, so that it stays on one line.
+const MAX_TITLE_SCALE = 2.4;
+
 /** The top of a tab's first screen: the large title, and the way to Settings. */
 export function ScreenHeader({ eyebrow, title, onProfile }: Props) {
   const styles = useStyles();
@@ -22,7 +25,7 @@ export function ScreenHeader({ eyebrow, title, onProfile }: Props) {
             {eyebrow}
           </Text>
         ) : null}
-        <Text variant="largeTitle" accessibilityRole="header">
+        <Text variant="largeTitle" accessibilityRole="header" maxFontSizeMultiplier={MAX_TITLE_SCALE}>
           {title}
         </Text>
       </View>

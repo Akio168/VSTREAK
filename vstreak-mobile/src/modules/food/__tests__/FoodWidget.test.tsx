@@ -113,17 +113,22 @@ test('without targets links to setting them', async () => {
   expect(mockPush).toHaveBeenCalledWith('/food/targets', { withAnchor: true });
 });
 
-test.each([
-  [targets(2200, 120), 'Log your first meal towards 2,200 kcal and 120 g protein.'],
-  [targets(null, null), 'Log your first meal with the camera.'],
-])('with nothing logged gives one message and no zeros', async (settings, message) => {
+test('with nothing logged still shows the ring, with the protein beside it', async () => {
   mockDay.mockReturnValue(day());
-  mockSettings.mockReturnValue(settings);
   await show();
-  expect(screen.getByText('No meals yet today')).toBeTruthy();
-  expect(screen.getByText(message)).toBeTruthy();
-  expect(screen.queryByText(/^0/)).toBeNull();
-  expect(screen.queryByText('Protein')).toBeNull();
+  expect(screen.getByText('2,200')).toBeTruthy();
+  expect(screen.getByText('kcal left')).toBeTruthy();
+  expect(screen.getByText('0 of 2,200')).toBeTruthy();
+  expect(screen.getByText('0 g of 120')).toBeTruthy();
+});
+
+test('with nothing logged and no targets offers to set them', async () => {
+  mockDay.mockReturnValue(day());
+  mockSettings.mockReturnValue(targets(null, null));
+  await show();
+  expect(screen.getByText('kcal eaten')).toBeTruthy();
+  expect(screen.getByText('0 g')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Set targets' })).toBeTruthy();
 });
 
 test('says how far over the target the day is', async () => {

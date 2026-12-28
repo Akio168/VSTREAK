@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { localDateString, resolveTimeZone } from '@/core/dates';
 import { useProfile } from '@/core/profile/profile';
@@ -19,7 +19,6 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { ChipRow } from '@/ui/ChipRow';
 import { icons } from '@/ui/Icon';
-import { LinkButton } from '@/ui/LinkButton';
 import { DisclosureRow, List, ListRow } from '@/ui/List';
 import { ListScreen } from '@/ui/ListScreen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
@@ -53,20 +52,15 @@ export function GymHome() {
   const { active, start, logSet, finish } = useWorkoutControls();
   const open = (path: string) => router.push(href(path));
 
-  // A workout in progress has its own buttons. At large text these scroll with the page, not pinned over it.
-  const actions = active ? undefined : (
-    <View style={styles.tight}>
-      {active === null ? <Button title="Start workout" icon={icons.plus} onPress={start} /> : null}
-      <LinkButton centered title="Log a set" onPress={logSet} />
-    </View>
-  );
+  // A workout in progress has its own buttons. At large text this scrolls with the page, not pinned over it.
+  const startButton = active === null ? <Button title="Start workout" icon={icons.plus} onPress={start} /> : undefined;
 
   const header = (
     <View style={styles.header}>
       <ScreenHeader eyebrow="This week" title="Gym" onProfile={() => router.push(href('/settings'))} />
       <WeekCard />
 
-      {active ? <ActiveWorkoutCard session={active} onLogSet={logSet} onFinish={finish} /> : large ? actions : null}
+      {active ? <ActiveWorkoutCard session={active} onLogSet={logSet} onFinish={finish} /> : large ? startButton : null}
 
       <View style={styles.tight}>
         <SectionHeader title="Recent" action={{ label: 'History', onPress: () => open('/gym/history') }} />
@@ -80,18 +74,6 @@ export function GymHome() {
                   title={nameOf(id)}
                   subtitle={lastSessionLine(history ?? [], id, today, unit)}
                   onPress={() => open(`/gym/log?exerciseId=${id}`)}
-                  accessory={
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Details for ${nameOf(id)}`}
-                      onPress={() => open(`/gym/exercise/${id}`)}
-                      style={({ pressed }) => [styles.details, pressed && styles.pressed]}
-                    >
-                      <Text variant="headline" tone="accent">
-                        Details
-                      </Text>
-                    </Pressable>
-                  }
                 />
               ))}
             </List>
@@ -106,6 +88,7 @@ export function GymHome() {
       </View>
 
       <List>
+        {active ? null : <ListRow title="Log a set" onPress={logSet} />}
         <ListRow title="Progress" onPress={() => open('/gym/progress')} />
         <ListRow title="Body stats" onPress={() => open('/body-stats')} />
       </List>
@@ -151,7 +134,7 @@ export function GymHome() {
         </View>
       )}
       footer={<RepDbCredit />}
-      pinned={large ? undefined : actions}
+      pinned={large ? undefined : startButton}
       empty={
         <Text tone="muted" style={styles.empty}>
           {list.loading ? 'Loading exercises…' : 'No exercises match your search.'}
@@ -164,7 +147,5 @@ export function GymHome() {
 const useStyles = createStyles(() => ({
   header: { gap: theme.spacing.lg },
   tight: { gap: theme.spacing.sm },
-  details: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
-  pressed: { opacity: 0.6 },
   empty: { textAlign: 'center', paddingVertical: theme.spacing.lg },
 }));

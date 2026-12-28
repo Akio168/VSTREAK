@@ -11,7 +11,7 @@ test('the food module has its identity and one widget', () => {
 });
 
 test('the Food tab comes after the Gym tab', () => {
-  expect(registry.tabs().map((m) => m.id)).toEqual(['gym', 'food']);
+  expect(registry.tabs().map((m) => m.id).slice(0, 2)).toEqual(['gym', 'food']);
 });
 
 test('the muscle map lies directly below the calories, above training', () => {

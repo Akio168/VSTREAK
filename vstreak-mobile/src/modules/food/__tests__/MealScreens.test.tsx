@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert, type AlertButton } from 'react-native';
-import { item, meal } from '@/modules/food/testing';
+import { fakeExpenses, item, meal } from '@/modules/food/testing';
 import { EditMeal } from '@/modules/food/screens/EditMeal';
 import { MealDetail } from '@/modules/food/screens/MealDetail';
 
@@ -98,4 +98,74 @@ test('does not save a meal without foods', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
   expect(screen.getByText('Add at least one food.')).toBeTruthy();
   expect(mockEdit).not.toHaveBeenCalled();
+});
+
+const PRICE = 'Price (optional), in Singapore dollar';
+const priced = { price: { amountMinor: 550, currency: 'SGD' } };
+const save = () => fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+const typePrice = (text: string) => fireEvent.changeText(screen.getByLabelText(PRICE), text);
+
+test('the meal page shows the price, and deleting says that the expense stays', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  const expenses = fakeExpenses(priced);
+  await render(<MealDetail />, { wrapper: expenses.wrapper });
+  expect(screen.getByText('In Money')).toBeTruthy();
+  expect(screen.getByText('S$5.50')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+  expect(alert.mock.calls[0][1]).toBe('The meal and its photos are deleted. The S$5.50 expense stays in Money.');
+  await act(async () => (alert.mock.calls[0][2] as AlertButton[])[1].onPress!());
+  expect(expenses.save).not.toHaveBeenCalled();
+});
+
+test.each([
+  [null, 'The meal and its photos are deleted.'],
+  [undefined, 'The meal and its photos are deleted. Any expense for it stays in Money.'],
+])('with the price %s there is no price row', async (price, message) => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  await render(<MealDetail />, { wrapper: fakeExpenses({ price }).wrapper });
+  expect(screen.queryByText('Price')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+  expect(alert.mock.calls[0][1]).toBe(message);
+});
+
+test('a price that arrives late fills the field once, and an unchanged one is not written', async () => {
+  const expenses = fakeExpenses({ price: undefined });
+  const view = await render(<EditMeal />, { wrapper: expenses.wrapper });
+  expect(screen.getByLabelText(PRICE).props).toMatchObject({ value: 'Loading…', editable: false });
+  expenses.set(priced);
+  await view.rerender(<EditMeal />);
+  expect(screen.getByLabelText(PRICE).props.value).toBe('5.50');
+  expenses.set({ price: { amountMinor: 900, currency: 'SGD' } });
+  await view.rerender(<EditMeal />);
+  expect(screen.getByLabelText(PRICE).props.value).toBe('5.50');
+  await typePrice('5.5');
+  await save();
+  expect(expenses.save).not.toHaveBeenCalled();
+  expect(mockEdit).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  ['7', 700],
+  ['', null],
+])('a price changed to "%s" is written before the meal', async (text, amount) => {
+  const expenses = fakeExpenses(priced);
+  await render(<EditMeal />, { wrapper: expenses.wrapper });
+  await typePrice(text);
+  expect(mockGuard.on).toBe(true);
+  await save();
+  expect(expenses.save.mock.calls).toEqual([[{ id: 'm1', localDate: saved.localDate, title: 'Rice' }, amount]]);
+  expect(expenses.save.mock.invocationCallOrder[0]).toBeLessThan(mockEdit.mock.invocationCallOrder[0]);
+});
+
+test.each([
+  ['an unreadable price', 'x', { ok: true } as const],
+  ['a refused price', '7', { ok: false, message: 'Not now.' } as const],
+])('%s leaves the meal unwritten and the form open', async (_, text, result) => {
+  const expenses = fakeExpenses(priced);
+  expenses.save.mockReturnValue(result);
+  await render(<EditMeal />, { wrapper: expenses.wrapper });
+  await typePrice(text);
+  await save();
+  expect(mockEdit).not.toHaveBeenCalled();
+  expect(mockBack).not.toHaveBeenCalled();
 });

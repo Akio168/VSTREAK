@@ -7,12 +7,14 @@ type Props = {
   onPress: () => void;
   tone?: 'accent' | 'danger';
   centered?: boolean;
+  /** For the end of a row, so the text lines up with the row's edge. */
+  end?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
 };
 
 /** A text button, for the actions that should not compete with a filled one. */
-export function LinkButton({ title, onPress, tone = 'accent', centered, disabled, accessibilityLabel }: Props) {
+export function LinkButton({ title, onPress, tone = 'accent', centered, end, disabled, accessibilityLabel }: Props) {
   const styles = useStyles();
   return (
     <Pressable
@@ -21,7 +23,7 @@ export function LinkButton({ title, onPress, tone = 'accent', centered, disabled
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.link, centered && styles.centered, (pressed || disabled) && styles.dim]}
+      style={({ pressed }) => [styles.link, centered && styles.centered, end && styles.end, (pressed || disabled) && styles.dim]}
     >
       <Text variant="headline" tone={tone} style={centered && styles.text}>
         {title}
@@ -33,6 +35,7 @@ export function LinkButton({ title, onPress, tone = 'accent', centered, disabled
 const useStyles = createStyles(() => ({
   link: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   centered: { alignSelf: 'stretch', alignItems: 'center' },
+  end: { alignItems: 'flex-end' },
   text: { textAlign: 'center' },
   dim: { opacity: 0.5 },
 }));

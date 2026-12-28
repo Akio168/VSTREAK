@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { BurnedTodaySource } from '@/core/energy/burnedToday';
+import type { MealExpenseSource } from '@/core/money/mealExpense';
 import type { IconSpec } from '@/ui/Icon';
 
 /** Third-party material that must be credited. Settings lists them. */
@@ -26,6 +27,8 @@ export type ModuleManifest = {
   credits?: readonly ModuleCredit[];
   /** Supplies the calories burned today to other modules' widgets. At most one module may. */
   BurnedToday?: BurnedTodaySource;
+  /** Keeps the price of another module's meals. At most one module may. */
+  MealExpense?: MealExpenseSource;
 };
 
 export function createRegistry(manifests: readonly ModuleManifest[]) {
@@ -33,6 +36,7 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
   const routes = new Set<string>();
   const widgetIds = new Set<string>();
   let burnedToday: BurnedTodaySource | undefined;
+  let mealExpense: MealExpenseSource | undefined;
   for (const m of manifests) {
     if (ids.has(m.id)) throw new Error(`Duplicate module id: ${m.id}`);
     if (routes.has(m.route)) throw new Error(`Duplicate module route: ${m.route}`);
@@ -41,6 +45,10 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
     if (m.BurnedToday) {
       if (burnedToday) throw new Error('Two modules supply BurnedToday');
       burnedToday = m.BurnedToday;
+    }
+    if (m.MealExpense) {
+      if (mealExpense) throw new Error('Two modules supply MealExpense');
+      mealExpense = m.MealExpense;
     }
     for (const w of m.widgets ?? []) {
       if (widgetIds.has(w.id)) throw new Error(`Duplicate widget id: ${w.id}`);
@@ -56,6 +64,7 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
     /** The dashboard has room for one: the first in tab order. */
     action: (): ModuleAction | undefined => tabs().find((m) => m.action)?.action,
     burnedToday: (): BurnedTodaySource | undefined => burnedToday,
+    mealExpense: (): MealExpenseSource | undefined => mealExpense,
     credits: (): ModuleCredit[] => tabs().flatMap((m) => m.credits ?? []),
     widgets: (): ModuleWidget[] =>
       manifests.flatMap((m) => m.widgets ?? []).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),

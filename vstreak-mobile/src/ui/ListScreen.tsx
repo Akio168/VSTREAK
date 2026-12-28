@@ -78,9 +78,14 @@ export function ListScreen<T>({ data, keyExtractor, renderItem, header, search, 
 
 const useStyles = createStyles(({ colors }) => ({
   root: { flex: 1, backgroundColor: colors.background },
-  content: { padding: theme.spacing.md },
+  content: { paddingVertical: theme.spacing.md, paddingHorizontal: theme.spacing.gutter },
   header: { marginBottom: theme.spacing.sm },
   headerStack: { gap: theme.spacing.sm },
   footer: { marginTop: theme.spacing.md },
-  pinned: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm, gap: theme.spacing.xs },
+  pinned: {
+    paddingHorizontal: theme.spacing.gutter,
+    paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.md,
+    gap: theme.spacing.xs,
+  },
 }));

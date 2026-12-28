@@ -70,11 +70,6 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .seg{display:flex;background:var(--s2);border-radius:12px;padding:3px;margin-bottom:14px}
 .seg span{flex:1;text-align:center;padding:7px;font-weight:600;font-size:13px;color:var(--mu)}
 .seg .on{background:var(--s1);color:var(--tx);border-radius:9px}
-.legend{display:flex;gap:16px;font-size:13px;color:var(--mu);margin:2px 0 10px}
-.pairs{display:flex;justify-content:space-between;align-items:flex-end;height:120px}
-.pairs div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mu)}
-.pairs p{display:flex;gap:2px;align-items:flex-end}
-.pairs i{width:14px;border-radius:4px 4px 0 0}
 .late{color:var(--mus);font-weight:600}
 .me{margin:0 0 12px auto;max-width:78%;background:var(--ac);color:var(--on);border-radius:20px 20px 6px 20px;padding:12px 16px}
 .ai{margin:0 0 12px;max-width:92%;background:var(--s1);border-radius:20px 20px 20px 6px;padding:14px 16px}
@@ -82,6 +77,93 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .chip{background:var(--s2);border-radius:14px;padding:8px 14px;font-weight:600;font-size:13px}
 .chip.go{background:var(--ac);color:var(--on)}
 .input{position:absolute;left:20px;right:20px;bottom:36px;height:52px;border-radius:26px;background:var(--s2);display:flex;align-items:center;padding:0 20px;color:var(--mu)}
+:root,.dark{--danger:#ff6961}
+.light{--danger:#c4000f}
+.row{flex-wrap:wrap}
+h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
+/* Money phones: theme.font sizes only, scaled by --k for the largest text */
+.m{--k:1;font-size:calc(17px*var(--k))}
+.m.xl{--k:3.12}
+.m .date,.m .fn{font-size:calc(13px*var(--k))}
+.m .title{font-size:calc(34px*min(var(--k),2.4))}
+.m.tall.xl{padding-bottom:220px}
+.fn{color:var(--mu)}
+.m .hero-n{font-size:calc(56px*min(var(--k),1.35));font-weight:700;letter-spacing:-1.5px;line-height:1.1;white-space:nowrap}
+.m .lab{font-size:calc(15px*var(--k));color:var(--mu)}
+.m .num{font-size:calc(22px*min(var(--k),2.4));font-weight:600;white-space:nowrap}
+.m .sec{flex-wrap:wrap;align-items:center}
+.m .sec h2{font-size:calc(20px*var(--k))}
+.m .sec span,.m .act{font-size:calc(15px*var(--k))}
+.act{min-width:44px;min-height:44px;margin:-12px 0;display:flex;align-items:center;justify-content:flex-end;font-weight:400;color:var(--mu)}
+.m .seg{padding:3px}
+.m .seg span{min-height:38px;display:grid;place-items:center;font-size:calc(13px*min(var(--k),1.35))}
+.m .seg span.on{background:var(--ac);color:var(--on)}
+.two-col{display:flex;gap:16px;margin-top:14px}
+.two-col>div{flex:1}
+.xl .two-col{flex-direction:column;gap:8px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--line);margin-top:14px;padding-top:8px;margin-bottom:-8px}
+.trow>span:last-child{display:flex;align-items:center;gap:6px;font-weight:600}
+.xl .trow{flex-wrap:wrap}
+.m .li{padding:8px 0}
+.m .li .main{min-width:0}
+.m .li>b,.val{font-weight:400;white-space:nowrap;text-align:right}
+.xl .li .ico{display:none}
+.xl .li{flex-wrap:wrap}
+.xl .li .main{flex-basis:80%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mu);font-size:calc(13px*var(--k));margin-bottom:8px}
+.sq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.axis{display:flex;justify-content:space-between;color:var(--mu);font-size:calc(12px*min(var(--k),1.6))}
+.cols{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.cols>div{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mu);font-size:calc(12px*min(var(--k),1.6))}
+.cols p{display:flex;gap:3px;align-items:flex-end;height:120px}
+.cols i{display:block;width:var(--w);border-radius:3px 3px 0 0}
+.cat{margin:6px 0 12px}.cat:last-child{margin-bottom:0}
+.cat>div:first-child{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
+.add{position:absolute;left:20px;right:20px;bottom:100px;display:flex;justify-content:flex-end}
+.add .fab{position:static;height:auto;min-height:56px;padding:8px 24px;font-size:calc(17px*var(--k));white-space:nowrap}
+.m .btn{height:auto;min-height:52px;padding:8px 16px;font-size:calc(17px*var(--k));text-align:center}
+.btn.ghost{background:var(--s2);color:var(--tx)}
+.btn.danger{background:transparent;color:var(--danger)}
+.btn.off{opacity:.35}
+.red{color:var(--danger)}
+.note{margin:10px 4px 0;color:var(--mu);font-size:calc(13px*var(--k))}
+.state{text-align:center;padding:36px 20px}
+.state p+p{margin-top:8px}
+.spin{width:24px;height:24px;border-radius:12px;border:3px solid var(--s2);border-top-color:var(--mu);margin:0 auto 12px}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -4px 12px;gap:8px}
+.nav>span{min-width:64px;min-height:44px;display:flex;align-items:center;font-size:calc(17px*min(var(--k),1.35))}
+.nav>span:last-child{justify-content:flex-end}
+.nav>b{font-size:calc(17px*min(var(--k),1.35));text-align:center}
+.back svg{transform:rotate(180deg);margin-right:2px}
+.amount{display:flex;justify-content:center;align-items:baseline;gap:6px;margin:8px 0 14px;font-weight:700;font-size:calc(56px*min(var(--k),1.35));line-height:1.15}
+.amount small{font-size:calc(28px*min(var(--k),1.35));color:var(--mu)}
+.amount em{font-style:normal;color:var(--mu);opacity:.6}
+.caret{display:inline-block;width:2px;height:.9em;background:var(--tx);align-self:center}
+.err{color:var(--danger);font-size:calc(12px*var(--k));margin-top:4px}
+.amount+.err{text-align:center;margin:-10px 0 12px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats span{min-height:44px;padding:8px 16px;border-radius:22px;background:var(--s2);display:flex;align-items:center;font-weight:600;font-size:calc(15px*var(--k))}
+.cats span.on{background:var(--ac);color:var(--on)}
+.flab{color:var(--mu);font-weight:600;font-size:calc(15px*var(--k));margin:14px 0 4px}
+.field{min-height:48px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px;flex-wrap:wrap}
+.field.ph{color:var(--mu)}
+.field.locked{opacity:.5}
+.kb{position:absolute;left:0;right:0;bottom:0;height:290px;background:var(--s2);padding:8px 6px 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:48px;gap:7px;align-content:start;font-size:24px}
+.kb span{background:var(--s1);border-radius:6px;display:grid;place-items:center}
+.above{position:absolute;left:0;right:0;bottom:290px;padding:10px 20px;background:var(--bg)}
+
+.clip{position:absolute;left:0;right:0;top:56px;bottom:366px;overflow:hidden;padding:0 20px}
+.tick{font-weight:700}
+.alert{position:absolute;left:60px;right:60px;top:300px;background:var(--s2);border-radius:22px;padding:20px 16px 12px;z-index:2}
+.alert p{margin:6px 0 16px}
+.alert .chips .chip{flex:1;text-align:center;min-height:44px;display:grid;place-items:center;font-size:17px;background:var(--line)}
+.fields{margin-top:14px;font-size:calc(17px*var(--k))}
+.fields .li{min-height:48px;padding:6px 0}
+.fields.bad{border:1px solid var(--danger)}
+.fn2{color:var(--mu)}
+.xl .fields .li .main{flex-basis:auto}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:1}
+.short{height:auto;min-height:844px;padding-bottom:36px}
 </style>
 <div id="out"></div>
 <script>
@@ -102,8 +184,6 @@ const icon=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${I[n]
 const ring=(p,color)=>`<svg width="148" height="148" viewBox="0 0 148 148"><circle cx="74" cy="74" r="66" style="stroke:var(--s2);stroke-width:12"/><circle cx="74" cy="74" r="66" style="stroke:var(${color});stroke-width:12;stroke-dasharray:${414.7*p} 415"/></svg>`;
 const head=(d,t)=>`<div class="top"><div><div class="date">${d}</div><div class="title">${t}</div></div><div style="display:flex;gap:8px"><div class="round">${icon('spark')}</div><div class="round">${icon('user')}</div></div></div>`;
 const tabs=on=>`<div class="tabs">${[['today','Today'],['gym','Gym'],['cam','Food'],['money','Money'],['task','Tasks']].map(([k,n])=>`<div class="tab ${(k===on||(on==='food'&&k==='cam'))?'on':''}" style="width:64px">${icon(k,26)}${n}</div>`).join('')}</div>`;
-const row=(ic,title,sub,right='')=>`<div class="li"><div class="ico">${icon(ic)}</div><div class="main"><b>${title}</b><div class="mu">${sub}</div></div>${right}<span class="chev">${icon('chev',16)}</span></div>`;
-const cta=(ic,t)=>`<div style="position:absolute;left:20px;right:20px;bottom:100px"><div class="btn">${icon(ic)}${t}</div></div>`;
 const item=(lead,title,sub,right='',cls='')=>`<div class="li ${cls}">${lead}<div class="main"><b>${title}</b><div class="mu">${sub}</div></div>${right}</div>`;
 const ico=n=>`<div class="ico">${icon(n)}</div>`;
 const chk=y=>`<div class="chk ${y?'y':''}">${y?icon('check',18):''}</div>`;
@@ -113,13 +193,6 @@ const todayAll=`${head('Monday 28 December','Today')}
 <div class="sec"><h2>Up next</h2></div>
 <div class="list">${item(chk(0),'Pull day','Task · ticks itself when you finish the workout')}${item(chk(0),'Submit assignment','Study · due 6 pm')}</div>
 <div class="fab">${icon('plus')}Log</div>${tabs('today')}`;
-const money=`${head('December','Money')}
-<div class="card centre"><div class="big" style="font-size:52px">RM 312</div><div class="mu">left of RM 900 this month</div>
-<div class="meter" style="height:10px;margin-top:14px"><i style="width:65%;background:var(--mon)"></i></div>
-<div class="macros"><div><div class="mu">Today</div><b>RM 24</b></div><div><div class="mu">Food</div><b>RM 340</b></div><div><div class="mu">Per day left</div><b>RM 78</b></div></div></div>
-<div class="sec"><h2>Recent</h2><span>All</span></div>
-<div class="list">${item(ico('food'),'Chicken rice','Food · from your meal log','<b>RM 9</b>')}${item(ico('money'),'Bus card','Transport','<b>RM 10</b>')}${item(ico('gym'),'Gym pass','Health · monthly','<b>RM 80</b>')}</div>
-${cta('plus','Add expense')}${tabs('money')}`;
 const tasks=`${head('Level 3 · 12-day streak','Tasks')}
 <div class="seg"><span class="on">Week</span><span>Month</span></div>
 <div class="week">${['M','T','W','T','F','S','S'].map((d,i)=>`<div class="day ${i===2?'on':''}" style="${i<2?'':''}">${d}<b>${[28,29,30,31,1,2,3][i]}</b><i style="background:${i===1?'var(--mus)':[0,2,3,4].includes(i)?'var(--task)':'transparent'}"></i></div>`).join('')}</div>
@@ -144,27 +217,139 @@ const two=`<div class="two"><div class="fab plus">${icon('plus')}</div><div clas
 const todayFull=`${head('Monday 28 December','Today')}
 <div class="card">${line('Calories','640','of 2,200 kcal',29,'--cal')}${line('Protein','38 g','of 140',27,'--pro')}${line('Spending','RM 24','of RM 40 today',60,'--mon')}${line('Tasks','2','of 4 done',50,'--task')}</div>
 ${muscles}<div class="sec"><h2>Up next</h2></div><div class="list">${item(chk(0),'Pull day','Task · ticks itself when you finish the workout')}${item(chk(0),'Submit assignment','Study · due 6 pm')}</div>${two}${tabs('today')}`;
-const months=[['Jul',72,58],['Aug',72,66],['Sep',80,61],['Oct',72,74],['Nov',90,63],['Dec',72,35]];
-const cats=[['Food','RM 340',100],['Health','RM 96',28],['Transport','RM 82',24],['Other','RM 70',21]];
-const money2=`${head('December','Money')}
-<div class="seg"><span class="on">Month</span><span>6 months</span><span>Year</span></div>
-<div class="card"><div class="mu">Left to spend</div><div class="big" style="font-size:44px">RM 312</div>
-<div class="macros" style="margin-top:14px"><div><div class="mu">Earned</div><b>RM 1,800</b></div><div><div class="mu">Spent</div><b>RM 588</b></div><div><div class="mu">Budget</div><b>RM 900</b></div></div></div>
-<div class="sec"><h2>Earned and spent</h2><span>6 months</span></div>
-<div class="card"><div class="legend"><span><span class="dot" style="background:var(--mon)"></span>Earned</span><span><span class="dot" style="background:var(--mu)"></span>Spent</span></div>
-<div class="pairs">${months.map(([m,e,x])=>`<div><p><i style="height:${e}px;background:var(--mon)"></i><i style="height:${x}px;background:var(--mu)"></i></p>${m}</div>`).join('')}</div></div>
-<div class="sec"><h2>This month's pace</h2><span>Budget RM 900</span></div>
-<div class="card"><svg width="100%" height="110" viewBox="0 0 300 110" preserveAspectRatio="none" style="stroke-width:2"><path d="M0 100 300 12" style="stroke:var(--mu);stroke-dasharray:4 5"/><path d="M0 100 30 92 60 90 100 74 140 70 180 58 230 53 272 43" style="stroke:var(--mon)"/><circle cx="272" cy="43" r="4" style="fill:var(--mon);stroke:none"/></svg>
-<div class="mu">RM 204 under pace · dashed line is your budget</div></div>
-<div class="sec"><h2>Where it went</h2><span>RM 588</span></div>
-<div class="card">${cats.map(([n,v,w])=>`<div style="margin:6px 0 10px"><div style="display:flex;justify-content:space-between"><span>${n}</span><b>${v}</b></div><div class="meter"><i style="width:${w}%;background:var(--mon)"></i></div></div>`).join('')}</div>
-<div class="sec"><h2>Accounts</h2><span>Manage</span></div>
-<div class="list">${row('money','Savings account','Updated 9:41 · RM 1,240')}${row('plus','Connect a bank','Or import a statement')}</div>${tabs('money')}`;
-const bank=`${head('Money','Add money data')}
-<div class="list">${row('money','Connect your bank','Sign in on your bank’s own page')}${row('plus','Import a statement','CSV or PDF from your banking app')}${row('task','Add by hand','Amount first, category next')}</div>
-<div class="sec"><h2>Before you connect</h2></div>
-<div class="card"><p>VSTREAK never sees your bank password.</p><p style="margin-top:10px">It can read balances and transactions. It cannot move money.</p><p style="margin-top:10px" class="mu">You can disconnect and delete the data at any time. Bank connection depends on your country and bank.</p></div>
-${cta('money','Continue to your bank')}${tabs('money')}`;
-const only=new URLSearchParams(location.search).get('theme');
-out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1><div class="row" style="align-items:flex-start">${[todayFull,tasks,agent,money2].map(s=>`<div class="phone ${m} ${(s===todayFull||s===money2||s===tasks)?'tall':''}">${s}</div>`).join('')}</div>`).join('');
+// ---- Money (December 2026, day 28 of 31, currency SGD) ----
+const C='SGD';
+const sgd=v=>'S$'+(Number.isInteger(v)?v.toLocaleString('en-SG'):v.toLocaleString('en-SG',{minimumFractionDigits:2,maximumFractionDigits:2}));
+const BUDGET=900;
+// cumulative spending by day; the last value is the month's total
+const daily=[[0,0],[1,80],[3,112],[6,150],[9,262],[12,298],[15,372],[18,401],[21,440],[24,455],[26,555],[28,588]];
+const SPENT=daily.at(-1)[1],EARNED=1800,LEFT=BUDGET-SPENT;
+const PACE=Math.floor(BUDGET*100*28/31)/100-SPENT;
+const year=[['Jan',1800,900],['Feb',1800,840],['Mar',1950,790],['Apr',1800,880],['May',1800,930],['Jun',1950,1040],['Jul',1800,780],['Aug',1800,860],['Sep',1950,810],['Oct',1800,1010],['Nov',2300,870],['Dec',EARNED,SPENT]];
+const sum=(a,i)=>a.reduce((t,r)=>t+r[i],0);
+const monthCats=[['Food',340],['Health',96],['Transport',82],['Other',70]];
+const split=total=>{const a=[['Food',.55],['Transport',.16],['Shopping',.11],['Bills',.08],['Study',.05],['Health',.03]].map(([n,p])=>[n,Math.round(total*p)]);return [...a,['Other',total-sum(a,1)]]};
+const nav=(left,title,right='')=>`<div class="nav"><span class="${['Money','Settings','Food'].includes(left)?'back':''}">${['Money','Settings','Food'].includes(left)?icon('chev',20):''}${left}</span><b>${title}</b><span>${right}</span></div>`;
+const chevm=`<span class="chev">${icon('chev',16)}</span>`;
+const seg=(opts,on)=>`<div class="seg">${opts.map(o=>`<span class="${o===on?'on':''}">${o}</span>`).join('')}</div>`;
+const sec=(t,note='',action='')=>`<div class="sec"><h2>${t}</h2>${note?`<span>${note}</span>`:''}${action?`<span class="act">${action}</span>`:''}</div>`;
+const addBtn=()=>`<div class="add"><div class="fab">${icon('plus')}Add entry</div></div>`;
+const mhead=()=>`<div class="top"><div><div class="date">December 2026</div><div class="title">Money</div></div><div class="round">${icon('user')}</div></div>`;
+const mtop=(period='Month')=>`${mhead()}${seg(['Month','6 months','Year'],period)}`;
+const stat=(label,v)=>`<div><div class="lab">${label}</div><div class="num">${v}</div></div>`;
+const budgetRow=v=>v?`<div class="trow"><span>Monthly budget</span><span>${sgd(v)}${chevm}</span></div>`:`<div class="trow"><span><b>Set a monthly budget</b></span><span>${chevm}</span></div>`;
+const meter=(p,c='--mon',h=10)=>`<div class="meter" style="height:${h}px;margin-top:12px"><i style="width:${p}%;background:var(${c})"></i></div>`;
+function hero({spent=SPENT,earned=EARNED,budget=BUDGET}={}){
+  const over=budget&&spent>budget;
+  const label=!budget?'Spent this month':over?'<span class="red">Over budget by</span>':'Left to spend';
+  const value=!budget?spent:Math.abs(budget-spent);
+  return `<div class="card"><div class="lab">${label}</div><div class="hero-n ${over?'red':''}">${sgd(value)}</div>
+  ${budget?meter(Math.min(100,spent/budget*100),over?'--danger':'--mon'):''}
+  <div class="two-col">${stat('Earned',sgd(earned))}${budget?stat('Spent',sgd(spent)):''}</div>${budgetRow(budget)}</div>`;
+}
+function bars(rows,{xl=false}={}){
+  const max=Math.ceil(Math.max(...rows.map(r=>Math.max(r[1],r[2])),1)/500)*500;
+  const w=rows.length>6?8:14;
+  return `<div class="card"><div class="leg"><span><span class="sq" style="background:var(--tx)"></span>Earned (left)</span><span><span class="sq" style="background:var(--mon)"></span>Spent (right)</span></div>
+  <div class="axis"><span></span><span>${sgd(max)}</span></div>
+  <div class="cols" style="--w:${w}px">${rows.map(([m,e,s])=>`<div aria-label="${m}: earned ${sgd(e)}, spent ${sgd(s)}"><p><i style="height:${e/max*120}px;background:var(--tx)"></i><i style="height:${s/max*120}px;background:var(--mon)"></i></p>${xl||rows.length>6?m[0]:m}</div>`).join('')}</div></div>`;
+}
+function pace(spentPts=daily,budget=BUDGET){
+  const max=Math.max(budget,spentPts.at(-1)[1]),x=d=>d/31*296,y=v=>104-v/max*96;
+  const [ld,lv]=spentPts.at(-1),p=Math.floor(budget*100*ld/31)/100-lv;
+  return `<div class="card"><div class="leg"><span>Solid: spent</span><span>Dashed: budget</span></div>
+  <svg width="100%" height="110" viewBox="0 0 300 110" preserveAspectRatio="none" style="stroke-width:2"><path d="M0 104H296" style="stroke:var(--line);stroke-width:1"/><path d="M0 ${y(0)} ${x(31)} ${y(budget)}" style="stroke:var(--mu);stroke-dasharray:4 5"/><path d="M${spentPts.map(([d,v])=>x(d)+' '+y(v)).join(' L')}" style="stroke:var(--mon)"/><circle cx="${x(ld)}" cy="${y(lv)}" r="4" style="fill:var(--mon);stroke:none"/></svg>
+  <div class="axis"><span>1 Dec</span><span>31 Dec</span></div><div style="margin-top:8px"><b>${sgd(Math.abs(p))} ${p>=0?'under':'over'} pace</b></div></div>`;
+}
+const where=cats=>{const m=Math.max(...cats.map(c=>c[1]));return `<div class="card">${[...cats].sort((a,b)=>(a[0]==='Other')-(b[0]==='Other')||b[1]-a[1]).map(([n,v])=>`<div class="cat"><div><span>${n}</span><b>${sgd(v)}</b></div>${meter(v/m*100,'--mon',6)}</div>`).join('')}</div>`};
+const entry=(ic,t,sub,v)=>`<div class="li">${ico(ic)}<div class="main"><b>${t}</b><div class="fn">${sub}</div></div><b class="val">${v}</b></div>`;
+const recent=[['food','Chicken rice','Today · From your meal log','S$5.50'],['money','MRT top-up','Yesterday · Transport','S$20'],['food','Kopi','Yesterday · From your meal log','S$1.80'],['gym','Gym pass','26 Dec · Health','S$96'],['money','Salary','25 Dec · Salary','+S$1,800']];
+const list=rows=>`<div class="list">${rows.map(r=>entry(...r)).join('')}</div>`;
+const recentSec=(rows=recent)=>`${sec('Recent','','All')}${list(rows)}`;
+const phone=(label,body,cls='tall')=>({label,body,cls});
+
+const mMonth=`${mtop()}${hero()}${sec('Earned and spent','Last 6 months')}${bars(year.slice(6))}${sec("This month's pace")}${pace()}${sec('Where it went')}${where(monthCats)}${recentSec()}${addBtn()}${tabs('money')}`;
+function period(name,n){
+  const rows=year.slice(12-n),e=sum(rows,1),s=sum(rows,2);
+  return `${mtop(name)}<div class="card"><div class="lab">Earned minus spent</div><div class="hero-n">${sgd(e-s)}</div><div class="two-col">${stat('Earned',sgd(e))}${stat('Spent',sgd(s))}</div></div>
+  ${sec('Earned and spent')}${bars(rows)}${sec('Where it went')}${where(split(s))}${recentSec()}${addBtn()}${tabs('money')}`;
+}
+const screens=[phone('Month',mMonth),phone('6 months',period('6 months',6)),phone('Year: last 12 months',period('Year',12)),phone('Month, one screen: Add stays above the tab bar',mMonth,'')];
+
+const overPts=[...daily.slice(0,-1).map(([d,v])=>[d,Math.round(v*948/588)]),[28,948]];
+const emptyCard=`<div class="card state"><p><b>Nothing logged yet</b></p><p class="fn">Add what you spend or earn to see your month.</p></div><div class="list" style="margin-top:16px"><div class="li"><div class="main"><b>Set a monthly budget</b></div>${chevm}</div></div>`;
+const waiting=[['food','Chicken rice','Today · Waiting to sync','S$5.50'],['money','MRT top-up','Yesterday · Transport · Waiting to sync','S$20'],...recent.slice(2,4)];
+const states=[
+  phone('Nothing logged',`${mhead()}${emptyCard}${addBtn()}${tabs('money')}`,''),
+  phone('No budget: no pace section',`${mtop()}${hero({budget:0})}${sec('Earned and spent','Last 6 months')}${bars(year.slice(6))}${sec('Where it went')}${where(monthCats)}${recentSec(recent.slice(0,2))}${addBtn()}${tabs('money')}`),
+  phone('Over budget (other sections as in Month)',`${mtop()}${hero({spent:948})}${sec("This month's pace")}${pace(overPts)}${sec('Where it went')}${where([['Food',520],['Shopping',250],['Health',96],['Transport',82]])}${addBtn()}${tabs('money')}`),
+  phone('Income only',`${mtop()}${hero({spent:0})}${sec('Earned and spent','Last 6 months')}${bars([...year.slice(6,11),['Dec',1800,0]])}${sec("This month's pace")}${pace([[0,0],[28,0]])}${sec('Where it went')}<div class="card"><p class="fn">No spending this month.</p></div>${recentSec([recent[4]])}${addBtn()}${tabs('money')}`),
+  phone('Loading',`${mtop()}<div class="card state"><div class="spin"></div><p class="fn">Loading…</p></div>${addBtn()}${tabs('money')}`,''),
+  phone('Failed, nothing saved on the phone',`${mhead()}<div class="card state"><p><b>Couldn't load your money</b></p><p class="fn">Check your connection and try again.</p><div class="btn ghost" style="margin-top:20px">Try again</div></div>${addBtn()}${tabs('money')}`,''),
+  phone('Offline, entries waiting (other sections as in Month)',`${mhead()}<div class="note" style="margin:-6px 4px 12px">2 changes waiting for connection</div>${seg(['Month','6 months','Year'],'Month')}${hero()}${recentSec(waiting)}${addBtn()}${tabs('money')}`),
+  phone('Refresh failed, saved data kept (other sections as in Month)',`${mhead()}<div class="list" style="margin-bottom:14px"><div class="li"><div class="main fn">Couldn't refresh. Showing what is saved.</div><span class="act" style="margin:0">Retry</span></div></div>${seg(['Month','6 months','Year'],'Month')}${hero()}${recentSec(recent.slice(0,3))}${addBtn()}${tabs('money')}`),
+  phone('Entries in another currency (other sections as in Month)',`${mtop()}${hero()}<div class="note">2 entries in other currencies are not counted.</div>${recentSec([['food','Nasi lemak','Yesterday · Food','RM12'],recent[1],recent[3],['money','Toll','20 Dec · Transport','RM9.50']])}${addBtn()}${tabs('money')}`)
+];
+
+const keys=`<div class="kb">${['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k=>`<span>${k}</span>`).join('')}</div>`;
+const OUT=['Food','Transport','Health','Study','Shopping','Bills','Other'],IN=['Salary','Allowance','Other'];
+const chips=(c,on)=>`<div class="cats">${c.map(n=>`<span class="${n===on?'on':''}">${n===on?'✓ ':''}${n}</span>`).join('')}</div>`;
+const field=(label,value,cls='',err='')=>`<div class="flab">${label}</div><div class="field ${cls}">${value}</div>${err?`<div class="err">${err}</div>`:''}`;
+const amt=(v,caret=true)=>`<div class="amount"><small>S$</small>${v===''?'<em>0</em>':v}${caret?'<i class="caret"></i>':''}</div>`;
+function form({source='',title='Add entry',kind='Expense',value='12.50',cat='Food',name='',date='Today',dateErr='',amountErr='',save,off=false,kb=true}={}){
+  const fields=`${nav('Cancel',title)}${seg(['Expense','Income'],kind)}${amt(value,kb)}${amountErr?`<div class="err">${amountErr}</div>`:''}
+  ${chips(kind==='Income'?IN:OUT,cat)}<div class="list fields ${dateErr?'bad':''}"><div class="li"><div class="main ${name?'':'fn2'}">${name||'Title (optional)'}</div></div><div class="li"><div class="main">Date</div><span class="${dateErr?'red':'fn2'}">${date}</span>${chevm}</div></div>${dateErr?`<div class="err">${dateErr}</div>`:''}`;
+  const btn=`<div class="btn ${off?'off':''}">${save||'Save S$'+value}</div>`;
+  const del=title==='Edit entry'?'<div class="btn danger" style="margin-top:8px">Delete entry</div>':'';
+  const from=source?`<div class="note">${source}</div>`:'';
+  return kb?`<div class="clip">${fields}</div><div class="above">${btn}</div>${keys}`
+    :`${fields}${from}<div style="margin-top:24px">${btn}</div>${del}`;
+}
+const forms=[
+  phone('Add expense, empty: Save is off',form({value:'',cat:'',off:true,save:'Save'}),''),
+  phone('Add expense, filled',form(),''),
+  phone('Add income',form({kind:'Income',value:'1,800',cat:'Salary'}),''),
+  phone('Refused amount',form({value:'12.5555',amountErr:'Use at most 2 decimal places.',off:true,save:'Save'}),''),
+  phone('Refused date',form({date:'3 Jan 2027',dateErr:'Choose a date from 1 January 2026 to today.',off:true,kb:false,save:'Save S$12.50'}),''),
+  phone('Edit a meal expense',form({title:'Edit entry',value:'5.50',name:'Chicken rice',kb:false,save:'Save S$5.50',source:'From your meal log'}),'short'),
+  phone('Delete asks first',form({title:'Edit entry',value:'96',cat:'Health',name:'Gym pass',date:'26 Dec 2026',kb:false,save:'Save S$96'})+`<div class="dim"></div><div class="alert centre"><b>Delete this entry?</b><p class="fn">Gym pass, S$96.</p><div class="chips"><span class="chip">Cancel</span><span class="chip red">Delete</span></div></div>`,'')
+];
+
+const octRows=[['money','Salary','25 Nov · Salary','+S$1,800'],['money','Books','18 Nov · Study','S$42'],['money','Allowance','2 Nov · Allowance','+S$500']];
+const bud=(v,has)=>`<div class="clip">${nav('Cancel','Monthly budget')}${amt(v)}<div class="note" style="text-align:center">Applies to every month, for SGD entries.</div>${has?'<div class="btn danger" style="margin-top:20px">Remove budget</div>':''}</div><div class="above"><div class="btn ${v===''?'off':''}">${v===''?'Save':'Save S$'+v}</div></div>${keys}`;
+const cur=[['SGD','Singapore dollar'],['MYR','Malaysian ringgit'],['USD','US dollar'],['EUR','Euro'],['GBP','British pound'],['AUD','Australian dollar'],['JPY','Japanese yen'],['IDR','Indonesian rupiah']];
+const other=[
+  phone('All entries',`${nav('Money','All entries')}${sec('December 2026')}${list(recent)}${sec('November 2026')}${list(octRows)}`,'short'),
+  phone('All entries, none',`${nav('Money','All entries')}<div class="card state"><p><b>No entries</b></p><p class="fn">What you add in Money is listed here.</p></div>`,''),
+  phone('Set a budget',bud('',false),''),
+  phone('Change or remove it',bud('900',true),''),
+  phone('Settings: new Currency row',`${nav('Money','Settings')}<div class="card"><b>Signed in as</b><div class="fn">you@example.com</div></div><div class="list" style="margin-top:16px"><div class="li"><div class="main">Body stats</div>${chevm}</div><div class="li"><div class="main">Currency</div><span class="fn">SGD</span>${chevm}</div></div>${sec('Appearance')}${seg(['System','Light','Dark'],'System')}<div class="btn ghost">Sign out</div><div class="btn danger" style="margin-top:8px">Delete account</div>`,''),
+  phone('Currency',`${nav('Settings','Currency')}<div class="list">${cur.map(([c,n])=>`<div class="li" style="min-height:52px"><div class="main">${n}<div class="fn">${c}</div></div>${c===C?'<span class="tick">✓</span>':''}</div>`).join('')}</div><div class="note">New entries use this currency. Old entries keep theirs and are not converted.</div>`,'short')
+];
+
+const total=`<div class="card"><div class="lab">Meal total</div><div class="num">610 kcal · 34 g protein</div></div>`;
+const foods=`<div class="list"><div class="li"><div class="main">Chicken rice<div class="fn">1 plate</div></div><span class="fn">610 kcal</span></div><div class="li"><div class="main"><b>Add food</b></div></div></div>`;
+const priceForm=(value,cls,hint,err='')=>`${nav('Cancel','Edit meal')}${sec('Foods')}${foods}<div style="margin-top:16px">${total}</div>${field('Price (optional)',value,cls,err)}<div class="note">${hint}</div><div class="btn" style="margin-top:20px">Save changes</div>`;
+const mealPage=`${nav('Food','Lunch')}<div class="fn">Today, 12:40 pm</div><div style="margin-top:12px">${total}</div><div class="list" style="margin-top:16px"><div class="li"><div class="main">Price<div class="fn">In Money as a Food expense</div></div><span>S$5.50</span></div></div>${sec('Foods')}<div class="list"><div class="li"><div class="main">Chicken rice<div class="fn">1 plate</div></div><span class="fn">610 kcal</span></div></div><div class="btn ghost" style="margin-top:20px">Edit</div><div class="btn danger" style="margin-top:8px">Delete</div>`;
+const meal=[
+  phone('Meal form: price added',priceForm('S$ 5.50','','Saved as a Food expense in Money.'),'short'),
+  phone('No price yet',priceForm('S$','ph','Saved as a Food expense in Money.'),'short'),
+  phone('Price loading: field locked',priceForm('Loading…','ph locked','The rest of the meal can still be changed.'),'short'),
+  phone('Price failed to load',priceForm('Not loaded','ph locked','Saving the meal leaves the price as it is.',"Couldn't load the price."),'short'),
+  phone('Refused price',priceForm('S$ 5.5555','bad','',"Use at most 2 decimal places."),'short'),
+  phone('Meal page',mealPage,'short'),
+  phone('Delete meal: the expense stays',mealPage+`<div class="dim"></div><div class="alert centre"><b>Delete this meal?</b><p class="fn">The meal is deleted. The S$5.50 expense stays in Money.</p><div class="chips"><span class="chip">Cancel</span><span class="chip red">Delete</span></div></div>`,'')
+];
+
+const xlMonth=`${mhead()}${seg(['Month','6 months','Year'],'Month')}${hero()}${sec('Earned and spent','Last 6 months')}${bars(year.slice(6),{xl:true})}${sec("This month's pace")}${pace()}${sec('Where it went')}${where(monthCats)}${recentSec(recent.slice(0,2))}${addBtn()}${tabs('money')}`;
+const large=[
+  phone('Largest text: Money, whole scroll (Recent cut to two)',xlMonth,'tall xl'),
+  phone('Largest text: add form, keyboard up',form(),'xl'),
+  phone('Largest text: add form, whole scroll',form({kb:false}),'short xl')
+];
+const groups={screens,states,forms,other,meal,large};
+const titles={screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size'};
+const moneyGroup=(m,k)=>`<h1>${titles[k]}</h1><div class="row" style="align-items:flex-start">${groups[k].map(p=>`<div><h3>${p.label}</h3><div class="phone m ${m} ${p.cls}">${p.body}</div></div>`).join('')}</div>`;
+const q=new URLSearchParams(location.search),only=q.get('theme'),show=q.get('show');
+out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1>`+(show?'':`<div class="row" style="align-items:flex-start">${[todayFull,tasks,agent].map(s=>`<div class="phone ${m} ${s===agent?'':'tall'}">${s}</div>`).join('')}</div>`)+(show?[show]:Object.keys(groups)).map(k=>moneyGroup(m,k)).join('')).join('');
 </script>

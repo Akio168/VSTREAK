@@ -51,3 +51,12 @@ export function barPath(x: number, baseline: number, width: number, height: numb
   const top = baseline - height;
   return `M${x} ${baseline} V${top + r} Q${x} ${top} ${x + r} ${top} H${x + width - r} Q${x + width} ${top} ${x + width} ${top + r} V${baseline} Z`;
 }
+
+/** The top of a scale that starts at zero: the next 1, 2, 2.5 or 5 times a power of ten. */
+export function niceCeiling(max: number): number {
+  if (max <= 0) return 0;
+  const power = 10 ** Math.floor(Math.log10(max));
+  // 2.5 of one is not a whole amount, so it is skipped there.
+  const steps = power === 1 ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10];
+  return steps.find((step) => step * power >= max)! * power;
+}

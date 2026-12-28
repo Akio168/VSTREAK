@@ -9,16 +9,20 @@ export const boldWeight = (os: string) => (os === 'android' ? ('600' as const) :
 const bold = boldWeight(Platform.OS);
 
 export const theme = {
-  spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
-  radius: { sm: 12, md: 16, lg: 22 },
+  // `gutter` is the margin at both sides of a screen and the padding of a large card.
+  spacing: { xs: 4, sm: 8, md: 16, gutter: 20, lg: 24, xl: 32 },
+  radius: { sm: 12, tile: 14, md: 16, lg: 22 },
   font: {
     display: { fontSize: 56, fontWeight: bold },
-    largeTitle: { fontSize: 34, fontWeight: bold },
+    largeTitle: { fontSize: 34, fontWeight: bold, letterSpacing: -0.6 },
     title: { fontSize: 28, fontWeight: bold },
     heading: { fontSize: 20, fontWeight: bold },
     headline: { fontSize: 17, fontWeight: '600' as const },
     body: { fontSize: 17, fontWeight: '400' as const },
     label: { fontSize: 15, fontWeight: '600' as const },
+    subhead: { fontSize: 15, fontWeight: '400' as const },
+    /** A figure beside a ring or in a row of figures. */
+    stat: { fontSize: 22, fontWeight: '600' as const, letterSpacing: -0.3, fontVariant: ['tabular-nums' as const] },
     footnote: { fontSize: 13, fontWeight: '400' as const },
     caption: { fontSize: 12, fontWeight: '400' as const },
     number: { fontSize: 28, fontWeight: '600' as const, fontVariant: ['tabular-nums' as const] },
@@ -45,6 +49,8 @@ export type Palette = {
   protein: string;
   /** Training: sets and trained days. */
   muscle: string;
+  /** Spending, and nothing else. Earnings are drawn in the text colour. */
+  money: string;
   /** Backdrop and text of exercise demos. The same in both appearances, because the images have this backdrop. */
   demoBackground: string;
   demoText: string;
@@ -70,6 +76,7 @@ export const palettes: Record<Scheme, Palette> = {
     calories: '#FF9F0A',
     protein: '#40C8E0',
     muscle: '#FF5A4F',
+    money: '#35D07F',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#6C6C74', '#96605D', '#BF4A42', '#E8463B', '#FF7A6B'],
@@ -90,6 +97,7 @@ export const palettes: Record<Scheme, Palette> = {
     calories: '#D06400',
     protein: '#00869A',
     muscle: '#C4231B',
+    money: '#12804A',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#E5E5EA', '#FFD2CE', '#FF968E', '#F2483D', '#B80F12'],

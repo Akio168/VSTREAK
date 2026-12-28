@@ -28,6 +28,7 @@ const profile: Profile = {
   gender: 'female',
   height_cm: 172,
   weight_unit: 'kg',
+  currency: 'SGD',
 };
 
 const entry = (id: string, localDate: string, weightKg: number): BodyMeasurement => ({

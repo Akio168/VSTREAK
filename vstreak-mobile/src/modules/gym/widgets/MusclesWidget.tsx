@@ -8,10 +8,11 @@ import { BodyMap } from '@/ui/body/BodyMap';
 import { muscleGroupLabel, type MuscleGroup } from '@/ui/bodyGroups';
 import { Card } from '@/ui/Card';
 import { HeatLegend } from '@/ui/HeatLegend';
-import { DisclosureRow, List } from '@/ui/List';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
+
+const TITLE = 'Muscles this week';
 
 const nameAndSets = (m: MuscleIntensity) => `${muscleGroupLabel(m.group)}, ${setCount(m.sets)}`;
 
@@ -43,12 +44,13 @@ export function MusclesWidget() {
   const { colors } = useTheme();
   const week = useMuscleWeek();
   const [selected, setSelected] = useState<MuscleGroup | null>(null);
+  const [details, setDetails] = useState(false);
   const toggle = (group: MuscleGroup) => setSelected((current) => (current === group ? null : group));
 
   if (!week) {
     return (
       <View style={styles.section}>
-        <SectionHeader title="Muscles" />
+        <SectionHeader title={TITLE} />
         <LoadingCard />
       </View>
     );
@@ -59,21 +61,18 @@ export function MusclesWidget() {
 
   return (
     <View style={styles.section}>
-      <SectionHeader title="Muscles" />
-      <Card>
-        <BodyMap levels={levels} selected={selected} onSelect={toggle} summary={bodySummary(list, picked)} />
-        <HeatLegend />
-        <Text
-          accessibilityLiveRegion="polite"
-          variant={picked ? 'label' : 'footnote'}
-          tone={picked ? 'default' : 'muted'}
-          style={styles.centred}
-        >
-          {picked ? `${muscleGroupLabel(picked.group)} · ${setCount(picked.sets)} this week` : 'Tap a muscle to see its sets.'}
-        </Text>
-      </Card>
-      <List>
-        <DisclosureRow title="Intensity by muscle" subtitle={trained ? headline(list) : 'No sets yet this week'}>
+      <SectionHeader
+        title={TITLE}
+        action={{
+          label: details ? 'Hide details' : 'Details',
+          accessibilityLabel: details ? 'Hide intensity by muscle' : 'Show intensity by muscle',
+          onPress: () => setDetails((v) => !v),
+        }}
+      />
+      {/* Over the map, which is tall enough to hide a list under it. */}
+      {details ? (
+        <Card>
+          <Text variant="label">{trained ? headline(list) : 'No sets yet this week'}</Text>
           <View>
             {list.map((m) => (
               <Pressable
@@ -104,8 +103,20 @@ export function MusclesWidget() {
           <Text variant="footnote" tone="muted">
             Counted in working sets. Helper muscles count for part of a set.
           </Text>
-        </DisclosureRow>
-      </List>
+        </Card>
+      ) : null}
+      <Card>
+        <BodyMap levels={levels} selected={selected} onSelect={toggle} summary={bodySummary(list, picked)} />
+        <HeatLegend />
+        <Text
+          accessibilityLiveRegion="polite"
+          variant={picked ? 'label' : 'footnote'}
+          tone={picked ? 'default' : 'muted'}
+          style={styles.centred}
+        >
+          {picked ? `${muscleGroupLabel(picked.group)} · ${setCount(picked.sets)} this week` : 'Tap a muscle to see its sets.'}
+        </Text>
+      </Card>
     </View>
   );
 }
@@ -113,7 +124,7 @@ export function MusclesWidget() {
 const useStyles = createStyles(({ colors }) => ({
   section: { gap: theme.spacing.sm },
   centred: { textAlign: 'center' },
-  // The highlight reaches past the text, which stays in line with the row's title.
+  // The highlight reaches past the text, which stays in line with the card's heading.
   muscle: {
     minHeight: 44,
     justifyContent: 'center',

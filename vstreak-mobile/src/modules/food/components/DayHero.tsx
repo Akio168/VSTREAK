@@ -39,10 +39,6 @@ export function DayHero({ meals, settings, onSetTarget }: Props) {
 
   const setTarget =
     kcalTarget === null && settings ? <LinkButton centered title="Set a daily target" onPress={onSetTarget} /> : null;
-  // With nothing eaten there are only zeros to show, and the screen says so in words.
-  const empty = meals.length === 0;
-  if (empty && !calories) return setTarget && <Card>{setTarget}</Card>;
-
   const macro = (label: string, key: Nutrient, target: number | null) => {
     // With no value at all there is no sum, and a zero would claim there is one.
     const unknown = items.length > 0 && items.every((item) => item[key] === null);
@@ -54,10 +50,10 @@ export function DayHero({ meals, settings, onSetTarget }: Props) {
         accessibilityLabel={`${label} ${spoken}${target === null ? '' : ` of ${grouped(target)}`}`}
         style={[styles.macro, !large && styles.cell]}
       >
-        <Text variant="footnote" tone="muted">
+        <Text variant="footnote" tone="muted" style={styles.text}>
           {label}
         </Text>
-        <Text variant="heading" style={styles.numeric}>
+        <Text variant="heading" style={[styles.text, styles.numeric]}>
           {value}
         </Text>
         {target === null ? null : <Meter fraction={totals[key] / target} color={colors.protein} />}
@@ -87,13 +83,11 @@ export function DayHero({ meals, settings, onSetTarget }: Props) {
       ) : (
         setTarget
       )}
-      {empty ? null : (
-        <View style={[styles.macros, large && styles.stacked]}>
-          {macro('Protein', 'proteinG', proteinTarget)}
-          {macro('Carbs', 'carbsG', null)}
-          {macro('Fat', 'fatG', null)}
-        </View>
-      )}
+      <View style={[styles.macros, large && styles.stacked]}>
+        {macro('Protein', 'proteinG', proteinTarget)}
+        {macro('Carbs', 'carbsG', null)}
+        {macro('Fat', 'fatG', null)}
+      </View>
       {totals.incomplete.length > 0 ? (
         <Text variant="footnote" tone="muted">
           Some foods have no protein, carbs or fat value.
@@ -104,14 +98,14 @@ export function DayHero({ meals, settings, onSetTarget }: Props) {
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  card: { padding: theme.spacing.lg - theme.spacing.xs },
+  card: { padding: theme.spacing.gutter, gap: theme.spacing.md },
   centre: { alignItems: 'center' },
   text: { textAlign: 'center' },
   numeric: { fontVariant: ['tabular-nums'] },
   macros: {
     flexDirection: 'row',
     gap: theme.spacing.md,
-    marginTop: theme.spacing.sm,
+    marginTop: theme.spacing.xs,
     paddingTop: theme.spacing.md,
     borderTopWidth: 0.5,
     borderTopColor: colors.separator,

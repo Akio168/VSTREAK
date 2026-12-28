@@ -8,9 +8,10 @@ import { foodKeys } from '@/modules/food/keys';
 import { MEAL_COLUMNS, rowToMeal, type MealRow } from '@/modules/food/mappers';
 import type { Meal } from '@/modules/food/types';
 
-const DAYS = 7;
+// Long enough for "What should I eat?" to have past meals to offer.
+const DAYS = 30;
 
-/** The meals of the last 7 days, today included, oldest first. */
+/** The meals of the last 30 days, today included, oldest first. */
 export function useMeals(options?: ClockOptions) {
   const { session } = useAuth();
   const userId = session?.user.id;

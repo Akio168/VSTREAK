@@ -151,5 +151,5 @@ const useStyles = createStyles(({ colors }) => ({
   step: { width: 28, height: 4, borderRadius: 2, backgroundColor: colors.fill },
   stepDone: { backgroundColor: colors.tintFill },
   center: { textAlign: 'center' },
-  footer: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
+  footer: { paddingHorizontal: theme.spacing.gutter, paddingVertical: theme.spacing.sm },
 }));

@@ -199,12 +199,14 @@ describe('training', () => {
 });
 
 describe('muscles', () => {
-  const list = () => button(/^Intensity by muscle/);
+  const list = () => button('Show intensity by muscle');
 
   test('has the list closed at first and sums it up', async () => {
     await render(<MusclesWidget />);
-    expect(list().props.accessibilityState).toEqual({ expanded: false });
+    expect(screen.queryByRole('button', { name: 'Chest, 14 sets' })).toBeNull();
+    await fireEvent.press(list());
     expect(screen.getByText('Chest worked hardest · 12 muscles not yet')).toBeTruthy();
+    await fireEvent.press(button('Hide intensity by muscle'));
     expect(screen.queryByRole('button', { name: 'Chest, 14 sets' })).toBeNull();
   });
 
@@ -233,12 +235,14 @@ describe('muscles', () => {
   test('says so when there are no sets this week', async () => {
     mockMuscles.mockReturnValue(muscles({}));
     await render(<MusclesWidget />);
+    await fireEvent.press(list());
     expect(screen.getByText('No sets yet this week')).toBeTruthy();
   });
 
   test('names no hardest muscle when the sets could not be assigned', async () => {
     mockMuscles.mockReturnValue({ ...muscles({}), trained: true });
     await render(<MusclesWidget />);
+    await fireEvent.press(list());
     expect(screen.queryByText(/worked hardest/)).toBeNull();
     expect(screen.queryByText('No sets yet this week')).toBeNull();
   });

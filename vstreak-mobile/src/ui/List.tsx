@@ -34,12 +34,13 @@ export function Chevron({ open = false }: { open?: boolean }) {
 
 type RowTextProps = { title: string; subtitle?: string; value?: string; note?: string | null };
 
-function RowText({ title, subtitle, value, note }: RowTextProps) {
+/** `strong` is for a row with a tile, whose title leads. */
+function RowText({ title, subtitle, value, note, strong }: RowTextProps & { strong?: boolean }) {
   const styles = useStyles();
   return (
     <>
       <View style={styles.titles}>
-        <Text>{title}</Text>
+        <Text variant={strong ? 'label' : 'body'}>{title}</Text>
         {subtitle ? (
           <Text variant="footnote" tone="muted">
             {subtitle}
@@ -94,17 +95,19 @@ type RowProps = {
   onPress?: () => void;
   /** Replaces the chevron. It stays a separate target, so it may be a control of its own. */
   accessory?: ReactNode;
+  /** The smaller, heavier title of a row with a tile, for one without. */
+  strong?: boolean;
 };
 
-export function ListRow({ title, icon, subtitle, value, onPress, accessory }: RowProps) {
+export function ListRow({ title, icon, subtitle, value, onPress, accessory, strong = !!icon }: RowProps) {
   const styles = useStyles();
   if (!onPress) {
     return (
       <View style={styles.row}>
         {/* Title and value are read together. */}
-        <View accessible style={[styles.main, icon ? styles.tall : null]}>
+        <View accessible style={[styles.main, icon ? styles.tile : null]}>
           <Leading icon={icon} />
-          <RowText title={title} subtitle={subtitle} value={value} />
+          <RowText title={title} subtitle={subtitle} value={value} strong={strong} />
         </View>
         <Accessory>{accessory}</Accessory>
       </View>
@@ -116,10 +119,10 @@ export function ListRow({ title, icon, subtitle, value, onPress, accessory }: Ro
         accessibilityRole="button"
         accessibilityLabel={spoken(title, subtitle, value)}
         onPress={onPress}
-        style={({ pressed }) => [styles.main, icon ? styles.tall : null, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.main, icon ? styles.tile : null, pressed && styles.pressed]}
       >
         <Leading icon={icon} />
-        <RowText title={title} subtitle={subtitle} value={value} />
+        <RowText title={title} subtitle={subtitle} value={value} strong={strong} />
         {accessory ? null : <Chevron />}
       </Pressable>
       <Accessory>{accessory}</Accessory>
@@ -178,8 +181,7 @@ const useStyles = createStyles(({ scheme, colors }) => ({
     overflow: 'hidden',
     ...(scheme === 'light' && { boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)' }),
   },
-  // Inset from the leading edge, as in iOS grouped lists.
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: theme.spacing.md, backgroundColor: colors.separator },
+  separator: { height: StyleSheet.hairlineWidth, marginHorizontal: theme.spacing.md, backgroundColor: colors.separator },
   row: { flexDirection: 'row', alignItems: 'center' },
   main: {
     flex: 1,
@@ -193,6 +195,7 @@ const useStyles = createStyles(({ scheme, colors }) => ({
   // Outside a horizontal row, flex: 1 would size the header by its parent's height.
   disclosure: { flex: 0 },
   tall: { minHeight: 64 },
+  tile: { minHeight: 64, gap: 12 },
   leading: {
     width: 40,
     height: 40,
