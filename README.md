@@ -3,14 +3,14 @@
 # 🔥 VSTREAK
 
 **A gamified life-tracking app for iOS and Android.**
-Log your training, your spending and your daily tasks in one place, earn XP and streaks for staying consistent, and see it all on one dashboard. The gym tracker and dashboard are built; food tracking is in progress and the other modules are on the way.
+Log your training, your spending and your daily tasks in one place, earn XP and streaks for staying consistent, and see it all on one dashboard. The gym tracker, food tracker and dashboard are built, with photo estimates not yet switched on; the other modules are on the way.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey)
 ![App](https://img.shields.io/badge/app-Expo%20SDK%2058-000020?logo=expo&logoColor=white)
 ![Language](https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Backend](https://img.shields.io/badge/backend-Supabase-3FCF8E?logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/unit%20and%20component%20tests-1004-brightgreen)
+![Tests](https://img.shields.io/badge/unit%20and%20component%20tests-1055-brightgreen)
 
 [Features](#-features) · [Status](#-status) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Testing](#-how-it-is-tested) · [Roadmap](#-roadmap) · [License](#-license-and-third-party-notices)
 
@@ -33,6 +33,7 @@ Log your training, your spending and your daily tasks in one place, earn XP and 
 | 🔥 | **Calories** | An approximate figure from workout duration and your bodyweight, or your own number. |
 | ⚖️ | **Body stats** | Keep a record of your body measurements over time. |
 | 📶 | **Works offline** | Changes are queued on the phone and sent when the connection returns. |
+| 🍽️ | **Food log** | Log meals by hand with calories, protein, carbs and fat, set daily targets and see them on the dashboard. Estimates from photos are built but not yet switched on. |
 | 🔐 | **Your data** | Every row is protected by row-level security, the stored session is encrypted, and you can delete your account from the app. |
 
 VSTREAK started as a Flask web app. It is being rebuilt from scratch as a mobile app; the original is archived in [`old-vstreak/`](old-vstreak).
@@ -46,7 +47,7 @@ VSTREAK started as a Flask web app. It is being rebuilt from scratch as a mobile
 | Foundation: auth, encrypted session, offline write queue, module registry | ✅ built | runs on iPhone and Android through Expo Go |
 | Gym module, exercise demos, light and dark appearance | 🟡 built | partly checked on an Android phone |
 | Dashboard and 3D muscle map | 🟡 built | the 3D body works on an Android phone; not tried on iPhone |
-| Food calorie estimates from photos | 🟡 in progress | database, account cleanup and app logic are built; the screens are not, and the estimate function is not deployed |
+| Food tracking and calorie estimates from photos | 🟡 built | typed meals, targets and screens are built but not checked on a phone; the estimate function is not deployed and its quality is untested |
 | Database tests | 🟡 partly run | the food and grant tests pass on the hosted project; the older ones have not been run |
 | Finance, tasks and XP, chat assistant | ⬜ not started | |
 
@@ -62,7 +63,7 @@ flowchart TB
         ROUTES["Expo Router screens<br/>src/app"] --> SHELL["Shell and dashboard<br/>src/core"]
         SHELL --> REG["Module registry"]
         REG --> GYM["Gym module<br/>src/modules/gym"]
-        REG --> FOOD["Food module, in progress<br/>src/modules/food"]
+        REG --> FOOD["Food module<br/>src/modules/food"]
         FOOD --> Q
         GYM --> Q["TanStack Query<br/>cache and write queue"]
         Q --> STORE[("On-device storage")]
@@ -183,7 +184,7 @@ npx supabase test db     # row-level security and grant tests
 | `vstreak-mobile/src/app/` | routes only |
 | `vstreak-mobile/src/core/` | auth, Supabase client, offline writes, profile, body stats, photos, dates, module registry, dashboard |
 | `vstreak-mobile/src/modules/gym/` | the gym tracker: screens, hooks and calculations |
-| `vstreak-mobile/src/modules/food/` | food tracking (in progress): data, calculations and the dashboard section |
+| `vstreak-mobile/src/modules/food/` | the food tracker: screens, hooks and calculations |
 | `vstreak-mobile/src/ui/` | theme, shared components, charts and body maps |
 | `vstreak-mobile/supabase/` | migrations, database tests and Edge Functions |
 | `vstreak-mobile/docs/` | designs and implementation plans |

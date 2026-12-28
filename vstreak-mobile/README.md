@@ -11,10 +11,26 @@ A cross-platform (iOS and Android) personal life-tracking app: gym PRs, finance,
 
 Optional: put the RepDB free-tier stills in `.media/stills/` as `<slug>-start.webp` and `<slug>-peak.webp`, run `npm run import-demos` and restart Expo. Without them the app shows 'No demo yet'. The images may not be committed. A cloud build that follows `.gitignore` leaves them out.
 
+## Food estimates
+
+Meals can always be typed in by hand. Estimates from photos need the `estimate-food` Edge Function deployed and these function secrets. Set them in the Supabase project, never in a file of this repository.
+
+| Secret | |
+|---|---|
+| `MODEL_API_KEY` | required; without it every estimate fails |
+| `MODEL_BASE_URL` | optional, the provider's address |
+| `MODEL_NAME` | optional, the model |
+| `MODEL_EXTRA_BODY` | optional, request fields only this provider knows |
+| `FOOD_DAILY_LIMIT` | optional, estimates per user and day |
+| `FOOD_MAX_TOKENS` | optional, the longest answer |
+
+The defaults are listed in the [design](docs/superpowers/specs/2026-12-28-food-estimates-design.md). `npm run food-quality` compares live estimates of your own meals with known values. It reads the photos from the ignored folder `.media/meals/`, and every run sends them to the model provider.
+
 ## Scripts
 
 - `npm test`: unit and component tests
 - `npm run typecheck`: TypeScript check
+- `npm run food-quality`: live check of the photo estimates (see above)
 - `npx supabase start`: local Supabase stack (needs Docker)
 - `npx supabase test db`: database and row-level security tests
 
