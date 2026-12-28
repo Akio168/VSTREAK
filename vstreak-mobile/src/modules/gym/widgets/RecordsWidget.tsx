@@ -93,7 +93,9 @@ export function RecordsWidget() {
               onPress={() => setShowAll(true)}
               style={({ pressed }) => [styles.more, pressed && styles.pressed]}
             >
-              <Text tone="accent">Show all</Text>
+              <Text variant="headline" tone="accent">
+                Show all
+              </Text>
             </Pressable>
           ) : null}
         </List>

@@ -18,6 +18,7 @@ import { Button } from '@/ui/Button';
 import { ChipRow } from '@/ui/ChipRow';
 import { DisclosureRow, List, ListRow } from '@/ui/List';
 import { ListScreen } from '@/ui/ListScreen';
+import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SearchField } from '@/ui/SearchField';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
@@ -57,9 +58,7 @@ export function GymHome() {
   const header = (
     <View style={styles.header}>
       <View>
-        <Text variant="largeTitle" accessibilityRole="header">
-          Gym
-        </Text>
+        <ScreenHeader title="Gym" />
         <Text tone="muted">{todayLine}</Text>
       </View>
 
@@ -94,7 +93,9 @@ export function GymHome() {
                     onPress={() => open(`/gym/exercise/${id}`)}
                     style={({ pressed }) => [styles.details, pressed && styles.pressed]}
                   >
-                    <Text tone="accent">Details</Text>
+                    <Text variant="headline" tone="accent">
+                      Details
+                    </Text>
                   </Pressable>
                 }
               />

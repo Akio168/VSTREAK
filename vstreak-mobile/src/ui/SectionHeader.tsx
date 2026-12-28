@@ -2,13 +2,21 @@ import { Pressable, View } from 'react-native';
 import { Text } from '@/ui/Text';
 import { createStyles, theme } from '@/ui/theme';
 
-export function SectionHeader({ title, action }: { title: string; action?: { label: string; accessibilityLabel?: string; onPress: () => void } }) {
+type Props = {
+  title: string;
+  /** A short figure at the end of the line. */
+  note?: string;
+  action?: { label: string; accessibilityLabel?: string; onPress: () => void };
+};
+
+export function SectionHeader({ title, note, action }: Props) {
   const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text variant="heading" accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
+      {note ? <Text tone="muted">{note}</Text> : null}
       {action ? (
         <Pressable
           accessibilityRole="button"
@@ -16,7 +24,9 @@ export function SectionHeader({ title, action }: { title: string; action?: { lab
           onPress={action.onPress}
           style={({ pressed }) => [styles.action, pressed && styles.pressed]}
         >
-          <Text tone="accent">{action.label}</Text>
+          <Text variant="headline" tone="accent">
+            {action.label}
+          </Text>
         </Pressable>
       ) : null}
     </View>

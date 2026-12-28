@@ -64,7 +64,7 @@ test('shows what is left, the bar of the day and the meals, newest first', async
     ),
   );
   await render(<FoodHome />);
-  expect(screen.getByText('MONDAY 21 DECEMBER')).toBeTruthy();
+  expect(screen.getByText('Monday 21 December')).toBeTruthy();
   expect(screen.getByText('830')).toBeTruthy();
   expect(screen.getByText('kcal left')).toBeTruthy();
   expect(screen.getByText('1,370 eaten · estimated')).toBeTruthy();

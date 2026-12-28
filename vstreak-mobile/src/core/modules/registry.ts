@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { BurnedTodaySource } from '@/core/energy/burnedToday';
+import type { IconSpec } from '@/ui/Icon';
 
 /** Third-party material that must be credited. Settings lists them. */
 export type ModuleCredit = { text: string; url: string };
@@ -11,8 +12,9 @@ export type ModuleManifest = {
   /** Unique, stable id, for example "gym". */
   id: string;
   title: string;
-  /** An Ionicons glyph name. */
+  /** The tab's icon: an Ionicons glyph name, and the SF Symbol that replaces it on iOS. */
   icon: string;
+  symbol?: IconSpec['symbol'];
   /** Route file name under src/app/(tabs)/, for example "gym". */
   route: string;
   tabOrder: number;

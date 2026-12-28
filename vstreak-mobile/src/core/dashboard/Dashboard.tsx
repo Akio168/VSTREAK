@@ -7,6 +7,7 @@ import { useProfile } from '@/core/profile/profile';
 import { useNow } from '@/core/useNow';
 import { Card } from '@/ui/Card';
 import { Screen } from '@/ui/Screen';
+import { ScreenHeader } from '@/ui/ScreenHeader';
 import { Text } from '@/ui/Text';
 
 export function Dashboard({ registry }: { registry: ModuleRegistry }) {
@@ -16,10 +17,7 @@ export function Dashboard({ registry }: { registry: ModuleRegistry }) {
   const today = localDateString(useNow(60_000), resolveTimeZone(profile?.timezone));
   return (
     <Screen>
-      <Text variant="footnote" tone="muted">
-        {longDate(today).toUpperCase()}
-      </Text>
-      <Text variant="largeTitle">Summary</Text>
+      <ScreenHeader eyebrow={longDate(today)} title="Summary" />
       <SyncIndicator />
       {widgets.length === 0 ? (
         <Card>

@@ -6,11 +6,13 @@ import { NumbersWidget } from '@/modules/gym/widgets/NumbersWidget';
 import { RecordsWidget } from '@/modules/gym/widgets/RecordsWidget';
 import { WeekWidget } from '@/modules/gym/widgets/WeekWidget';
 import { WorkoutWidget } from '@/modules/gym/widgets/WorkoutWidget';
+import { icons } from '@/ui/Icon';
 
 export const gymManifest: ModuleManifest = {
   id: 'gym',
   title: 'Gym',
-  icon: 'barbell-outline',
+  icon: icons.gym.ion,
+  symbol: icons.gym.symbol,
   route: 'gym',
   tabOrder: 10,
   BurnedToday: GymBurnedToday,

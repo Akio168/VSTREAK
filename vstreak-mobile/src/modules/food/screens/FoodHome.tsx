@@ -22,6 +22,7 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { List } from '@/ui/List';
 import { Screen } from '@/ui/Screen';
+import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
@@ -114,16 +115,7 @@ export function FoodHome() {
   return (
     <Screen footer={large ? undefined : dock(true)}>
       <View style={styles.header}>
-        <View>
-          {today === null ? null : (
-            <Text variant="footnote" tone="muted">
-              {longDate(today).toUpperCase()}
-            </Text>
-          )}
-          <Text variant="largeTitle" accessibilityRole="header">
-            Food
-          </Text>
-        </View>
+        <ScreenHeader eyebrow={today === null ? undefined : longDate(today)} title="Food" />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Targets"
@@ -131,7 +123,9 @@ export function FoodHome() {
           style={({ pressed }) => [styles.targets, pressed && styles.pressed]}
         >
           <Ionicons name="locate-outline" size={22} color={colors.tint} />
-          <Text tone="accent">Targets</Text>
+          <Text variant="headline" tone="accent">
+            Targets
+          </Text>
         </Pressable>
       </View>
 

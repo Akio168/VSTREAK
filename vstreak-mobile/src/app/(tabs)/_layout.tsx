@@ -1,11 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Tabs, useSegments } from 'expo-router';
 import { Platform } from 'react-native';
 import { useTimezoneSync } from '@/core/profile/useTimezoneSync';
 import { registry } from '@/modules';
+import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
-
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 export default function TabsLayout() {
   useTimezoneSync();
@@ -22,11 +20,12 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator, display: adding ? 'none' : 'flex' },
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: { fontWeight: '600' },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Dashboard', tabBarIcon: ({ color, size }) => <Ionicons name="grid-outline" color={String(color)} size={size} /> }}
+        options={{ title: 'Dashboard', tabBarIcon: ({ color, size }) => <Icon icon={icons.today} color={color} size={size} /> }}
       />
       {registry.tabs().map((m) => (
         <Tabs.Screen
@@ -34,13 +33,13 @@ export default function TabsLayout() {
           name={m.route}
           options={{
             title: m.title,
-            tabBarIcon: ({ color, size }) => <Ionicons name={m.icon as IconName} color={String(color)} size={size} />,
+            tabBarIcon: ({ color, size }) => <Icon icon={{ ion: m.icon, symbol: m.symbol }} color={color} size={size} />,
           }}
         />
       ))}
       <Tabs.Screen
         name="settings"
-        options={{ title: 'Settings', tabBarIcon: ({ color, size }) => <Ionicons name="settings-outline" color={String(color)} size={size} /> }}
+        options={{ title: 'Settings', tabBarIcon: ({ color, size }) => <Icon icon={icons.profile} color={color} size={size} /> }}
       />
     </Tabs>
   );

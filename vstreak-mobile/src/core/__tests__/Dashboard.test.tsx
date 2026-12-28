@@ -45,7 +45,7 @@ test('shows the title and the date in the profile time zone', async () => {
   mockProfile.mockReturnValue({ data: { timezone: 'Asia/Tokyo' } });
   await render(<Dashboard registry={createRegistry([])} />);
   expect(screen.getByText('Summary')).toBeTruthy();
-  expect(screen.getByText('SATURDAY 26 DECEMBER')).toBeTruthy();
+  expect(screen.getByText('Saturday 26 December')).toBeTruthy();
   jest.useRealTimers();
 });
 

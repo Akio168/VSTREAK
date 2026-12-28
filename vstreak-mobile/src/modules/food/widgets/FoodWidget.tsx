@@ -23,7 +23,7 @@ function Link({ title, onPress, maxScale }: { title: string; onPress: () => void
   const styles = useStyles();
   return (
     <Pressable accessibilityRole="link" onPress={onPress} style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-      <Text tone="accent" maxFontSizeMultiplier={maxScale}>
+      <Text variant="headline" tone="accent" maxFontSizeMultiplier={maxScale}>
         {title}
       </Text>
     </Pressable>
