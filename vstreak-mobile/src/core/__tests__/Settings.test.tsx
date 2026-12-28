@@ -15,6 +15,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/core/auth/AuthProvider', () => ({
   useAuth: () => ({ session: { user: { email: 'a@example.com' } }, signOut: jest.fn() }),
 }));
+jest.mock('@/core/money/useCurrency', () => ({ useCurrency: () => 'SGD' }));
 jest.mock('@/core/auth/deleteAccount', () => ({ deleteAccount: jest.fn() }));
 jest.mock('@/core/offline/SyncIndicator', () => ({ SyncIndicator: () => null }));
 jest.mock('@/modules', () => ({
@@ -34,6 +35,12 @@ test('the Body stats row opens body stats', async () => {
   await render(<Settings />);
   await fireEvent.press(screen.getByRole('button', { name: 'Body stats' }));
   expect(mockPush).toHaveBeenCalledWith('/body-stats');
+});
+
+test('the Currency row shows the currency and opens the list', async () => {
+  await render(<Settings />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Currency, SGD' }));
+  expect(mockPush).toHaveBeenCalledWith('/currency');
 });
 
 test('choosing Light overrides the phone appearance', async () => {

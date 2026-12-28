@@ -10,16 +10,17 @@ const ICON_SIZE = 26;
 export default function TabsLayout() {
   useTimezoneSync();
   const { colors } = useTheme();
-  // A module's `add` screen is a task of its own, from photo to saved, so it has the whole screen.
+  // A module's `add` screen is a task of its own, from photo to saved, so it has the whole screen. So do the
+  // forms of a budget and of an entry.
   const segments: readonly string[] = useSegments();
-  const adding = segments.at(-1) === 'add';
+  const task = ['add', 'budget'].includes(segments.at(-1) ?? '') || segments.includes('entry');
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         // Android lifts the bar above the keyboard, where it covers what is being typed about.
         tabBarHideOnKeyboard: Platform.OS === 'android',
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator, display: adding ? 'none' : 'flex' },
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator, display: task ? 'none' : 'flex' },
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },

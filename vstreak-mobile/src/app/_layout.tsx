@@ -68,6 +68,14 @@ function Gate() {
             }}
           />
           <Stack.Screen
+            name="currency"
+            options={{
+              headerShown: true,
+              title: 'Currency',
+              ...headerOptions(colors),
+            }}
+          />
+          <Stack.Screen
             name="settings"
             options={{
               headerShown: true,
