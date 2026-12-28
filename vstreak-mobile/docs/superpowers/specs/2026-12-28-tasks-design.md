@@ -45,6 +45,17 @@ Not included: subtasks, notes, shared tasks, monthly repeats, custom categories,
 
 **Colour.** One new token, `task`: dark `#7AA2FF`, light `#2F5FC4`, for done marks and ticks only. Contrast is computed in the mockup task.
 
+**Day marks.** Done is a check (`task`), open a hollow ring (`textMuted`), missed a cross (`danger`). A day with several shows missed first, then open, then done. Today, when not selected, has an outline. On the selected day every mark is `onTint`, because the coloured marks fall below 3:1 on `tintFill` (2.49 to 3.19); the shape carries the meaning there.
+
+| Contrast | Card | Screen background |
+|---|---|---|
+| `task`, dark | 7.26 | 8.44 |
+| `task`, light | 5.91 | 5.38 |
+| `danger`, dark | 6.41 | 7.45 |
+| `danger`, light | 6.26 | 5.70 |
+
+`onTint` on `tintFill` is 21.0 in dark and 18.86 in light.
+
 **To be drawn:** week, month, new and edit form, the repeat and reminder choices, the move sheet, nothing planned, nothing planned this day, several missed, all done, loading, failed with retry, offline with waiting changes, reminders not allowed, largest text. Light and dark.
 
 ## 4. Days, repeats and missed tasks
