@@ -1,0 +1,22 @@
+import { Ionicons } from '@expo/vector-icons';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Platform, type ColorValue } from 'react-native';
+
+/** One drawing in both sets: an SF Symbol for iOS and the matching Ionicons glyph elsewhere. */
+export type IconSpec = { symbol?: Extract<SymbolViewProps['name'], string>; ion: string };
+
+export const icons = {
+  today: { symbol: 'house', ion: 'home-outline' },
+  camera: { symbol: 'camera', ion: 'camera-outline' },
+  gym: { symbol: 'dumbbell', ion: 'barbell-outline' },
+  profile: { symbol: 'person', ion: 'person-outline' },
+  chevron: { symbol: 'chevron.right', ion: 'chevron-forward' },
+  plus: { symbol: 'plus', ion: 'add' },
+} as const satisfies Record<string, IconSpec>;
+
+/** Decorative: the control or row around it carries the label. */
+export function Icon({ icon, size = 22, color }: { icon: IconSpec; size?: number; color: ColorValue }) {
+  const fallback = <Ionicons name={icon.ion as React.ComponentProps<typeof Ionicons>['name']} size={size} color={String(color)} />;
+  if (Platform.OS !== 'ios' || !icon.symbol) return fallback;
+  return <SymbolView name={icon.symbol} size={size} tintColor={color} fallback={fallback} />;
+}

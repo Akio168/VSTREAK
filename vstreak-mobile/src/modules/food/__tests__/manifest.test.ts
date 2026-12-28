@@ -14,6 +14,10 @@ test('the Food tab comes after the Gym tab', () => {
   expect(registry.tabs().map((m) => m.id)).toEqual(['gym', 'food']);
 });
 
-test('the food section stands between the week and the gym numbers', () => {
-  expect(registry.widgets().map((w) => w.id).slice(0, 3)).toEqual(['gym-week', 'food-today', 'gym-numbers']);
+test('the muscle map lies directly below the calories, above training', () => {
+  expect(registry.widgets().map((w) => w.id).slice(0, 4)).toEqual(['gym-week', 'food-today', 'gym-muscles', 'gym-training']);
+});
+
+test('logging a meal is the action of the dashboard, under a camera', () => {
+  expect(registry.action()).toEqual({ label: 'Log meal', icon: { symbol: 'camera', ion: 'camera-outline' }, route: '/food/add' });
 });

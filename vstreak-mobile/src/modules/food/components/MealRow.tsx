@@ -10,7 +10,7 @@ import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
 import { useLargeText } from '@/ui/useLargeText';
 
-const THUMB = 56;
+const THUMB = 52;
 
 export function MealRow({ meal, timeZone, onPress }: { meal: Meal; timeZone: string; onPress: () => void }) {
   const styles = useStyles();
@@ -47,9 +47,6 @@ export function MealRow({ meal, timeZone, onPress }: { meal: Meal; timeZone: str
         <View style={!large && styles.figure}>
           <Text variant="headline" style={styles.numeric}>
             {grouped(totals.kcal)}
-          </Text>
-          <Text variant="footnote" tone="muted">
-            kcal
           </Text>
         </View>
       </View>

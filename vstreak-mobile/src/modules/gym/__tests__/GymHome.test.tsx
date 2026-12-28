@@ -14,15 +14,22 @@ const mockFinish = jest.fn();
 const mockCloseStale = jest.fn();
 const mockRegions = jest.fn();
 
-let mockFocusCallback: () => void = () => undefined;
+const mockFocusCallbacks = new Set<() => void>();
+const mockFocusCallback = () => mockFocusCallbacks.forEach((callback) => callback());
 jest.mock('expo-router', () => {
   const React = require('react');
   return {
     useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
     // The screen is focused on render; tests call mockFocusCallback to focus it again.
     useFocusEffect: (callback: () => void) => {
-      mockFocusCallback = callback;
-      React.useEffect(callback, [callback]);
+      React.useEffect(() => {
+        mockFocusCallbacks.add(callback);
+        const cleanup = (callback as () => void | (() => void))();
+        return () => {
+          mockFocusCallbacks.delete(callback);
+          cleanup?.();
+        };
+      }, [callback]);
     },
   };
 });
@@ -39,6 +46,8 @@ jest.mock('@/modules/gym/hooks/useWorkout', () => ({
   useWorkout: () => ({ start: mockStart, finish: mockFinish, setCalories: jest.fn(), closeStale: mockCloseStale }),
 }));
 jest.mock('@/modules/gym/hooks/useNow', () => ({ useNow: () => new Date('2026-12-21T11:05:07.000Z') }));
+jest.mock('@/core/useNow', () => ({ useNow: () => new Date() }));
+jest.mock('@/core/body/useBodyMeasurements', () => ({ useBodyMeasurements: () => ({ data: [] }) }));
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezone: 'UTC', weight_unit: 'kg' } }) }));
 
 const bench: Exercise = { id: 'bench', userId: null, slug: 'bench', name: 'Bench press', equipment: 'free_weight', kind: 'weighted' };
@@ -81,16 +90,25 @@ const recent = () => within(screen.getByTestId('recent'));
 const openPrs = () => fireEvent.press(screen.getByText('PRs this week'));
 const listed = () => screen.queryAllByTestId('exercise-name').map((n) => n.props.children);
 
-test('shows an empty state for today and for PRs', async () => {
+test('shows an empty week, an empty recent list and no PRs', async () => {
   await render(<GymHome />);
-  expect(screen.getByText('No sets logged today.')).toBeTruthy();
+  expect(screen.getByText('0 sets')).toBeTruthy();
+  expect(screen.getByText('0 training days')).toBeTruthy();
+  expect(screen.getByText('Exercises you log will show here.')).toBeTruthy();
   expect(screen.getByText('No PRs yet this week.')).toBeTruthy();
 });
 
-test('counts today\'s sets and exercises', async () => {
-  mockHistory.mockReturnValue({ data: [aSet('a', 'bench', today), aSet('b', 'bench', today), aSet('c', 'squat', today), aSet('d', 'squat', '2020-01-01')] });
+test('counts the sets of the week and says what each recent exercise was last', async () => {
+  mockHistory.mockReturnValue({ data: [aSet('a', 'bench', today), aSet('b', 'bench', today), aSet('c', 'squat', '2020-01-01')] });
   await render(<GymHome />);
-  expect(screen.getByText('3 sets across 2 exercises')).toBeTruthy();
+  expect(screen.getByText('2 sets')).toBeTruthy();
+  expect(recent().getByText('Today · 2 sets · 100 kg × 5')).toBeTruthy();
+});
+
+test('the profile button opens Settings', async () => {
+  await render(<GymHome />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
+  expect(mockPush).toHaveBeenCalledWith('/settings');
 });
 
 test('lists recent exercises and opens the log screen for one', async () => {
@@ -294,10 +312,11 @@ test('shows loading while the exercises load', async () => {
   expect(screen.getByText('Loading exercises…')).toBeTruthy();
 });
 
-test('claims nothing about today while the history loads', async () => {
+test('claims nothing about the week while the history loads', async () => {
   mockHistory.mockReturnValue({ data: undefined });
   await render(<GymHome />);
-  expect(screen.queryByText('No sets logged today.')).toBeNull();
+  expect(screen.queryByText('0 sets')).toBeNull();
+  expect(screen.queryByText('Exercises you log will show here.')).toBeNull();
   expect(screen.queryByTestId('recent')).toBeNull();
 });
 

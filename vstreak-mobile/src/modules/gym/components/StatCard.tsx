@@ -4,21 +4,16 @@ import { Text } from '@/ui/Text';
 import { createStyles, theme } from '@/ui/theme';
 
 /** One headline number. A long value wraps inside its card. */
-export function StatCard({ label, value, note }: { label: string; value: string; note?: string }) {
+export function StatCard({ label, value }: { label: string; value: string }) {
   const styles = useStyles();
   return (
     <Card style={styles.card}>
-      {/* Read as one item: label, value, note. */}
+      {/* Read as one item. */}
       <View accessible style={styles.content}>
         <Text variant="footnote" tone="muted">
           {label}
         </Text>
         <Text variant="number">{value}</Text>
-        {note ? (
-          <Text variant="footnote" tone="muted">
-            {note}
-          </Text>
-        ) : null}
       </View>
     </Card>
   );

@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { BurnedTodaySource } from '@/core/energy/burnedToday';
+import type { IconSpec } from '@/ui/Icon';
 
 /** Third-party material that must be credited. Settings lists them. */
 export type ModuleCredit = { text: string; url: string };
@@ -7,16 +8,21 @@ export type ModuleCredit = { text: string; url: string };
 /** One card on the dashboard. `title` is what is shown if the card fails; orders leave gaps for other modules. */
 export type ModuleWidget = { id: string; order: number; title: string; Component: ComponentType };
 
+/** The one thing a module offers to do from the dashboard. */
+export type ModuleAction = { label: string; icon: IconSpec; route: string };
+
 export type ModuleManifest = {
   /** Unique, stable id, for example "gym". */
   id: string;
   title: string;
-  /** An Ionicons glyph name. */
+  /** The tab's icon: an Ionicons glyph name, and the SF Symbol that replaces it on iOS. */
   icon: string;
+  symbol?: IconSpec['symbol'];
   /** Route file name under src/app/(tabs)/, for example "gym". */
   route: string;
   tabOrder: number;
   widgets?: readonly ModuleWidget[];
+  action?: ModuleAction;
   credits?: readonly ModuleCredit[];
   /** Supplies the calories burned today to other modules' widgets. At most one module may. */
   BurnedToday?: BurnedTodaySource;
@@ -47,6 +53,8 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
   return {
     all: (): ModuleManifest[] => [...manifests],
     tabs,
+    /** The dashboard has room for one: the first in tab order. */
+    action: (): ModuleAction | undefined => tabs().find((m) => m.action)?.action,
     burnedToday: (): BurnedTodaySource | undefined => burnedToday,
     credits: (): ModuleCredit[] => tabs().flatMap((m) => m.credits ?? []),
     widgets: (): ModuleWidget[] =>

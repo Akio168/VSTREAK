@@ -23,7 +23,7 @@ export function LinkButton({ title, onPress, tone = 'accent', centered, disabled
       onPress={onPress}
       style={({ pressed }) => [styles.link, centered && styles.centered, (pressed || disabled) && styles.dim]}
     >
-      <Text tone={tone} style={centered && styles.text}>
+      <Text variant="headline" tone={tone} style={centered && styles.text}>
         {title}
       </Text>
     </Pressable>

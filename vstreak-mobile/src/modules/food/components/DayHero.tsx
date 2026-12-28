@@ -1,12 +1,12 @@
-import { Platform, View } from 'react-native';
-import { SavedPhoto } from '@/modules/food/components/PhotoStrip';
-import { dayTape } from '@/modules/food/tape';
-import { totalsOf, type Nutrient } from '@/modules/food/totals';
+import { View } from 'react-native';
+import { progressOf, totalsOf, type Nutrient } from '@/modules/food/totals';
 import type { FoodSettings, Meal } from '@/modules/food/types';
+import { Card } from '@/ui/Card';
 import { grouped } from '@/ui/format';
 import { LinkButton } from '@/ui/LinkButton';
+import { Meter } from '@/ui/Meter';
 import { Text } from '@/ui/Text';
-import { boldWeight, createStyles, theme } from '@/ui/theme';
+import { createStyles, theme, useTheme } from '@/ui/theme';
 import { useLargeText } from '@/ui/useLargeText';
 
 // Already large, so it stops growing before the rest of the text does.
@@ -19,24 +19,29 @@ type Props = {
   onSetTarget: () => void;
 };
 
-/** What is left today, over a bar of the meals that used it. Protein, the only other target, has a bar too. */
+/** What is left today, over a bar of what was eaten, then protein, carbs and fat. */
 export function DayHero({ meals, settings, onSetTarget }: Props) {
   const styles = useStyles();
+  const { colors } = useTheme();
   const large = useLargeText();
   const kcalTarget = settings?.kcalTarget ?? null;
   const proteinTarget = settings?.proteinTargetG ?? null;
-  const tape = dayTape(meals, kcalTarget);
   const items = meals.flatMap((meal) => meal.items);
   const totals = totalsOf(items);
   const count = `${meals.length} ${meals.length === 1 ? 'meal' : 'meals'}`;
+  const calories = kcalTarget === null ? null : progressOf(totals.kcal, kcalTarget);
 
-  const [figure, unit] =
-    tape.left === null
-      ? [tape.total, 'kcal eaten']
-      : tape.left >= 0
-        ? [tape.left, 'kcal left']
-        : [-tape.left, 'kcal over'];
-  const caption = `${kcalTarget === null ? count : `${grouped(tape.total)} eaten`}${totals.isEstimate ? ' · estimated' : ''}`;
+  const [figure, unit] = !calories
+    ? [totals.kcal, 'kcal eaten']
+    : calories.over > 0
+      ? [calories.over, `kcal over ${grouped(kcalTarget!)}`]
+      : [calories.left, `kcal left of ${grouped(kcalTarget!)}`];
+
+  const setTarget =
+    kcalTarget === null && settings ? <LinkButton centered title="Set a daily target" onPress={onSetTarget} /> : null;
+  // With nothing eaten there are only zeros to show, and the screen says so in words.
+  const empty = meals.length === 0;
+  if (empty && !calories) return setTarget && <Card>{setTarget}</Card>;
 
   const macro = (label: string, key: Nutrient, target: number | null) => {
     // With no value at all there is no sum, and a zero would claim there is one.
@@ -47,127 +52,71 @@ export function DayHero({ meals, settings, onSetTarget }: Props) {
       <View
         accessible
         accessibilityLabel={`${label} ${spoken}${target === null ? '' : ` of ${grouped(target)}`}`}
-        style={!large && (target === null ? styles.cell : styles.wideCell)}
+        style={[styles.macro, !large && styles.cell]}
       >
-        <View style={styles.name}>
-          {key === 'proteinG' ? <View style={styles.dot} /> : null}
-          <Text variant="footnote" tone="muted">
-            {label}
-          </Text>
-        </View>
-        <Text variant="heading">
-          {value}
-          {target === null ? null : (
-            <Text variant="footnote" tone="muted">
-              {` of ${grouped(target)}`}
-            </Text>
-          )}
+        <Text variant="footnote" tone="muted">
+          {label}
         </Text>
-        {target === null ? null : (
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${Math.min(100, (totals[key] / target) * 100)}%` }]} />
-          </View>
-        )}
+        <Text variant="heading" style={styles.numeric}>
+          {value}
+        </Text>
+        {target === null ? null : <Meter fraction={totals[key] / target} color={colors.protein} />}
       </View>
     );
   };
 
   return (
-    <View>
-      <View accessible style={styles.headline}>
-        <Text style={styles.hero} maxFontSizeMultiplier={HERO_GROWTH}>
+    <Card style={styles.card}>
+      <View accessible style={styles.centre}>
+        <Text variant="display" style={styles.numeric} maxFontSizeMultiplier={HERO_GROWTH}>
           {grouped(figure)}
         </Text>
-        <Text variant="headline" tone="muted">
-          {unit}
+        <Text variant="footnote" tone="muted" style={styles.text}>
+          {`${unit}${totals.isEstimate ? ' · estimated' : ''}`}
         </Text>
       </View>
-      <View
-        testID="day-tape"
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={`${grouped(tape.total)}${kcalTarget === null ? '' : ` of ${grouped(kcalTarget)}`} kilocalories, in ${count}`}
-        style={styles.tape}
-      >
-        {tape.segments.map(({ meal, share }) => (
-          <View key={meal.id} style={[styles.segment, { flexGrow: share }, meal.photos.length === 0 && styles.plain]}>
-            {meal.photos.length > 0 ? <SavedPhoto photo={meal.photos[0]} label="Meal photo" fill /> : null}
-          </View>
-        ))}
-        {tape.free > 0 ? (
-          <View style={[styles.free, { flexGrow: tape.free }]}>
-            {meals.length === 0 ? (
-              <Text variant="footnote" tone="muted" maxFontSizeMultiplier={HERO_GROWTH} style={styles.center}>
-                Your first meal starts here
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
-        {tape.mark === null ? null : <View style={[styles.mark, { left: `${tape.mark * 100}%` }]} />}
-      </View>
-      <View style={styles.axis}>
-        <Text variant="footnote" tone="muted">
-          {caption}
-        </Text>
-        {kcalTarget !== null ? (
-          <Text variant="footnote" tone="muted">{`Target ${grouped(kcalTarget)}`}</Text>
-        ) : settings ? (
-          <LinkButton title="Set a daily target" onPress={onSetTarget} />
-        ) : null}
-      </View>
-      <View style={[styles.macros, large && styles.stacked]}>
-        {macro('Protein', 'proteinG', proteinTarget)}
-        {macro('Carbs', 'carbsG', null)}
-        {macro('Fat', 'fatG', null)}
-      </View>
+      {calories ? (
+        <View
+          testID="day-meter"
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={`${grouped(totals.kcal)} of ${grouped(kcalTarget!)} kilocalories, in ${count}`}
+        >
+          <Meter fraction={calories.fraction} color={colors.calories} height={10} />
+        </View>
+      ) : (
+        setTarget
+      )}
+      {empty ? null : (
+        <View style={[styles.macros, large && styles.stacked]}>
+          {macro('Protein', 'proteinG', proteinTarget)}
+          {macro('Carbs', 'carbsG', null)}
+          {macro('Fat', 'fatG', null)}
+        </View>
+      )}
       {totals.incomplete.length > 0 ? (
-        <Text variant="footnote" tone="muted" style={styles.missing}>
+        <Text variant="footnote" tone="muted">
           Some foods have no protein, carbs or fat value.
         </Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  headline: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: theme.spacing.sm },
-  hero: { fontSize: 64, fontWeight: boldWeight(Platform.OS), fontVariant: ['tabular-nums'], color: colors.text },
-  tape: {
-    height: 76,
-    flexDirection: 'row',
-    gap: 3,
-    marginTop: theme.spacing.sm,
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: colors.fill,
-  },
-  segment: { flexBasis: 0, minWidth: 14, overflow: 'hidden' },
-  plain: { backgroundColor: colors.tintFill },
-  free: { flexBasis: 0, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  center: { textAlign: 'center' },
-  mark: { position: 'absolute', top: 0, bottom: 0, width: 3, backgroundColor: colors.text },
-  axis: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    columnGap: theme.spacing.sm,
-    marginTop: theme.spacing.xs,
-  },
+  card: { padding: theme.spacing.lg - theme.spacing.xs },
+  centre: { alignItems: 'center' },
+  text: { textAlign: 'center' },
+  numeric: { fontVariant: ['tabular-nums'] },
   macros: {
     flexDirection: 'row',
-    gap: theme.spacing.sm,
+    gap: theme.spacing.md,
     marginTop: theme.spacing.sm,
-    paddingTop: theme.spacing.sm,
+    paddingTop: theme.spacing.md,
     borderTopWidth: 0.5,
     borderTopColor: colors.separator,
   },
   stacked: { flexDirection: 'column' },
   cell: { flex: 1 },
-  wideCell: { flex: 1.6 },
-  name: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.protein },
-  track: { height: 6, borderRadius: 3, marginTop: theme.spacing.xs, overflow: 'hidden', backgroundColor: colors.fill },
-  fill: { height: '100%', borderRadius: 3, backgroundColor: colors.protein },
-  missing: { marginTop: theme.spacing.sm },
+  macro: { gap: theme.spacing.xs },
 }));

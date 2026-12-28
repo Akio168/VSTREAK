@@ -28,7 +28,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
             style={({ pressed }) => [styles.target, pressed && styles.pressed]}
           >
             <View style={[styles.segment, selected && styles.selected]}>
-              <Text variant="footnote" style={[styles.label, selected && styles.selectedLabel]}>
+              <Text variant="footnote" tone={selected ? 'onTint' : 'default'} style={[styles.label, selected && styles.selectedLabel]}>
                 {option.label}
               </Text>
             </View>
@@ -62,7 +62,7 @@ const useStyles = createStyles(({ colors }) => ({
     paddingVertical: theme.spacing.xs,
     borderRadius: 7,
   },
-  selected: { backgroundColor: colors.card },
+  selected: { backgroundColor: colors.tintFill },
   label: { textAlign: 'center' },
   selectedLabel: { fontWeight: '600' },
   pressed: { opacity: 0.6 },

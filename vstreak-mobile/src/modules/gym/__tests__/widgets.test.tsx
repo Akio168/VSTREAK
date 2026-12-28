@@ -1,10 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { MusclesWidget } from '@/modules/gym/widgets/MusclesWidget';
-import { NumbersWidget } from '@/modules/gym/widgets/NumbersWidget';
 import { RecordsWidget } from '@/modules/gym/widgets/RecordsWidget';
+import { TrainingWidget } from '@/modules/gym/widgets/TrainingWidget';
 import { WeekWidget } from '@/modules/gym/widgets/WeekWidget';
-import { WorkoutWidget } from '@/modules/gym/widgets/WorkoutWidget';
 import type { PrEvent } from '@/modules/gym/pr';
 import type { AllTimeRecord } from '@/modules/gym/records';
 import type { WeekDay } from '@/modules/gym/week';
@@ -16,10 +15,15 @@ const mockNumbers = jest.fn();
 const mockMuscles = jest.fn();
 const mockRecords = jest.fn();
 const mockControls = jest.fn();
+const mockCalories = jest.fn();
+const mockHistory = jest.fn();
 jest.mock('@/modules/gym/hooks/useWeekSummary', () => ({
   useWeekSummary: () => mockSummary(),
   useWeekNumbers: () => mockNumbers(),
+  useTodayCalories: () => mockCalories(),
 }));
+jest.mock('@/modules/gym/hooks/useGymHistory', () => ({ useGymHistory: () => mockHistory() }));
+jest.mock('@/modules/gym/hooks/useToday', () => ({ useToday: () => ({ today: '2026-12-23', nowMs: 0 }) }));
 jest.mock('@/modules/gym/hooks/useMuscleWeek', () => ({ useMuscleWeek: () => mockMuscles() }));
 jest.mock('@/modules/gym/hooks/useRecords', () => ({ useRecords: () => mockRecords() }));
 jest.mock('@/modules/gym/hooks/useWorkoutControls', () => ({
@@ -90,14 +94,15 @@ beforeEach(() => {
   mockMuscles.mockReturnValue(muscles({ chest: 14, shoulders: 7 }));
   mockRecords.mockReturnValue(records());
   mockControls.mockReturnValue(controls(null));
+  mockCalories.mockReturnValue({ kcal: 19.6, missing: 'none' });
+  mockHistory.mockReturnValue({ data: [{ localDate: '2026-12-21' }] });
 });
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 test.each([
   ['week', WeekWidget, () => mockSummary.mockReturnValue(null)],
-  ['numbers', NumbersWidget, () => mockNumbers.mockReturnValue(null)],
-  ['workout', WorkoutWidget, () => mockControls.mockReturnValue(controls(undefined))],
+  ['training', TrainingWidget, () => mockControls.mockReturnValue(controls(undefined))],
   ['muscles', MusclesWidget, () => mockMuscles.mockReturnValue(null)],
   ['records', RecordsWidget, () => mockRecords.mockReturnValue(null)],
 ])('the %s widget says it is loading', async (_name, Widget, unload) => {
@@ -107,17 +112,16 @@ test.each([
 });
 
 describe('week', () => {
-  test('starts on today', async () => {
+  test('starts on today, whose details Training shows', async () => {
     await render(<WeekWidget />);
-    expect(screen.getByText('Today')).toBeTruthy();
-    expect(screen.getByText('1 set')).toBeTruthy();
+    expect(screen.queryByText('1 set')).toBeNull();
     expect(button('Wednesday 23 December, today, 1 set').props.accessibilityState).toEqual({ selected: true });
   });
 
   test('every day is a button of at least 44 pt that says what it holds', async () => {
     await render(<WeekWidget />);
     expect(screen.getAllByRole('button')).toHaveLength(7);
-    for (const b of screen.getAllByRole('button')) expect(StyleSheet.flatten(b.props.style).minHeight).toBe(44);
+    for (const b of screen.getAllByRole('button')) expect(StyleSheet.flatten(b.props.style).minHeight).toBeGreaterThanOrEqual(44);
     expect(button('Monday 21 December, 18 sets')).toBeTruthy();
     expect(button('Tuesday 22 December, rest day')).toBeTruthy();
     expect(button('Thursday 24 December, still to come')).toBeTruthy();
@@ -137,64 +141,60 @@ describe('week', () => {
     expect(screen.getByText('Still to come')).toBeTruthy();
   });
 
-  test('today and another chosen day are ringed differently', async () => {
+  test('marks the trained days, and keeps today edged while another day is chosen', async () => {
     await render(<WeekWidget />);
     await fireEvent.press(button('Monday 21 December, 18 sets'));
-    const ring = (date: string) => StyleSheet.flatten(screen.getByTestId(`dot-${date}`).props.style).outlineColor;
-    expect(ring('2026-12-23')).toBeDefined();
-    expect(ring('2026-12-21')).toBeDefined();
-    expect(ring('2026-12-21')).not.toBe(ring('2026-12-23'));
-    expect(ring('2026-12-22')).toBeUndefined();
+    const colour = (date: string) => StyleSheet.flatten(screen.getByTestId(`dot-${date}`).props.style).backgroundColor;
+    expect(colour('2026-12-21')).toBeDefined();
+    expect(colour('2026-12-22')).toBeUndefined();
+    const edge = (name: string) => StyleSheet.flatten(button(name).props.style).borderColor;
+    expect(edge('Wednesday 23 December, today, 1 set')).not.toBe('transparent');
+    expect(edge('Tuesday 22 December, rest day')).toBe('transparent');
   });
 });
 
-describe('numbers', () => {
-  test('shows approximate calories and the working sets', async () => {
-    await render(<NumbersWidget />);
-    expect(screen.getByText('780 kcal')).toBeTruthy();
-    expect(screen.getByText('Burned this week')).toBeTruthy();
-    expect(screen.getByText('approximate')).toBeTruthy();
-    expect(screen.getByText('46')).toBeTruthy();
+describe('training', () => {
+  test("shows today's training and the sets of the week", async () => {
+    mockSummary.mockReturnValue({
+      days: days.map((d) => (d.isToday ? { ...d, workingSets: 3, durationMs: 4 * 60_000, topGroups: ['upper_back'] } : d)),
+      nameOf,
+    });
+    await render(<TrainingWidget />);
+    expect(screen.getByText('21 sets this week')).toBeTruthy();
+    await fireEvent.press(button('Upper back, Today · 3 sets · 4 min · 20 kcal'));
+    expect(mockPush).toHaveBeenCalledWith('/gym/history', { withAnchor: true });
+    expect(screen.queryByText(/approximate/)).toBeNull();
   });
 
-  test('separates thousands in the calories', async () => {
-    mockNumbers.mockReturnValue({ workingSets: 46, kcal: 1239.6, missing: 'none' });
-    await render(<NumbersWidget />);
-    expect(screen.getByText('1,240 kcal')).toBeTruthy();
-  });
-
-  test('notes workouts that could not be counted', async () => {
-    mockNumbers.mockReturnValue({ workingSets: 46, kcal: 300, missing: 'some' });
-    await render(<NumbersWidget />);
-    expect(screen.getByText('300 kcal')).toBeTruthy();
-    expect(screen.getByText('Some workouts are not counted')).toBeTruthy();
-  });
-
-  test('asks for a bodyweight instead of showing a number', async () => {
-    mockNumbers.mockReturnValue({ workingSets: 46, kcal: 0, missing: 'all' });
-    await render(<NumbersWidget />);
-    expect(screen.queryByText(/kcal/)).toBeNull();
-    expect(screen.getByText('Burned this week')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('link', { name: 'Add your bodyweight' }));
-    expect(mockPush).toHaveBeenCalledWith('/body-stats');
-  });
-});
-
-describe('workout', () => {
-  test('offers to start a workout, with the gym list behind what it opens', async () => {
+  test('offers to start a workout, saying when the last one was', async () => {
     const idle = controls(null);
     mockControls.mockReturnValue(idle);
-    await render(<WorkoutWidget />);
-    await fireEvent.press(button('Start workout'));
+    await render(<TrainingWidget />);
+    await fireEvent.press(button('Start workout, Last trained: Monday'));
     expect(idle.start).toHaveBeenCalled();
     expect(mockControls).toHaveBeenCalledWith({ fromOtherTab: true });
   });
 
   test('shows the workout in progress', async () => {
     mockControls.mockReturnValue(controls({ id: 'w', startedAt: '2026-12-23T11:00:00.000Z' }));
-    await render(<WorkoutWidget />);
+    await render(<TrainingWidget />);
     expect(screen.getByText('Workout in progress')).toBeTruthy();
     expect(screen.queryByText('Start workout')).toBeNull();
+  });
+
+  test('asks for a bodyweight instead of showing calories', async () => {
+    mockNumbers.mockReturnValue({ workingSets: 46, kcal: 0, missing: 'all' });
+    mockCalories.mockReturnValue({ kcal: 0, missing: 'all' });
+    await render(<TrainingWidget />);
+    expect(screen.queryByText(/kcal/)).toBeNull();
+    await fireEvent.press(button(/^Add your bodyweight/));
+    expect(mockPush).toHaveBeenCalledWith('/body-stats');
+  });
+
+  test('notes workouts that could not be counted', async () => {
+    mockNumbers.mockReturnValue({ workingSets: 46, kcal: 300, missing: 'some' });
+    await render(<TrainingWidget />);
+    expect(screen.getByText('Some workouts are not counted in calories')).toBeTruthy();
   });
 });
 

@@ -1,0 +1,101 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>VSTREAK Ink design</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.35 -apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;background:#6f6f73;padding:24px;font-variant-numeric:tabular-nums}
+h1{font-size:18px;color:#fff;margin:4px 0 12px}
+.row{display:flex;gap:24px;margin-bottom:28px}
+.phone{position:relative;width:390px;height:844px;flex:none;border-radius:48px;background:var(--bg);color:var(--tx);overflow:hidden;padding:56px 20px 0}
+.dark{--bg:#000;--s1:#161618;--s2:#232326;--line:#2c2c30;--tx:#fff;--mu:#9c9ca3;--ac:#fff;--on:#000;--cal:#ff9f0a;--pro:#40c8e0;--mus:#ff5a4f;--bar:rgba(22,22,24,.94)}
+.light{--bg:#f4f4f6;--s1:#fff;--s2:#ececef;--line:#e3e3e7;--tx:#0b0b0c;--mu:#5c5c63;--ac:#111113;--on:#fff;--cal:#d06400;--pro:#00869a;--mus:#c4231b;--bar:rgba(255,255,255,.94)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.date{font-size:13px;color:var(--mu);font-weight:600}
+.title{font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
+.round{width:44px;height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.week{display:flex;justify-content:space-between;margin-bottom:20px}
+.day{width:44px;height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mu);font-size:12px;font-weight:600}
+.day b{font-size:17px;color:var(--tx);font-weight:600}
+.day i{width:5px;height:5px;border-radius:3px}
+.day.done i{background:var(--mus)}
+.day.on{background:var(--ac);color:var(--on)}
+.day.on b{color:var(--on)}
+.card{background:var(--s1);border-radius:22px;padding:20px}
+.light .card{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.hero{display:flex;align-items:center;gap:20px}
+.ring{position:relative;width:148px;height:148px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.05}
+.mu{color:var(--mu);font-size:13px}
+.stats{flex:1;display:flex;flex-direction:column;gap:14px}
+.stat b{font-size:22px;font-weight:600;letter-spacing:-.3px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px}
+.meter{height:6px;border-radius:3px;background:var(--s2);margin-top:6px}
+.meter i{display:block;height:100%;border-radius:3px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 10px}
+.sec h2{font-size:20px;font-weight:700;letter-spacing:-.2px}
+.sec span{font-size:15px;color:var(--mu)}
+.list{background:var(--s1);border-radius:22px;padding:2px 16px}
+.li{display:flex;align-items:center;gap:12px;min-height:64px}
+.li+.li{border-top:1px solid var(--line)}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--s2);display:grid;place-items:center;flex:none}
+.li .main{flex:1}
+.li b{font-weight:600}
+.chev{color:var(--mu)}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--bar);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px}
+.tab{width:80px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--mu)}
+.tab.on{color:var(--tx)}
+.fab{position:absolute;right:20px;bottom:100px;height:56px;border-radius:28px;background:var(--ac);color:var(--on);display:flex;align-items:center;gap:10px;padding:0 24px;font-size:17px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn{height:52px;border-radius:16px;background:var(--ac);color:var(--on);display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600}
+.centre{text-align:center}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.macros b{display:block;font-size:20px;font-weight:600}
+.photo{width:52px;height:52px;border-radius:14px;flex:none}
+.bars{display:flex;align-items:flex-end;justify-content:space-between;height:110px;margin-top:16px}
+.bars div{width:28px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mu);font-weight:600}
+.bars i{width:28px;border-radius:8px;background:var(--s2)}
+.bars i.v{background:var(--mus)}
+</style>
+<div id="out"></div>
+<script>
+const I={
+today:'<path d="M4 11 12 4l8 7v9H4z"/>',
+gym:'<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',
+food:'<path d="M7 3v8M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4.5-3.5 9H17"/>',
+cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6"/>',
+chev:'<path d="m9 5 7 7-7 7"/>',
+plus:'<path d="M12 5v14M5 12h14"/>'};
+const icon=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const ring=(p,color)=>`<svg width="148" height="148" viewBox="0 0 148 148"><circle cx="74" cy="74" r="66" style="stroke:var(--s2);stroke-width:12"/><circle cx="74" cy="74" r="66" style="stroke:var(${color});stroke-width:12;stroke-dasharray:${414.7*p} 415"/></svg>`;
+const head=(d,t)=>`<div class="top"><div><div class="date">${d}</div><div class="title">${t}</div></div><div class="round">${icon('user')}</div></div>`;
+const tabs=on=>`<div class="tabs">${[['today','Today'],['gym','Gym'],['food','Food']].map(([k,n])=>`<div class="tab ${k===on?'on':''}">${icon(k==='food'?'cam':k,26)}${n}</div>`).join('')}</div>`;
+const row=(ic,title,sub,right='')=>`<div class="li"><div class="ico">${icon(ic)}</div><div class="main"><b>${title}</b><div class="mu">${sub}</div></div>${right}<span class="chev">${icon('chev',16)}</span></div>`;
+const today=`${head('Monday 28 December','Today')}
+<div class="week">${['M','T','W','T','F','S','S'].map((d,i)=>`<div class="day ${i===0?'on done':''}">${d}<b>${[28,29,30,31,1,2,3][i]}</b><i></i></div>`).join('')}</div>
+<div class="card hero"><div class="ring">${ring(.29,'--cal')}<div><span class="big">1,560</span><span class="mu">kcal left</span></div></div>
+<div class="stats"><div class="stat"><div class="mu"><span class="dot" style="background:var(--cal)"></span>Eaten</div><b>640</b> <span class="mu">of 2,200</span></div>
+<div class="stat"><div class="mu"><span class="dot" style="background:var(--pro)"></span>Protein</div><b>38 g</b> <span class="mu">of 140</span><div class="meter"><i style="width:27%;background:var(--pro)"></i></div></div></div></div>
+<div class="sec"><h2>Muscles</h2></div>
+<div class="card centre mu">Muscle map, front and back</div>
+<div class="sec"><h2>Training</h2><span>3 sets this week</span></div>
+<div class="list">${row('gym','Lats and upper back','Today · 3 sets · 4 min · 20 kcal')}${row('plus','Start workout','Last trained: today')}</div>
+<div class="fab">${icon('cam')}Log meal</div>${tabs('today')}`;
+const food=`${head('Today','Food')}
+<div class="card centre"><div class="big" style="font-size:56px">1,560</div><div class="mu">kcal left of 2,200</div>
+<div class="meter" style="height:10px;border-radius:5px;margin-top:14px"><i style="width:29%;background:var(--cal);border-radius:5px"></i></div>
+<div class="macros"><div><div class="mu">Protein</div><b>38 g</b><div class="meter"><i style="width:27%;background:var(--pro)"></i></div></div><div><div class="mu">Carbs</div><b>72 g</b></div><div><div class="mu">Fat</div><b>21 g</b></div></div></div>
+<div class="sec"><h2>Meals</h2><span>2 today</span></div>
+<div class="list">${[['Chicken rice','8:40 · 33 g protein','520','#7a5a36'],['Banana','10:15 · 5 g protein','120','#9a8a2e']].map(([a,b,k,c])=>`<div class="li"><div class="photo" style="background:linear-gradient(135deg,${c},#2b2b2b)"></div><div class="main"><b>${a}</b><div class="mu">${b}</div></div><b>${k}</b><span class="chev">${icon('chev',16)}</span></div>`).join('')}</div>
+<div style="position:absolute;left:20px;right:20px;bottom:100px"><div class="btn">${icon('cam')}Take a photo</div></div>${tabs('food')}`;
+const gym=`${head('This week','Gym')}
+<div class="card"><div class="big">3 sets</div><div class="mu">1 training day · 20 kcal</div>
+<div class="bars">${['M','T','W','T','F','S','S'].map((d,i)=>`<div><i class="${i?'':'v'}" style="height:${i?8:80}px"></i>${d}</div>`).join('')}</div></div>
+<div class="sec"><h2>Recent</h2><span>History</span></div>
+<div class="list">${row('gym','Lat pulldown','3 sets · 45 kg × 10')}${row('gym','Seated row','Last week · 40 kg × 12')}${row('gym','Bench press','Last week · 50 kg × 8')}</div>
+<div style="position:absolute;left:20px;right:20px;bottom:100px"><div class="btn">${icon('plus')}Start workout</div></div>${tabs('gym')}`;
+const only=new URLSearchParams(location.search).get('theme');
+out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1><div class="row">${[today,food,gym].map(s=>`<div class="phone ${m}">${s}</div>`).join('')}</div>`).join('');
+</script>

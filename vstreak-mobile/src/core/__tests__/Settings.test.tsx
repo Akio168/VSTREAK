@@ -1,6 +1,6 @@
 import { Appearance, Linking } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import Settings from '@/app/(tabs)/settings';
+import Settings from '@/app/settings';
 
 const mockPush = jest.fn();
 

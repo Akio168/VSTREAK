@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Children, Fragment, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { Icon, icons, type IconSpec } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
 
@@ -27,7 +27,7 @@ export function Chevron({ open = false }: { open?: boolean }) {
   const { colors } = useTheme();
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={open && styles.open}>
-      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      <Icon icon={icons.chevron} size={16} color={colors.textMuted} />
     </View>
   );
 }
@@ -71,8 +71,22 @@ function Accessory({ children }: { children: ReactNode }) {
   return children ? <View style={styles.accessory}>{children}</View> : null;
 }
 
+// Decorative, like the tile it sits in.
+function Leading({ icon }: { icon?: IconSpec }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
+  if (!icon) return null;
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.leading}>
+      <Icon icon={icon} color={colors.text} />
+    </View>
+  );
+}
+
 type RowProps = {
   title: string;
+  /** A tile before the title. */
+  icon?: IconSpec;
   /** A second line under the title. */
   subtitle?: string;
   value?: string;
@@ -82,13 +96,14 @@ type RowProps = {
   accessory?: ReactNode;
 };
 
-export function ListRow({ title, subtitle, value, onPress, accessory }: RowProps) {
+export function ListRow({ title, icon, subtitle, value, onPress, accessory }: RowProps) {
   const styles = useStyles();
   if (!onPress) {
     return (
       <View style={styles.row}>
         {/* Title and value are read together. */}
-        <View accessible style={styles.main}>
+        <View accessible style={[styles.main, icon ? styles.tall : null]}>
+          <Leading icon={icon} />
           <RowText title={title} subtitle={subtitle} value={value} />
         </View>
         <Accessory>{accessory}</Accessory>
@@ -101,8 +116,9 @@ export function ListRow({ title, subtitle, value, onPress, accessory }: RowProps
         accessibilityRole="button"
         accessibilityLabel={spoken(title, subtitle, value)}
         onPress={onPress}
-        style={({ pressed }) => [styles.main, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.main, icon ? styles.tall : null, pressed && styles.pressed]}
       >
+        <Leading icon={icon} />
         <RowText title={title} subtitle={subtitle} value={value} />
         {accessory ? null : <Chevron />}
       </Pressable>
@@ -155,8 +171,13 @@ export function DisclosureRow({
   );
 }
 
-const useStyles = createStyles(({ colors }) => ({
-  list: { backgroundColor: colors.card, borderRadius: theme.radius.lg, overflow: 'hidden' },
+const useStyles = createStyles(({ scheme, colors }) => ({
+  list: {
+    backgroundColor: colors.card,
+    borderRadius: theme.radius.lg,
+    overflow: 'hidden',
+    ...(scheme === 'light' && { boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)' }),
+  },
   // Inset from the leading edge, as in iOS grouped lists.
   separator: { height: StyleSheet.hairlineWidth, marginLeft: theme.spacing.md, backgroundColor: colors.separator },
   row: { flexDirection: 'row', alignItems: 'center' },
@@ -171,7 +192,15 @@ const useStyles = createStyles(({ colors }) => ({
   },
   // Outside a horizontal row, flex: 1 would size the header by its parent's height.
   disclosure: { flex: 0 },
-  tall: { minHeight: 56 },
+  tall: { minHeight: 64 },
+  leading: {
+    width: 40,
+    height: 40,
+    borderRadius: theme.radius.sm,
+    backgroundColor: colors.fill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   accessory: { paddingRight: theme.spacing.md },
   titles: { flex: 1 },
   value: { flexShrink: 1, maxWidth: '60%', textAlign: 'right' },

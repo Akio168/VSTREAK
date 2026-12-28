@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Pressable, View } from 'react-native';
@@ -9,7 +8,6 @@ import { pickPhotos, recoverPhotos, takePhoto } from '@/core/photos/pickPhotos';
 import type { PreparedPhoto } from '@/core/photos/preparePhoto';
 import { useProfile } from '@/core/profile/profile';
 import { useToday } from '@/core/useToday';
-import { CaptureDock } from '@/modules/food/components/CaptureDock';
 import { DayHero } from '@/modules/food/components/DayHero';
 import { MealRow } from '@/modules/food/components/MealRow';
 import { MAX_PHOTOS } from '@/modules/food/config';
@@ -20,8 +18,11 @@ import { useFoodSettings } from '@/modules/food/hooks/useFoodSettings';
 import { CAMERA_DENIED_HELP, CAMERA_DENIED_TITLE, PICK_FAILED } from '@/modules/food/messages';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { Icon, icons } from '@/ui/Icon';
+import { LinkButton } from '@/ui/LinkButton';
 import { List } from '@/ui/List';
 import { Screen } from '@/ui/Screen';
+import { ScreenHeader } from '@/ui/ScreenHeader';
 import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
@@ -101,42 +102,40 @@ export function FoodHome() {
   const { busy, capture } = useCapture(add);
   const targets = () => open('/food/targets');
 
-  const dock = (pinned: boolean) => (
-    <CaptureDock
-      pinned={pinned}
-      busy={busy}
-      onCamera={() => void capture('camera')}
-      onLibrary={() => void capture('library')}
-      onType={() => add('type')}
-    />
+  // At large text the actions scroll with the page: pinned, they would cover half of the screen.
+  const actions = (
+    <View style={[styles.actions, !large && styles.pinned]}>
+      {busy ? (
+        <Text variant="footnote" tone="muted" accessibilityLiveRegion="polite" style={styles.center}>
+          Preparing your photo…
+        </Text>
+      ) : null}
+      <Button
+        title="Take a photo"
+        accessibilityLabel="Take a photo of your meal"
+        icon={icons.camera}
+        loading={busy}
+        onPress={() => void capture('camera')}
+      />
+      <View style={styles.others}>
+        <LinkButton title="Library" disabled={busy} onPress={() => void capture('library')} />
+        <LinkButton title="Enter it myself" disabled={busy} onPress={() => add('type')} />
+        {/* Without a calorie target the card above offers to set one, so there is no second way here. */}
+        {day && settings?.kcalTarget === null ? null : <LinkButton title="Targets" onPress={targets} />}
+      </View>
+    </View>
   );
 
   return (
-    <Screen footer={large ? undefined : dock(true)}>
-      <View style={styles.header}>
-        <View>
-          {today === null ? null : (
-            <Text variant="footnote" tone="muted">
-              {longDate(today).toUpperCase()}
-            </Text>
-          )}
-          <Text variant="largeTitle" accessibilityRole="header">
-            Food
-          </Text>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Targets"
-          onPress={targets}
-          style={({ pressed }) => [styles.targets, pressed && styles.pressed]}
-        >
-          <Ionicons name="locate-outline" size={22} color={colors.tint} />
-          <Text tone="accent">Targets</Text>
-        </Pressable>
-      </View>
+    <Screen footer={large ? undefined : actions}>
+      <ScreenHeader
+        eyebrow={today === null ? undefined : longDate(today)}
+        title="Food"
+        onProfile={() => router.push(href('/settings'))}
+      />
 
       {day ? <DayHero meals={day.meals} settings={settings} onSetTarget={targets} /> : null}
-      {large ? dock(false) : null}
+      {large ? actions : null}
 
       {!day ? (
         load.failed ? (
@@ -147,7 +146,6 @@ export function FoodHome() {
         ) : (
           <View accessible accessibilityLabel="Loading your meals" style={styles.section}>
             <View style={[styles.skeleton, styles.skeletonFigure]} />
-            <View style={[styles.skeleton, styles.skeletonTape]} />
             <View style={[styles.skeleton, styles.skeletonList]} />
             <Text variant="footnote" tone="muted">
               Loading your meals…
@@ -156,7 +154,7 @@ export function FoodHome() {
         )
       ) : day.meals.length > 0 ? (
         <View style={styles.section}>
-          <SectionHeader title="Meals" />
+          <SectionHeader title="Meals" note={`${day.meals.length} today`} />
           <List>
             {[...day.meals]
               .sort((a, b) => b.eatenAt.localeCompare(a.eatenAt))
@@ -167,7 +165,7 @@ export function FoodHome() {
         </View>
       ) : (
         <Card style={styles.empty}>
-          <Ionicons name="camera-outline" size={36} color={colors.text} />
+          <Icon icon={icons.camera} size={36} color={colors.text} />
           <Text variant="headline" style={styles.center}>
             No meals yet today
           </Text>
@@ -181,13 +179,13 @@ export function FoodHome() {
 }
 
 const useStyles = createStyles(({ colors }) => ({
-  header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end' },
-  targets: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs },
-  pressed: { opacity: 0.6 },
+  actions: { gap: theme.spacing.xs },
+  // In the page, its padding is already there.
+  pinned: { paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm },
+  others: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', columnGap: theme.spacing.md },
   section: { gap: theme.spacing.sm },
-  skeleton: { borderRadius: theme.radius.md, backgroundColor: colors.fill },
-  skeletonFigure: { height: 64, width: '60%' },
-  skeletonTape: { height: 76 },
+  skeleton: { borderRadius: theme.radius.lg, backgroundColor: colors.fill },
+  skeletonFigure: { height: 200 },
   skeletonList: { height: 200 },
   empty: { alignItems: 'center', padding: theme.spacing.lg },
   center: { textAlign: 'center' },

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useMuscleWeek } from '@/modules/gym/hooks/useMuscleWeek';
 import type { MuscleIntensity } from '@/modules/gym/muscles';
+import { setCount } from '@/modules/gym/widgets/dayText';
 import { LoadingCard } from '@/modules/gym/widgets/LoadingCard';
 import { BodyMap } from '@/ui/body/BodyMap';
 import { muscleGroupLabel, type MuscleGroup } from '@/ui/bodyGroups';
@@ -12,7 +13,6 @@ import { SectionHeader } from '@/ui/SectionHeader';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
 
-const setCount = (sets: number) => `${sets} ${sets === 1 ? 'set' : 'sets'}`;
 const nameAndSets = (m: MuscleIntensity) => `${muscleGroupLabel(m.group)}, ${setCount(m.sets)}`;
 
 /** "Chest worked hardest · calves not yet". Undefined when no set could be assigned to a muscle. */

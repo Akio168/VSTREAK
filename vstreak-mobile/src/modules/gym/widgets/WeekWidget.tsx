@@ -3,29 +3,16 @@ import { Pressable, View } from 'react-native';
 import { longDate } from '@/core/dates';
 import { useWeekSummary } from '@/modules/gym/hooks/useWeekSummary';
 import type { WeekDay } from '@/modules/gym/week';
+import { duration, groupNames, sentence, setCount, trained } from '@/modules/gym/widgets/dayText';
 import { LoadingCard } from '@/modules/gym/widgets/LoadingCard';
-import { muscleGroupLabel } from '@/ui/bodyGroups';
 import { Card } from '@/ui/Card';
 import { Text } from '@/ui/Text';
 import { createStyles, theme } from '@/ui/theme';
 
-// Seven circles share the width, so their text stops growing here. The details below scale fully.
+// Seven days share the width, so their text stops growing here. The details below scale fully.
 const MAX_DAY_SCALE = 1.4;
 
-const trained = (day: WeekDay) => day.workingSets > 0 || day.durationMs > 0;
-const setCount = (sets: number) => `${sets} ${sets === 1 ? 'set' : 'sets'}`;
 const weekday = (day: WeekDay) => longDate(day.localDate).split(' ')[0];
-
-function duration(ms: number): string | null {
-  const minutes = Math.round(ms / 60_000);
-  if (minutes < 1) return null;
-  if (minutes < 60) return `${minutes} min`;
-  return minutes % 60 === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-}
-
-function sentence(items: readonly string[]): string {
-  return items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
 
 const spokenDay = (day: WeekDay) =>
   [
@@ -37,30 +24,26 @@ const spokenDay = (day: WeekDay) =>
     .join(', ');
 
 function DayDetail({ day, nameOf }: { day: WeekDay; nameOf: (exerciseId: string) => string }) {
-  const styles = useStyles();
-  const groups = sentence(day.topGroups.map((g, i) => (i === 0 ? muscleGroupLabel(g) : muscleGroupLabel(g).toLowerCase())));
   const records = day.recordExerciseIds.map(nameOf);
   const line = trained(day)
-    ? [groups, setCount(day.workingSets), duration(day.durationMs)].filter(Boolean).join(' · ')
+    ? [groupNames(day), setCount(day.workingSets), duration(day.durationMs)].filter(Boolean).join(' · ')
     : day.isFuture
       ? 'Still to come'
-      : day.isToday
-        ? 'Nothing logged yet'
-        : 'Rest day';
+      : 'Rest day';
   return (
-    <View accessible accessibilityLiveRegion="polite" style={styles.detail}>
-      <Text variant="headline">{day.isToday ? 'Today' : weekday(day)}</Text>
+    <Card accessible accessibilityLiveRegion="polite">
+      <Text variant="headline">{weekday(day)}</Text>
       <Text variant="footnote" tone="muted">
         {line}
       </Text>
       {records.length > 0 ? (
-        <Text variant="footnote" tone="accent">{`${sentence(records)} ${records.length === 1 ? 'record' : 'records'}`}</Text>
+        <Text variant="footnote">{`${sentence(records)} ${records.length === 1 ? 'record' : 'records'}`}</Text>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
-/** Monday to Sunday; pressing a day shows what was done. */
+/** Monday to Sunday. Training covers today, so only another day, once pressed, shows its details here. */
 export function WeekWidget() {
   const styles = useStyles();
   const week = useWeekSummary();
@@ -70,7 +53,7 @@ export function WeekWidget() {
   const selected = week.days.find((d) => d.localDate === picked) ?? week.days.find((d) => d.isToday) ?? week.days[0];
 
   return (
-    <Card>
+    <View style={styles.week}>
       <View style={styles.days}>
         {week.days.map((day) => {
           const on = day === selected;
@@ -81,62 +64,43 @@ export function WeekWidget() {
               accessibilityLabel={spokenDay(day)}
               accessibilityState={{ selected: on }}
               onPress={() => setPicked(day.isToday ? null : day.localDate)}
-              style={({ pressed }) => [styles.day, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.day, day.isToday && styles.today, on && styles.chosen, pressed && styles.pressed]}
             >
-              <Text
-                variant="caption"
-                tone={on ? 'default' : 'muted'}
-                maxFontSizeMultiplier={MAX_DAY_SCALE}
-                style={on && styles.bold}
-              >
+              <Text variant="caption" tone={on ? 'onTint' : 'muted'} maxFontSizeMultiplier={MAX_DAY_SCALE}>
                 {weekday(day).charAt(0)}
               </Text>
-              {/* Filled: trained. Ring: today. A second, darker ring marks a chosen day that is not today. */}
-              <View
-                testID={`dot-${day.localDate}`}
-                style={[styles.dot, trained(day) && styles.trained, on && styles.chosen, day.isToday && styles.today]}
-              >
-                <Text
-                  variant="label"
-                  tone={trained(day) ? 'onTint' : 'default'}
-                  maxFontSizeMultiplier={MAX_DAY_SCALE}
-                  style={!trained(day) && styles.regular}
-                >
-                  {Number(day.localDate.slice(8))}
-                </Text>
-              </View>
+              <Text variant="headline" tone={on ? 'onTint' : 'default'} maxFontSizeMultiplier={MAX_DAY_SCALE}>
+                {Number(day.localDate.slice(8))}
+              </Text>
+              {/* A dot marks a trained day; the label says so too. */}
+              <View testID={`dot-${day.localDate}`} style={[styles.dot, trained(day) && styles.trained]} />
             </Pressable>
           );
         })}
       </View>
-      <DayDetail day={selected} nameOf={week.nameOf} />
-    </Card>
+      {selected.isToday ? null : <DayDetail day={selected} nameOf={week.nameOf} />}
+    </View>
   );
 }
 
-const DOT = 34;
-
 const useStyles = createStyles(({ colors }) => ({
-  days: { flexDirection: 'row' },
-  day: { flex: 1, minHeight: 44, alignItems: 'center', gap: 6, paddingBottom: theme.spacing.xs },
-  dot: {
-    minWidth: DOT,
-    minHeight: DOT,
-    borderRadius: 999,
+  week: { gap: theme.spacing.sm },
+  days: { flexDirection: 'row', justifyContent: 'space-between' },
+  day: {
+    flex: 1,
+    maxWidth: 46,
+    minHeight: 60,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.fill,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
-  trained: { backgroundColor: colors.tintFill },
-  chosen: { outlineWidth: 2, outlineOffset: 2, outlineColor: colors.text },
-  today: { outlineWidth: 2, outlineOffset: 2, outlineColor: colors.tint },
-  bold: { fontWeight: '600' },
-  regular: { fontWeight: '400' },
-  detail: {
-    borderTopWidth: 0.5,
-    borderTopColor: colors.separator,
-    paddingTop: theme.spacing.sm,
-    gap: 2,
-  },
+  // Today keeps an edge while another day is chosen.
+  today: { borderColor: colors.textMuted },
+  chosen: { backgroundColor: colors.tintFill, borderColor: colors.tintFill },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  trained: { backgroundColor: colors.muscle },
   pressed: { opacity: 0.6 },
 }));

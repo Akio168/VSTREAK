@@ -47,7 +47,7 @@ beforeEach(() => {
 
 const photo = { id: 'p1', uri: 'file:///p1.jpg' };
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
-const tape = () => screen.getByTestId('day-tape').props.accessibilityLabel;
+const tape = () => screen.getByTestId('day-meter').props.accessibilityLabel;
 
 test('shows what is left, the bar of the day and the meals, newest first', async () => {
   mockDay.mockReturnValue(
@@ -64,11 +64,10 @@ test('shows what is left, the bar of the day and the meals, newest first', async
     ),
   );
   await render(<FoodHome />);
-  expect(screen.getByText('MONDAY 21 DECEMBER')).toBeTruthy();
+  expect(screen.getByText('Monday 21 December')).toBeTruthy();
   expect(screen.getByText('830')).toBeTruthy();
-  expect(screen.getByText('kcal left')).toBeTruthy();
-  expect(screen.getByText('1,370 eaten · estimated')).toBeTruthy();
-  expect(screen.getByText('Target 2,200')).toBeTruthy();
+  expect(screen.getByText('kcal left of 2,200 · estimated')).toBeTruthy();
+  expect(screen.getByText('2 today')).toBeTruthy();
   expect(screen.getByLabelText('Protein 16 grams of 120')).toBeTruthy();
   expect(tape()).toBe('1,370 of 2,200 kilocalories, in 2 meals');
   const rows = screen.getAllByRole('button', { name: /kcal/ }).map((row) => row.props.accessibilityLabel);
@@ -81,7 +80,7 @@ test('says by how much the day is over', async () => {
   mockDay.mockReturnValue(day(meal('m1', { items: [item('a', { kcal: 2500 })] })));
   await render(<FoodHome />);
   expect(screen.getByText('300')).toBeTruthy();
-  expect(screen.getByText('kcal over')).toBeTruthy();
+  expect(screen.getByText('kcal over 2,200')).toBeTruthy();
 });
 
 test('the empty day invites a first meal', async () => {
@@ -95,7 +94,8 @@ test('the empty day invites a first meal', async () => {
 test('without a target, shows what was eaten and offers to set one', async () => {
   mockSettings.mockReturnValue({ data: { kcalTarget: null, proteinTargetG: null, photoConsentAt: null } });
   await render(<FoodHome />);
-  expect(screen.getByText('kcal eaten')).toBeTruthy();
+  // Nothing eaten and nothing to count down from: no zeros.
+  expect(screen.queryByText(/kcal/)).toBeNull();
   await press('Set a daily target');
   expect(mockPush).toHaveBeenCalledWith('/food/targets');
 });
@@ -177,4 +177,18 @@ test('offers to try again when the food could not be loaded', async () => {
   await render(<FoodHome />);
   await press('Retry');
   expect(retry).toHaveBeenCalled();
+});
+
+test('an empty day shows no zero macros', async () => {
+  await render(<FoodHome />);
+  expect(screen.queryByText('Protein')).toBeNull();
+  expect(screen.queryByText('0 g')).toBeNull();
+});
+
+test('keeps Targets within reach when the food could not be loaded', async () => {
+  mockDay.mockReturnValue(null);
+  mockSettings.mockReturnValue({ data: { kcalTarget: null, proteinTargetG: null, photoConsentAt: null } });
+  await render(<FoodHome />);
+  await press('Targets');
+  expect(mockPush).toHaveBeenCalledWith('/food/targets');
 });

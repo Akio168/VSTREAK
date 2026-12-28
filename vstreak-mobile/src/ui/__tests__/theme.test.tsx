@@ -45,6 +45,13 @@ test.each(['light', 'dark'] as const)('%s text colours reach 4.5:1 on every surf
   expect(contrast(c.demoText, c.demoBackground)).toBeGreaterThanOrEqual(4.5);
 });
 
+test.each(['light', 'dark'] as const)('%s data colours reach 3:1 as marks on every surface', (scheme) => {
+  const c = palettes[scheme];
+  for (const surface of [c.background, c.card, c.fill]) {
+    for (const mark of [c.calories, c.protein, c.muscle]) expect(contrast(mark, surface)).toBeGreaterThanOrEqual(3);
+  }
+});
+
 // Some Android system fonts (seen on Xiaomi HyperOS) draw weight 700 with the regular face.
 test.each([
   ['ios', '700'],
