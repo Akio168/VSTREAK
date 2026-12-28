@@ -18,7 +18,7 @@ Not in phase 1: accounts and balances, repeating entries, custom categories, rec
 
 ## 2. What the user can do
 
-- **Add an entry.** Expense or income, amount first, then category. Title and date are optional; the date starts at today. Past dates are allowed, future dates are not.
+- **Add an entry.** Expense or income, amount first, then category. Title and date are optional; the date starts at today. A date can go back to the first day of the 12 months the app loads (section 5); earlier and future dates are refused with a message, because such an entry could not be seen again.
 - **Correct or delete an entry**, from the Money screen or the full list.
 - **Set, change or remove the monthly budget.**
 - **Choose the currency** in Settings. It starts as SGD.
@@ -34,7 +34,7 @@ A segmented control (Month, 6 months, Year) sets the period. "Year" is the last 
 | Earned and spent | paired bars, last 6 months | paired bars, 6 or 12 months |
 | This month's pace | yes, when a budget is set | hidden |
 | Where it went | expenses by category | same, for the period |
-| Recent | newest 5 entries, "All" opens the list | same |
+| Recent | newest 5 entries, "All" opens the list of the last 12 months | same |
 
 "Recent" and an Add button are missing from the drawn Money phone; without them an entry can be neither made nor corrected. The mockup's **Accounts** section is left out until phase 2 or 3 gives it something to show.
 
@@ -92,7 +92,7 @@ Every upsert names `deleted_at`, null for a live row. An upsert leaves out colum
 Modules never import each other, so this follows `BurnedToday`: a contract in `src/core`, a supplier in the money manifest, at most one supplier, and a provider. The provider wraps the tabs layout, because the food screens need it and the one for `BurnedToday` covers only the dashboard.
 
 - **One price per meal, stored only as the expense.** The expense uses the **meal's id as its own id**, with `source` `meal` and category `food`. A retry or a later change therefore always reaches the same row, and nothing is stored twice.
-- Title: the foods' names, cut to 80 characters. Date: the meal's date. Both are set when the price is saved; later changes to the foods do not follow.
+- A first price, also one added again after clearing, creates the entry: title from the foods' names, cut to 80 characters, and the meal's date. Changing an existing price changes only the amount, so a title, category or date corrected in Money stays.
 - The field starts from the saved expense. While that is loading it is disabled, not empty. Only a changed price is written, so saving a meal can never erase one unseen.
 - Emptying the field removes the expense. Changing a price keeps the expense's own currency.
 - Deleting the meal keeps the expense, because the money was spent; the question before deleting says so. (Proposed; owner decides.)
