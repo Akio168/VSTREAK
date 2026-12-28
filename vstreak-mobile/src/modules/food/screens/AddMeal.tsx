@@ -306,16 +306,23 @@ export function AddMeal() {
       const retake = online && (failure === 'no_food' || failure === 'invalid_request');
       const exhausted = online && failure === 'limit_reached';
       const typeInstead = (variant: 'primary' | 'ghost') => <Button title="Enter it myself" variant={variant} onPress={startTyping} />;
+      const problemIcon = !online
+        ? 'cloud-offline-outline'
+        : exhausted
+          ? 'time-outline'
+          : failure
+            ? 'alert-circle-outline'
+            : 'camera-outline';
       const estimateAgain = (title: string, variant: 'primary' | 'ghost') => (
         <Button title={title} variant={variant} disabled={!online || !settings.data || picking} onPress={askToEstimate} />
       );
       return (
         <Screen edges={EDGES}>
           <PhotoHero photo={photo} height={heroHeight} onClose={close} />
-          <Card>
+          <Card style={styles.lift}>
             <View style={[styles.banner, large && styles.stacked]}>
               <View style={styles.sign}>
-                <Ionicons name={!online ? 'cloud-offline-outline' : 'alert-circle-outline'} size={22} color={colors.text} />
+                <Ionicons name={problemIcon} size={22} color={colors.text} />
               </View>
               <Text style={!large && styles.grow}>{message ?? NOT_ESTIMATED}</Text>
             </View>
@@ -426,7 +433,8 @@ export function AddMeal() {
             <Button
               title={estimatedBefore ? 'Estimate again' : 'Estimate'}
               variant="ghost"
-              disabled={photos.length === 0 || !online || locked || picking || !settings.data}
+              // Today's estimates are used up, so asking again cannot work.
+              disabled={photos.length === 0 || !online || failure === 'limit_reached' || locked || picking || !settings.data}
               onPress={askToEstimate}
             />
             {retrySettings}

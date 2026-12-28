@@ -62,3 +62,15 @@ test('keeps only the sides under a header and above a tab bar', async () => {
   );
   expect(edges()).toEqual(['right', 'left']);
 });
+
+test('a form with a footer still scrolls the field being typed in above the keyboard', async () => {
+  await render(
+    <Screen keyboard footer={<Text>footer</Text>}>
+      <Text>content</Text>
+    </Screen>,
+  );
+  expect(screen.getByText('footer')).toBeTruthy();
+  let node = screen.getByText('content').parent;
+  while (node && node.props.automaticallyAdjustKeyboardInsets === undefined) node = node.parent;
+  expect(node?.props.automaticallyAdjustKeyboardInsets).toBe(true);
+});

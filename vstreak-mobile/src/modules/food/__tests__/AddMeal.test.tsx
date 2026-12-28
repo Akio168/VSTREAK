@@ -443,3 +443,12 @@ test('removing the last food keeps the form', async () => {
   expect(screen.getByRole('button', { name: 'Save meal' })).toBeTruthy();
   expect(screen.queryByText('This photo has not been estimated.')).toBeNull();
 });
+
+test('at the daily limit a second estimate cannot be asked for', async () => {
+  await open('a');
+  await refine();
+  fail('limit_reached');
+  await press('Estimate again');
+  await pressAlert('Replace');
+  expect(disabled('Estimate again')).toBe(true);
+});

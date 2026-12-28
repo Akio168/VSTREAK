@@ -9,7 +9,7 @@ type Props = {
   children: ReactNode;
   /** For a form: keeps the field being typed in above the keyboard. */
   keyboard?: boolean;
-  /** Stays below the scrolling content, and above the keyboard. */
+  /** Stays below the scrolling content. With `keyboard`, Android lifts it too; on iOS the keyboard covers it. */
   footer?: ReactNode;
   /** For a screen that knows better, such as one that hides the tab bar. */
   edges?: readonly Edge[];
@@ -23,9 +23,8 @@ export function Screen({ children, keyboard = false, footer, edges }: Props) {
     <ScrollView
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
-      // For iOS, where the keyboard covers the screen. Android ignores it. A footer has to move with the keyboard,
-      // so there the whole screen is lifted instead.
-      automaticallyAdjustKeyboardInsets={keyboard && !footer}
+      // For iOS, where the keyboard covers the screen. Android ignores it.
+      automaticallyAdjustKeyboardInsets={keyboard}
       keyboardDismissMode={keyboard ? 'on-drag' : 'none'}
     >
       {children}
@@ -40,7 +39,7 @@ export function Screen({ children, keyboard = false, footer, edges }: Props) {
   return (
     <SafeAreaView style={styles.root} edges={edges ?? ownEdges}>
       {/* Android draws edge to edge, so its window no longer shrinks for the keyboard. */}
-      {keyboard && (Platform.OS === 'android' || footer) ? (
+      {keyboard && Platform.OS === 'android' ? (
         <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={headerHeight} style={styles.fill}>
           {body}
         </KeyboardAvoidingView>

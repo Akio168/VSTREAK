@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Linking, View } from 'react-native';
+import { Alert, Linking, Pressable, View } from 'react-native';
 import { longDate, resolveTimeZone } from '@/core/dates';
 import { href } from '@/core/href';
 import { discardPhotos } from '@/core/photos/photoCache';
@@ -20,7 +20,6 @@ import { useFoodSettings } from '@/modules/food/hooks/useFoodSettings';
 import { CAMERA_DENIED_HELP, CAMERA_DENIED_TITLE, PICK_FAILED } from '@/modules/food/messages';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
-import { LinkButton } from '@/ui/LinkButton';
 import { List } from '@/ui/List';
 import { Screen } from '@/ui/Screen';
 import { SectionHeader } from '@/ui/SectionHeader';
@@ -125,9 +124,15 @@ export function FoodHome() {
             Food
           </Text>
         </View>
-        <View>
-          <LinkButton title="Targets" onPress={targets} />
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Targets"
+          onPress={targets}
+          style={({ pressed }) => [styles.targets, pressed && styles.pressed]}
+        >
+          <Ionicons name="locate-outline" size={22} color={colors.tint} />
+          <Text tone="accent">Targets</Text>
+        </Pressable>
       </View>
 
       {day ? <DayHero meals={day.meals} settings={settings} onSetTarget={targets} /> : null}
@@ -177,6 +182,8 @@ export function FoodHome() {
 
 const useStyles = createStyles(({ colors }) => ({
   header: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end' },
+  targets: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs },
+  pressed: { opacity: 0.6 },
   section: { gap: theme.spacing.sm },
   skeleton: { borderRadius: theme.radius.md, backgroundColor: colors.fill },
   skeletonFigure: { height: 64, width: '60%' },
