@@ -3,11 +3,11 @@ import { useAuth } from '@/core/auth/AuthProvider';
 import { supabase } from '@/core/supabase/client';
 import { xpKeys } from '@/core/xp/events';
 
-/** The XP that counts now. `xp` is undefined until it has loaded. */
-export function useXpTotal(): { xp: number | undefined; isError: boolean } {
+/** The query behind `useXpTotal`, for a module's load state. */
+export function useXpTotalQuery() {
   const { session } = useAuth();
   const userId = session?.user.id;
-  const { data, isError } = useQuery({
+  return useQuery({
     queryKey: xpKeys.total(userId),
     enabled: !!userId,
     queryFn: async (): Promise<number> => {
@@ -17,5 +17,10 @@ export function useXpTotal(): { xp: number | undefined; isError: boolean } {
       return (data as { total: number } | null)?.total ?? 0;
     },
   });
+}
+
+/** The XP that counts now. `xp` is undefined until it has loaded. */
+export function useXpTotal(): { xp: number | undefined; isError: boolean } {
+  const { data, isError } = useXpTotalQuery();
   return { xp: data, isError };
 }
