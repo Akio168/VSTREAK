@@ -175,6 +175,29 @@ test('asks before a new estimate replaces foods', async () => {
   expect(mockRequest).toHaveBeenCalledTimes(2);
 });
 
+test('asks before replacing typed foods also before the first estimate', async () => {
+  mockSettings.mockReturnValue(settings(null));
+  await render(<AddMeal />);
+  await addPhotos('a');
+  await press('Enter it myself');
+  await type('Name', 'Soup');
+  await press('Estimate');
+  expect(alert.mock.calls[0][0]).toBe('Replace these foods?');
+  expect(screen.queryByText('Photos are sent to DeepSeek')).toBeNull();
+  // Cancel does nothing by itself.
+  expect(buttons()[0]).toEqual({ text: 'Cancel', style: 'cancel' });
+  expect(screen.getByLabelText('Name').props.value).toBe('Soup');
+  await pressAlert('Replace');
+  expect(screen.getByText('Photos are sent to DeepSeek')).toBeTruthy();
+  expect(mockRequest).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Enter it myself' }).at(-1)!);
+  expect(screen.getByLabelText('Name').props.value).toBe('Soup');
+  await press('Estimate');
+  await pressAlert('Replace');
+  await press('Agree and estimate');
+  expect(mockRequest).toHaveBeenCalledTimes(1);
+});
+
 test('does not ask when the only food is still empty', async () => {
   await render(<AddMeal />);
   await addPhotos('a');

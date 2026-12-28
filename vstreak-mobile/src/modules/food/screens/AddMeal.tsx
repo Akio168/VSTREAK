@@ -111,20 +111,22 @@ export function AddMeal() {
     AccessibilityInfo.announceForAccessibility(`Estimate ready. ${count} ${count === 1 ? 'food' : 'foods'}.`);
   };
 
-  const askToEstimate = () => {
+  const sendOrAskConsent = () => {
     // Nothing is sent before it is known whether the user has agreed to it.
     if (!settings.data) return;
-    if (!settings.data.photoConsentAt) {
-      setAskingConsent(true);
-      return;
-    }
+    if (!settings.data.photoConsentAt) setAskingConsent(true);
+    else void send();
+  };
+
+  const askToEstimate = () => {
     if (form.filled.length === 0) {
-      void send();
+      sendOrAskConsent();
       return;
     }
+    // Asked before the notice: an alert shown while a sheet is closing may not appear.
     Alert.alert('Replace these foods?', 'The new estimate replaces the foods in this meal, with your changes.', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Replace', style: 'destructive', onPress: () => void send() },
+      { text: 'Replace', style: 'destructive', onPress: sendOrAskConsent },
     ]);
   };
 
