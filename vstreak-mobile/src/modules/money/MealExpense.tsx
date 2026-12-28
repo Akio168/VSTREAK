@@ -1,0 +1,36 @@
+import type { MealExpenseSource, MealExpenseValue } from '@/core/money/mealExpense';
+import { useCurrency } from '@/core/money/useCurrency';
+import { useProfile } from '@/core/profile/profile';
+import { useEntries } from '@/modules/money/hooks/useEntries';
+import { useMoneyActions } from '@/modules/money/hooks/useMoneyActions';
+import { useMoneyLoad } from '@/modules/money/hooks/useMoneyLoad';
+
+const NOT_LOADED = { ok: false, message: 'The price is still loading. Try again in a moment.' } as const;
+
+/** The price of a meal: the expense that has the meal's id as its own. */
+export const MoneyMealExpense: MealExpenseSource = ({ mealId, children }) => {
+  const { data: profile } = useProfile();
+  const { data: entries } = useEntries();
+  const load = useMoneyLoad();
+  const setting = useCurrency();
+  const { addEntry, editEntry, deleteEntry } = useMoneyActions();
+  const found = entries?.find((e) => e.id === mealId);
+
+  // A new expense needs the profile for its currency. Only a saved meal can already have one.
+  const known = !!profile && (mealId === null || !!entries);
+  const price = found ? { amountMinor: found.amountMinor, currency: found.currency } : known ? null : undefined;
+
+  const save: MealExpenseValue['save'] = (meal, amountMinor) => {
+    const existing = entries?.find((e) => e.id === meal.id);
+    // Without the list it cannot be told whether a saved meal has an expense already.
+    if (mealId !== null && !entries) return NOT_LOADED;
+    if (existing) return amountMinor === null ? deleteEntry(existing) : editEntry(existing, { amountMinor });
+    if (amountMinor === null) return { ok: true };
+    const { id, title, localDate } = meal;
+    return addEntry({ id, kind: 'expense', amountMinor, category: 'food', title, localDate }, 'meal');
+  };
+
+  return (
+    <>{children({ price, failed: price === undefined && load.failed, currency: found?.currency ?? setting, save })}</>
+  );
+};

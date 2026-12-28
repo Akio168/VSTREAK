@@ -18,7 +18,7 @@ import {
   type EntryInput,
 } from '@/modules/money/api';
 import { moneyKeys } from '@/modules/money/keys';
-import type { Budget, Entry } from '@/modules/money/types';
+import type { Budget, Entry, EntrySource } from '@/modules/money/types';
 
 const SIGNED_OUT = { ok: false, message: 'You are signed out. Sign in again to save.' } as const;
 const NO_PROFILE = { ok: false, message: 'Your settings are still loading. Try again in a moment.' } as const;
@@ -36,12 +36,12 @@ export function useMoneyActions(options?: ClockOptions) {
   const clock = options?.now ?? (() => new Date());
 
   return useMemo(() => {
-    const context = (uid: string): ActionContext => ({
+    const context = (uid: string, source: EntrySource = 'manual'): ActionContext => ({
       userId: uid,
       now: clock(),
       timeZone: resolveTimeZone(profile?.timezone),
       currency: profile?.currency ?? DEFAULT_CURRENCY,
-      source: 'manual',
+      source,
       newId,
     });
 
@@ -66,11 +66,11 @@ export function useMoneyActions(options?: ClockOptions) {
       return result;
     };
 
-    const addEntry = (input: EntryInput): ActionResult<Entry> => {
+    const addEntry = (input: EntryInput, source?: EntrySource): ActionResult<Entry> => {
       if (!userId) return SIGNED_OUT;
       // The entry keeps its currency for good, so it is not guessed.
       if (!profile) return NO_PROFILE;
-      return commit(logEntry(input, context(userId)), moneyKeys.entries(userId), (list: Entry[], added) => [
+      return commit(logEntry(input, context(userId, source)), moneyKeys.entries(userId), (list: Entry[], added) => [
         ...without(list, added.id),
         added,
       ]);

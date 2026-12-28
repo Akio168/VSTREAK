@@ -1,4 +1,5 @@
 import type { ModuleManifest } from '@/core/modules/registry';
+import { MoneyMealExpense } from '@/modules/money/MealExpense';
 import { icons } from '@/ui/Icon';
 
 export const moneyManifest: ModuleManifest = {
@@ -8,4 +9,5 @@ export const moneyManifest: ModuleManifest = {
   symbol: icons.money.symbol,
   route: 'money',
   tabOrder: 30,
+  MealExpense: MoneyMealExpense,
 };

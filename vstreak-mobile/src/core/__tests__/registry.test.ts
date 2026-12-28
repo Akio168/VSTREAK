@@ -79,3 +79,12 @@ test('rejects a second supplier of burned calories', () => {
     'Two modules supply BurnedToday',
   );
 });
+
+test('hands out the module that keeps the price of meals, and refuses a second', () => {
+  const MealExpense = () => null;
+  expect(createRegistry([base({ id: 'a', route: 'a' }), base({ id: 'b', route: 'b', MealExpense })]).mealExpense()).toBe(MealExpense);
+  expect(createRegistry([base({})]).mealExpense()).toBeUndefined();
+  expect(() => createRegistry([base({ id: 'a', route: 'a', MealExpense }), base({ id: 'b', route: 'b', MealExpense })])).toThrow(
+    'Two modules supply MealExpense',
+  );
+});
