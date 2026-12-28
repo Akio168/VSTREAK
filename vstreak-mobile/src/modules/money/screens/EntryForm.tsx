@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, TextInput, View } from 'react-native';
+import { dayLabel, fullDate } from '@/core/dates';
 import { amountText, formatMoney, readAmount } from '@/core/money/amount';
 import { useCurrency } from '@/core/money/useCurrency';
 import { useToday } from '@/core/useToday';
@@ -8,10 +9,10 @@ import { firstLoadedDay, type EntryChanges } from '@/modules/money/api';
 import { CATEGORIES, categoryOf, hasCategory } from '@/modules/money/categories';
 import { AmountInput } from '@/modules/money/components/AmountInput';
 import { CategoryPicker } from '@/modules/money/components/CategoryPicker';
-import { DateRow } from '@/modules/money/components/DateRow';
+import { DateRow } from '@/ui/DateRow';
 import { entryName } from '@/modules/money/components/EntryRow';
-import { LoadState } from '@/modules/money/components/LoadState';
-import { useLeaveForm } from '@/modules/money/components/useLeaveForm';
+import { LoadState } from '@/ui/LoadState';
+import { useLeaveForm } from '@/ui/useLeaveForm';
 import { useEntries } from '@/modules/money/hooks/useEntries';
 import { useMoneyActions } from '@/modules/money/hooks/useMoneyActions';
 import { useMoneyLoad } from '@/modules/money/hooks/useMoneyLoad';
@@ -166,7 +167,16 @@ function Form({ before }: { before?: Entry }) {
           autoCapitalize="sentences"
           style={styles.title}
         />
-        {date && today ? <DateRow value={date} first={firstLoadedDay(today)} today={today} onChange={setPicked} /> : null}
+        {date && today ? (
+          <DateRow
+            label="Date"
+            value={date}
+            shown={date === today || dayLabel(date, today) === 'Yesterday' ? dayLabel(date, today) : fullDate(date)}
+            min={firstLoadedDay(today)}
+            max={today}
+            onChange={setPicked}
+          />
+        ) : null}
       </List>
       {before?.source === 'meal' ? (
         <Text variant="footnote" tone="muted">
