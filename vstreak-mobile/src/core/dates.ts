@@ -96,6 +96,12 @@ export function dayLabel(localDate: string, today: string): string {
   return y === ty ? date : `${date} ${y}`;
 }
 
+/** "1 January 2026". */
+export function fullDate(localDate: string): string {
+  const [y, m, d] = parse(localDate);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 /** "Friday 25 December". */
 export function longDate(localDate: string): string {
   const [y, m, d] = parse(localDate);

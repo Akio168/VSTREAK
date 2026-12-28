@@ -1,4 +1,4 @@
-import { addDays, addMonths, dayLabel, isValidTimeZone, localDateString, longDate, monthOf, monthRange, resolveTimeZone, weekRange } from '@/core/dates';
+import { addDays, addMonths, dayLabel, fullDate, isValidTimeZone, localDateString, longDate, monthOf, monthRange, resolveTimeZone, weekRange } from '@/core/dates';
 
 describe('localDateString', () => {
   const instant = new Date('2026-01-01T02:00:00Z');
@@ -85,6 +85,10 @@ test.each([
   ['2027-01-03', 'Sunday 3 January'],
 ])('longDate(%s) is %s', (date, text) => {
   expect(longDate(date)).toBe(text);
+});
+
+test('fullDate names the day, month and year', () => {
+  expect(fullDate('2026-01-01')).toBe('1 January 2026');
 });
 
 describe('months', () => {
