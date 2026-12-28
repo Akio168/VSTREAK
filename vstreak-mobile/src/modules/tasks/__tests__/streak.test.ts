@@ -41,7 +41,7 @@ test('none is as good as no row', () => {
   expect(streak(['2026-12-27'], [], days)).toBe(1);
 });
 
-test.each(['moved', 'skipped'] as const)('a day whose task was %s afterwards neither adds nor breaks', (status) => {
+test.each(['moved', 'skipped'] as const)('a day that had not ended the streak when its task was %s neither adds nor breaks', (status) => {
   const moved = task('b', { localDate: '2026-12-29' });
   const days = [day('b', '2026-12-26', status)];
   expect(streak(['2026-12-25', '2026-12-27'], [moved], days)).toBe(2);
@@ -53,6 +53,18 @@ test('a dropped day is neutral whatever else happened on it, and also when the t
   expect(streak(won, [daily], [day('a', '2026-12-26', 'done', true)])).toBe(2);
   expect(streak(won, [daily], [day('deleted', '2026-12-26', 'none', true)])).toBe(2);
   expect(streak(['2026-12-25', '2026-12-27'], [daily], [day('deleted', '2026-12-26', 'none', true)])).toBe(2);
+});
+
+test('a missed day ends it whatever happened to the task afterwards', () => {
+  const won = ['2026-12-25', '2026-12-26', '2026-12-27'];
+  for (const status of ['moved', 'skipped', 'none', 'done'] as const) {
+    expect(streak(won, [daily], [day('a', '2026-12-26', status, true, true)])).toBe(1);
+    expect(streak(won, [], [day('deleted', '2026-12-26', status, true, true)])).toBe(1);
+  }
+});
+
+test('a done task that was deleted still says that its day was not won', () => {
+  expect(streak(['2026-12-25', '2026-12-27'], [], [day('deleted', '2026-12-26', 'done')])).toBe(1);
 });
 
 test('a won day stays won when a task is added to it later', () => {

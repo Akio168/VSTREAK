@@ -9,7 +9,7 @@ import { dayWrite, taskWrite } from '@/modules/tasks/mappers';
 import { missedDates, missedTasks } from '@/modules/tasks/missed';
 import { byTime, isDayFinished, occurrencesOn, occursOn, statusLookup } from '@/modules/tasks/occurrences';
 import { applyChange, type Change, type TaskState } from '@/modules/tasks/state';
-import { droppedDays, streakOf } from '@/modules/tasks/streak';
+import { dayResults, droppedDays, streakOf } from '@/modules/tasks/streak';
 import type { DayStatus, Missed, Occurrence, Task, TaskDay } from '@/modules/tasks/types';
 
 export type { Change, TaskState } from '@/modules/tasks/state';
@@ -93,14 +93,18 @@ function problemOf(task: Task, set: TaskChanges, ctx: ActionContext): string | n
 const rowOf = (state: TaskState, taskId: string, localDate: string) =>
   state.days.find((d) => d.taskId === taskId && d.localDate === localDate);
 
-/** The new row of a day, without a done time. A day that was dropped before stays dropped. */
-const dayRow = (state: TaskState, taskId: string, localDate: string, status: DayStatus, dropped = false): TaskDay => ({
-  taskId,
-  localDate,
-  status,
-  doneAt: null,
-  dropped: dropped || (rowOf(state, taskId, localDate)?.dropped ?? false),
-});
+/** The new row of a day, without a done time. What was dropped or missed before stays so. */
+function dayRow(state: TaskState, taskId: string, localDate: string, status: DayStatus): TaskDay {
+  const before = rowOf(state, taskId, localDate);
+  return { taskId, localDate, status, doneAt: null, dropped: before?.dropped ?? false, missed: before?.missed ?? false };
+}
+
+/** The row of a day that an unfinished task leaves. If the day has already ended the streak, that is not repaired. */
+function droppedRow(state: TaskState, taskId: string, localDate: string, status: DayStatus, today: string): TaskDay {
+  const row = dayRow(state, taskId, localDate, status);
+  const missed = row.missed || (localDate < today && dayResults(state)(localDate) === 'broken');
+  return { ...row, dropped: true, missed };
+}
 
 /**
  * The writes of a change, in the order they must arrive, and the writes that put things back. XP events have no
@@ -193,18 +197,23 @@ function leaveDays(
   const due = (task.repeatDays === null ? [task.localDate] : [today]).filter(
     (date) => date <= today && occursOn(task, date) && statusOf(task.id, date) === null && !stays(date),
   );
-  return [...open, ...due].filter(cut).map((date) => dayRow(state, task.id, date, 'none', date <= today && !stays(date)));
+  return [...open, ...due]
+    .filter(cut)
+    .map((date) =>
+      date <= today && !stays(date) ? droppedRow(state, task.id, date, 'none', today) : dayRow(state, task.id, date, 'none'),
+    );
 }
 
 /** A single task gets another day. A missed one leaves the record `moved` on its old day. */
 function moveSingle(state: TaskState, before: Task, after: Task, ctx: ActionContext): ActionResult<Change> {
   if (after.localDate === before.localDate) return commit(state, { tasks: [after] }, ctx);
+  const today = todayOf(ctx);
   const status = statusLookup(state.days)(before.id, before.localDate);
   if (status === 'done') return refused(UNTICK_FIRST);
-  const missed = before.localDate < todayOf(ctx) && (status === null || status === 'open');
+  const missed = before.localDate < today && (status === null || status === 'open');
   const days = missed
-    ? [dayRow(state, before.id, before.localDate, 'moved', true)]
-    : leaveDays(state, before, todayOf(ctx));
+    ? [droppedRow(state, before.id, before.localDate, 'moved', today)]
+    : leaveDays(state, before, today);
   return commit(state, { tasks: [after], days }, ctx);
 }
 
@@ -303,8 +312,8 @@ export function moveTask(
   // The row of Missed stands for its latest day, and with it the older ones.
   const older = localDate === missed[0] ? missed.slice(1) : [];
   const days: TaskDay[] = [
-    ...older.map((date) => dayRow(state, taskId, date, 'skipped', true)).reverse(),
-    dayRow(state, taskId, localDate, 'moved', true),
+    ...older.map((date) => droppedRow(state, taskId, date, 'skipped', today)).reverse(),
+    droppedRow(state, taskId, localDate, 'moved', today),
   ];
   return commit(state, { tasks: [copy], days }, ctx);
 }
@@ -312,7 +321,7 @@ export function moveTask(
 /** The rows that clear a task from Missed. */
 const skipMissed = (state: TaskState, task: Task, today: string): TaskDay[] =>
   missedDates(task, statusLookup(state.days), today)
-    .map((localDate) => dayRow(state, task.id, localDate, 'skipped', true))
+    .map((localDate) => droppedRow(state, task.id, localDate, 'skipped', today))
     .reverse();
 
 export function skipTask(state: TaskState, taskId: string, ctx: ActionContext): ActionResult<Change> {

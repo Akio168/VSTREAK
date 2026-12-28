@@ -39,7 +39,7 @@ beforeEach(() => {
   calls.length = 0;
   answers = {
     tasks: () => ({ data: [row], error: null }),
-    task_days: () => ({ data: [{ task_id: 'a', local_date: '2026-12-27', status: 'done', done_at: '2026-12-27T01:00:00+00:00', dropped: false }], error: null }),
+    task_days: () => ({ data: [{ task_id: 'a', local_date: '2026-12-27', status: 'done', done_at: '2026-12-27T01:00:00+00:00', dropped: false, missed: false }], error: null }),
     xp_events: () => ({ data: [{ local_date: '2026-12-27' }], error: null }),
     xp_totals: () => ({ data: { total: 120 }, error: null }),
   };

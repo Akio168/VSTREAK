@@ -37,13 +37,16 @@ create table public.task_days (
   -- The task was moved away, skipped or deleted while it was unfinished. It outlives a later tick,
   -- so it is not a status.
   dropped boolean not null default false,
+  -- It was dropped too late: the day had already ended the streak, and still does.
+  missed boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (task_id, local_date),
   -- With the user id, so that a row cannot point at another user's task.
   foreign key (task_id, user_id) references public.tasks (id, user_id) on delete cascade,
   check ((status = 'done') = (done_at is not null)),
-  check (dropped or status not in ('moved', 'skipped'))
+  check (dropped or status not in ('moved', 'skipped')),
+  check (dropped or not missed)
 );
 
 create index task_days_user_date_idx on public.task_days (user_id, local_date);

@@ -21,9 +21,17 @@ export type Task = {
 
 /**
  * What happened to a task on one day. `doneAt` is set exactly when it is done. `dropped` says that the task was moved
- * away, skipped or deleted while it was unfinished. It stays whatever happens next, and only an undo takes it back.
+ * away, skipped or deleted while it was unfinished. `missed` says that this came too late, on a day that had already
+ * ended the streak. Both stay whatever happens next, and only an undo takes them back.
  */
-export type TaskDay = { taskId: string; localDate: string; status: DayStatus; doneAt: string | null; dropped: boolean };
+export type TaskDay = {
+  taskId: string;
+  localDate: string;
+  status: DayStatus;
+  doneAt: string | null;
+  dropped: boolean;
+  missed: boolean;
+};
 
 export type Occurrence = { task: Task; localDate: string; status: DayStatus | null };
 
