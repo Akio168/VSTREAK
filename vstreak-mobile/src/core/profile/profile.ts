@@ -12,6 +12,8 @@ export type Profile = {
   gender: 'male' | 'female' | 'other' | null;
   height_cm: number | null;
   weight_unit: 'kg' | 'lb';
+  /** ISO 4217 code. Missing from a profile cached before the column existed; read it with `useCurrency`. */
+  currency: string;
 };
 
 /** New profiles start as UTC. Replace that with the phone's zone once. */

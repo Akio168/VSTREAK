@@ -6,7 +6,7 @@ import { profileKey } from '@/core/profile/keys';
 import type { Profile } from '@/core/profile/profile';
 
 export type ProfileChanges = Partial<
-  Pick<Profile, 'display_name' | 'date_of_birth' | 'gender' | 'height_cm' | 'weight_unit'>
+  Pick<Profile, 'display_name' | 'date_of_birth' | 'gender' | 'height_cm' | 'weight_unit' | 'currency'>
 >;
 
 /**
