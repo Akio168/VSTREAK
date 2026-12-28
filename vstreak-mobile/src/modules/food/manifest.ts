@@ -4,7 +4,7 @@ import { FoodWidget } from '@/modules/food/widgets/FoodWidget';
 export const foodManifest: ModuleManifest = {
   id: 'food',
   title: 'Food',
-  icon: 'restaurant-outline',
+  icon: 'camera-outline',
   route: 'food',
   tabOrder: 20,
   // Between the gym's week and its numbers.

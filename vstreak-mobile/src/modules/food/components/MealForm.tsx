@@ -3,7 +3,7 @@ import { AccessibilityInfo, Pressable, View } from 'react-native';
 import { newId } from '@/core/offline/ids';
 import { isBlank, ItemFields } from '@/modules/food/components/ItemFields';
 import { TotalCard } from '@/modules/food/components/TotalCard';
-import { emptyDraft, MAX_ITEMS, readDrafts, type ItemDraft } from '@/modules/food/draft';
+import { editDraft, emptyDraft, MAX_ITEMS, readDrafts, scaleDraft, type ItemDraft, type Portion } from '@/modules/food/draft';
 import type { FoodItem } from '@/modules/food/types';
 import { List } from '@/ui/List';
 import { SectionHeader } from '@/ui/SectionHeader';
@@ -56,8 +56,12 @@ export function useMealForm(initial: () => ItemDraft[]) {
       if (id === spare.id && drafts.length === 0) setOpen((ids) => new Set([...ids, id]));
       setDrafts((list) => {
         const all = list.length === 0 && id === spare.id ? [spare] : list;
-        return all.map((draft) => (draft.id === id ? { ...draft, ...changes } : draft));
+        return all.map((draft) => (draft.id === id ? editDraft(draft, changes) : draft));
       });
+      setProblem((current) => (current?.id === id ? null : current));
+    },
+    scale(id: string, times: Portion) {
+      setDrafts((list) => list.map((draft) => (draft.id === id ? scaleDraft(draft, times) : draft)));
       setProblem((current) => (current?.id === id ? null : current));
     },
     add() {
@@ -87,12 +91,30 @@ export function useMealForm(initial: () => ItemDraft[]) {
 
 export type MealFormState = ReturnType<typeof useMealForm>;
 
+const shownDrafts = (form: MealFormState) => (form.drafts.length > 0 ? form.drafts : [form.spare]);
+
+/** The foods that can be counted as the fields stand. */
+export const formItems = (form: MealFormState): FoodItem[] =>
+  shownDrafts(form).flatMap((draft) => {
+    const item = preview(draft);
+    return item ? [item] : [];
+  });
+
+type Props = {
+  form: MealFormState;
+  hint?: string;
+  /** False when the screen shows the total elsewhere, or not at all. */
+  total?: boolean;
+  /** Offers the portion buttons on estimated foods. */
+  portions?: boolean;
+};
+
 /** The foods and their total. */
-export function MealForm({ form, hint }: { form: MealFormState; hint?: string }) {
+export function MealForm({ form, hint, total = true, portions = false }: Props) {
   const styles = useStyles();
-  const shown = form.drafts.length > 0 ? form.drafts : [form.spare];
+  const shown = shownDrafts(form);
   const rows = shown.map((draft) => ({ draft, item: preview(draft) }));
-  const counted = rows.flatMap(({ item }) => (item ? [item] : []));
+  const counted = total ? formItems(form) : [];
 
   return (
     <>
@@ -115,6 +137,7 @@ export function MealForm({ form, hint }: { form: MealFormState; hint?: string })
               onToggle={() => form.toggle(draft.id)}
               onChange={(changes) => form.change(draft.id, changes)}
               onRemove={() => form.remove(draft.id)}
+              onPortion={portions && draft.original?.isEstimate ? (times) => form.scale(draft.id, times) : undefined}
             />
           ))}
           {shown.length < MAX_ITEMS ? (

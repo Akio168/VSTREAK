@@ -8,6 +8,8 @@ import { requestEstimate, type EstimateResult } from '@/modules/food/estimate';
  */
 export function useEstimate() {
   const [running, setRunning] = useState(false);
+  // True once the photos are read and the request is out.
+  const [sent, setSent] = useState(false);
   // Only the answer to the latest call is passed on.
   const latest = useRef(0);
 
@@ -21,10 +23,12 @@ export function useEstimate() {
   const estimate = useCallback(async (photos: PreparedPhoto[], note: string): Promise<EstimateResult | null> => {
     const mine = (latest.current += 1);
     setRunning(true);
+    setSent(false);
     let result: EstimateResult;
     try {
       const data = await Promise.all(photos.map(readBase64));
       if (mine !== latest.current) return null;
+      setSent(true);
       result = await requestEstimate(data, note);
     } catch {
       // `requestEstimate` never throws, so a photo could not be read.
@@ -40,5 +44,5 @@ export function useEstimate() {
     setRunning(false);
   }, []);
 
-  return useMemo(() => ({ running, estimate, cancel }), [running, estimate, cancel]);
+  return useMemo(() => ({ running, sent, estimate, cancel }), [running, sent, estimate, cancel]);
 }

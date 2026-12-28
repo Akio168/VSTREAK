@@ -39,6 +39,8 @@ export type Palette = {
   tintFill: string;
   onTint: string;
   danger: string;
+  /** The protein of food: its bar and its dot. */
+  protein: string;
   /** Backdrop and text of exercise demos. The same in both appearances, because the images have this backdrop. */
   demoBackground: string;
   demoText: string;
@@ -61,6 +63,7 @@ export const palettes: Record<Scheme, Palette> = {
     tintFill: '#7450F5',
     onTint: '#FFFFFF',
     danger: '#FF6961',
+    protein: '#40D6B8',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#6C6C74', '#96605D', '#BF4A42', '#E8463B', '#FF7A6B'],
@@ -78,6 +81,7 @@ export const palettes: Record<Scheme, Palette> = {
     tintFill: '#6344E0',
     onTint: '#FFFFFF',
     danger: '#C4000F',
+    protein: '#007A66',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#E5E5EA', '#FFD2CE', '#FF968E', '#F2483D', '#B80F12'],

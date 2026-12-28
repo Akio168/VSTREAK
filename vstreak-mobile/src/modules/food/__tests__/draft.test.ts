@@ -1,4 +1,4 @@
-import { draftOf, emptyDraft, readDrafts, type ItemDraft } from '@/modules/food/draft';
+import { amount, draftOf, editDraft, emptyDraft, portionOf, readDrafts, scaleDraft, type ItemDraft } from '@/modules/food/draft';
 import type { FoodItem } from '@/modules/food/types';
 
 const estimate: FoodItem = {
@@ -85,4 +85,41 @@ test('an empty list is refused', () => {
 test('more than 30 foods are refused', () => {
   const drafts = Array.from({ length: 31 }, (_, i) => typed({ id: `i${i}` }));
   expect(readDrafts(drafts)).toEqual({ ok: false, id: null, message: 'A meal can have at most 30 foods.' });
+});
+
+describe('portion', () => {
+  const estimate = draftOf({ id: 'a', name: 'Rice', portion: '1 cup', kcal: 341, proteinG: 7, carbsG: null, fatG: 11, isEstimate: true });
+  const read = (draft: ItemDraft) => {
+    const result = readDrafts([draft]);
+    if (!result.ok) throw new Error(result.message);
+    return result.items[0];
+  };
+
+  test('scales calories and macros together, leaving unknown ones empty, and stays an estimate', () => {
+    const scaled = scaleDraft(estimate, 1.5);
+    expect(scaled).toMatchObject({ portion: '1½ × 1 cup', kcal: '512', proteinG: '11', carbsG: '', fatG: '17' });
+    expect(portionOf(scaled)).toBe(1.5);
+    expect(read(scaled).isEstimate).toBe(true);
+  });
+
+  test('always scales from the same base, so going back loses nothing', () => {
+    const back = scaleDraft(scaleDraft(scaleDraft(estimate, 0.5), 2), 1);
+    expect(back).toMatchObject({ portion: '1 cup', kcal: '341', proteinG: '7', fatG: '11' });
+  });
+
+  test('typed numbers become the new base and are no longer an estimate', () => {
+    const typed = editDraft(scaleDraft(estimate, 2), { kcal: '500' });
+    expect(portionOf(typed)).toBe(1);
+    expect(read(typed).isEstimate).toBe(false);
+    expect(scaleDraft(typed, 2).kcal).toBe('1000');
+    expect(read(scaleDraft(typed, 2)).isEstimate).toBe(false);
+  });
+
+  test('a typed portion is not overwritten, and a long one is cut to the limit', () => {
+    const typed = editDraft(scaleDraft(estimate, 2), { portion: 'a big bowl' });
+    expect(scaleDraft(typed, 0.5)).toMatchObject({ portion: 'a big bowl', kcal: '171' });
+    expect(read(typed).isEstimate).toBe(true);
+    const long = scaleDraft({ ...estimate, portion: 'x'.repeat(80) }, 2);
+    expect(long.portion).toHaveLength(80);
+  });
 });

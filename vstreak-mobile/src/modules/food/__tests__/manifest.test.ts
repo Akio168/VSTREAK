@@ -6,7 +6,7 @@ import { registry } from '@/modules';
 jest.mock('@/core/supabase/client', () => ({ supabase: { from: jest.fn() } }));
 
 test('the food module has its identity and one widget', () => {
-  expect(foodManifest).toMatchObject({ id: 'food', title: 'Food', route: 'food', icon: 'restaurant-outline', tabOrder: 20 });
+  expect(foodManifest).toMatchObject({ id: 'food', title: 'Food', route: 'food', icon: 'camera-outline', tabOrder: 20 });
   expect(foodManifest.widgets).toEqual([{ id: 'food-today', order: 15, title: 'Food today', Component: FoodWidget }]);
 });
 

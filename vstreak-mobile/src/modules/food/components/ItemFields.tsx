@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { EstimatedLabel } from '@/modules/food/components/EstimatedLabel';
 import { macroLine, spokenMacros } from '@/modules/food/describe';
-import type { ItemDraft } from '@/modules/food/draft';
+import { PORTION_LABEL, portionOf, PORTIONS, type ItemDraft, type Portion } from '@/modules/food/draft';
 import type { FoodItem } from '@/modules/food/types';
 import { grouped } from '@/ui/format';
 import { Chevron } from '@/ui/List';
@@ -78,10 +78,44 @@ type Props = {
   onToggle: () => void;
   onChange: (changes: Partial<ItemDraft>) => void;
   onRemove: () => void;
+  /** Given for a food whose portion can be chosen as a multiple of the estimate. */
+  onPortion?: (times: Portion) => void;
 };
 
+function PortionPicker({ name, value, onChange }: { name: string; value: Portion; onChange: (times: Portion) => void }) {
+  const styles = useStyles();
+  const large = useLargeText();
+  return (
+    <View style={styles.portion}>
+      <Text variant="label">How much did you eat?</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel={`Portion of ${name}`} style={styles.times}>
+        {PORTIONS.map((times) => (
+          <Pressable
+            key={times}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: times === value }}
+            accessibilityLabel={`${PORTION_LABEL[times].replace('×', ' times')} the estimate`}
+            onPress={() => onChange(times)}
+            style={({ pressed }) => [
+              styles.time,
+              large && styles.timeLarge,
+              times === value && styles.timeOn,
+              pressed && styles.dim,
+            ]}
+          >
+            <Text variant="label">{PORTION_LABEL[times]}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text variant="footnote" tone="muted">
+        Changes calories, protein, carbs and fat together.
+      </Text>
+    </View>
+  );
+}
+
 /** One food in the form: a summary that opens to its six fields. */
-export function ItemFields({ draft, item, open, problem, onToggle, onChange, onRemove }: Props) {
+export function ItemFields({ draft, item, open, problem, onToggle, onChange, onRemove, onPortion }: Props) {
   const styles = useStyles();
   const large = useLargeText();
   const blank = isBlank(draft);
@@ -114,19 +148,39 @@ export function ItemFields({ draft, item, open, problem, onToggle, onChange, onR
         onPress={onToggle}
         style={({ pressed }) => [styles.head, pressed && styles.pressed]}
       >
-        <View style={styles.titles}>
-          <Text>{name}</Text>
-          {blank ? null : <Facts item={item} portion={draft.portion.trim()} />}
-          {!open && problem ? (
-            <Text variant="caption" tone="danger">
-              {problem}
-            </Text>
-          ) : null}
+        <View style={[styles.summary, large && styles.stacked]}>
+          <View style={!large && styles.titles}>
+            <Text variant="headline">{name}</Text>
+            {!blank && draft.portion.trim() ? (
+              <Text variant="footnote" tone="muted">
+                {draft.portion.trim()}
+              </Text>
+            ) : null}
+            {!blank && item ? (
+              <Text variant="footnote" tone="muted">
+                {macroLine(item)}
+              </Text>
+            ) : null}
+            {!open && problem ? (
+              <Text variant="caption" tone="danger">
+                {problem}
+              </Text>
+            ) : null}
+          </View>
+          {blank ? null : (
+            <View style={!large && styles.figure}>
+              <Text variant="headline" style={styles.numeric}>
+                {item ? `${grouped(item.kcal)} kcal` : '– kcal'}
+              </Text>
+              {item?.isEstimate ? <EstimatedLabel /> : null}
+            </View>
+          )}
         </View>
         <Chevron open={open} />
       </Pressable>
       {open ? (
         <View style={styles.fields}>
+          {onPortion ? <PortionPicker name={name} value={portionOf(draft)} onChange={onPortion} /> : null}
           <TextField
             label="Name"
             value={draft.name}
@@ -176,6 +230,16 @@ const useStyles = createStyles(({ colors }) => ({
   },
   pressed: { backgroundColor: colors.fill },
   titles: { flex: 1 },
+  summary: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
+  stacked: { flexDirection: 'column', alignItems: 'stretch', gap: theme.spacing.xs },
+  figure: { alignItems: 'flex-end' },
+  numeric: { fontVariant: ['tabular-nums'] },
+  portion: { gap: theme.spacing.sm },
+  times: { flexDirection: 'row', flexWrap: 'wrap', padding: 2, borderRadius: 10, backgroundColor: colors.fill },
+  time: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.sm },
+  timeLarge: { flexBasis: '50%' },
+  timeOn: { backgroundColor: colors.card },
+  dim: { opacity: 0.6 },
   fields: { paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.sm, gap: theme.spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: theme.spacing.sm },
   half: { width: '48%' },
