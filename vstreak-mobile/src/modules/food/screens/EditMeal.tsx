@@ -1,14 +1,18 @@
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
+import { MealExpenseValueOf, type MealExpenseValue } from '@/core/money/mealExpense';
 import { MealGate } from '@/modules/food/components/MealGate';
 import { FormProblem, MealForm, useMealForm } from '@/modules/food/components/MealForm';
 import { SavedPhotos } from '@/modules/food/components/PhotoStrip';
+import { PriceField, PriceProblem, usePriceField } from '@/modules/food/components/PriceField';
+import { mealName } from '@/modules/food/describe';
 import { draftOf, MAX_NOTE, type ItemDraft } from '@/modules/food/draft';
 import { useMealActions } from '@/modules/food/hooks/useMealActions';
 import type { Meal } from '@/modules/food/types';
 import { Button } from '@/ui/Button';
 import { Screen } from '@/ui/Screen';
+import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
 import { createStyles, theme } from '@/ui/theme';
 
@@ -17,11 +21,19 @@ const typed = (drafts: readonly ItemDraft[]) =>
 
 export function EditMeal() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  return <MealGate id={id}>{(meal) => <EditForm key={meal.id} meal={meal} />}</MealGate>;
+  return (
+    <MealGate id={id}>
+      {(meal) => (
+        <MealExpenseValueOf key={meal.id} mealId={meal.id}>
+          {(expense) => <EditForm meal={meal} expense={expense} />}
+        </MealExpenseValueOf>
+      )}
+    </MealGate>
+  );
 }
 
-/** The note and the foods of a saved meal. Its photos cannot be changed and there is no new estimate. */
-function EditForm({ meal }: { meal: Meal }) {
+/** The note, the foods and the price of a saved meal. Its photos cannot be changed and there is no new estimate. */
+function EditForm({ meal, expense }: { meal: Meal; expense: MealExpenseValue | undefined }) {
   const styles = useStyles();
   const router = useRouter();
   const { editMeal } = useMealActions();
@@ -29,10 +41,12 @@ function EditForm({ meal }: { meal: Meal }) {
   const [before] = useState(meal);
   const form = useMealForm(() => before.items.map(draftOf));
   const [note, setNote] = useState(before.note);
+  const price = usePriceField(expense);
+  const [refused, setRefused] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<'saved' | 'discarded' | null>(null);
   const saved = useRef(false);
 
-  const unsaved = note !== before.note || typed(form.drafts) !== typed(before.items.map(draftOf));
+  const unsaved = note !== before.note || typed(form.drafts) !== typed(before.items.map(draftOf)) || price.unsaved;
   const allowLeaving = usePreventRemove(unsaved && leaving === null, ({ repeat }) => {
     Alert.alert('Discard your changes?', 'They have not been saved.', [
       { text: 'Cancel', style: 'cancel' },
@@ -55,8 +69,20 @@ function EditForm({ meal }: { meal: Meal }) {
 
   const submit = () => {
     if (saved.current) return;
+    setRefused(null);
     const items = form.read();
-    if (!items) return;
+    // Both are read, so that both say what is wrong.
+    const priced = price.read();
+    if (!items || !priced.ok) return;
+    // The price goes first: if it is refused, the meal is not written and the form stays.
+    if (expense && priced.change !== undefined) {
+      const { id, localDate } = before;
+      const kept = expense.save({ id, localDate, title: mealName(items) }, priced.change);
+      if (!kept.ok) {
+        setRefused(kept.message);
+        return;
+      }
+    }
     saved.current = true;
     editMeal(before, { note, items });
     setLeaving('saved');
@@ -76,8 +102,15 @@ function EditForm({ meal }: { meal: Meal }) {
         autoCorrect
       />
       <MealForm form={form} />
+      {expense ? <PriceField field={price} /> : null}
       <View style={styles.actions}>
         <FormProblem form={form} />
+        <PriceProblem field={price} />
+        {refused ? (
+          <Text variant="footnote" tone="danger" accessibilityLiveRegion="polite">
+            {refused}
+          </Text>
+        ) : null}
         <Button title="Save" onPress={submit} />
       </View>
     </Screen>

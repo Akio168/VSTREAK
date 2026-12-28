@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Alert, Linking, Pressable, View } from 'react-native';
+import { MealExpenseValueOf, type MealExpenseValue } from '@/core/money/mealExpense';
 import { newId } from '@/core/offline/ids';
 import { useOnline } from '@/core/offline/useOnline';
 import { discardPhotos } from '@/core/photos/photoCache';
@@ -12,9 +13,11 @@ import { CaptureDock } from '@/modules/food/components/CaptureDock';
 import { ConsentNotice } from '@/modules/food/components/ConsentNotice';
 import { FormProblem, formItems, MealForm, useMealForm } from '@/modules/food/components/MealForm';
 import { CloseButton, PhotoHero } from '@/modules/food/components/PhotoHero';
+import { PriceField, PriceProblem, usePriceField } from '@/modules/food/components/PriceField';
 import { PhotoStrip } from '@/modules/food/components/PhotoStrip';
 import { TotalCard } from '@/modules/food/components/TotalCard';
 import { MAX_PHOTOS } from '@/modules/food/config';
+import { mealName } from '@/modules/food/describe';
 import { draftOf, MAX_NOTE } from '@/modules/food/draft';
 import type { EstimateFailure } from '@/modules/food/estimate';
 import { acceptHandOver, handedOver } from '@/modules/food/handoff';
@@ -47,6 +50,10 @@ const EDGES = ['top', 'right', 'bottom', 'left'] as const;
  * estimated, a photo without an estimate, or foods to check.
  */
 export function AddMeal() {
+  return <MealExpenseValueOf mealId={null}>{(expense) => <AddMealFlow expense={expense} />}</MealExpenseValueOf>;
+}
+
+function AddMealFlow({ expense }: { expense: MealExpenseValue | undefined }) {
   const styles = useStyles();
   const { colors } = useTheme();
   const router = useRouter();
@@ -58,6 +65,7 @@ export function AddMeal() {
   const { addMeal } = useMealActions();
   const { running, sent, estimate, cancel } = useEstimate();
   const form = useMealForm(() => []);
+  const price = usePriceField(expense);
 
   const [photos, setPhotos] = useState<PreparedPhoto[]>(handedOver);
   // A photo has just arrived and is estimated as soon as that is possible.
@@ -196,12 +204,20 @@ export function AddMeal() {
   const submit = async () => {
     if (save.current || picker.current) return;
     const items = form.read();
-    if (!items) return;
+    // Both are read, so that both say what is wrong.
+    const priced = price.read();
+    if (!items || !priced.ok) return;
     save.current = true;
     setSaving(true);
     setSaveError(null);
     const result = await addMeal({ note, items, photos: held.current }).catch(() => ({ ok: false as const, message: SAVE_FAILED }));
     if (result.ok) {
+      if (expense && priced.change !== undefined) {
+        const { id, localDate } = result.meal;
+        const kept = expense.save({ id, localDate, title: mealName(items) }, priced.change);
+        // The meal is saved, so the form must not be saved a second time.
+        if (!kept.ok) Alert.alert('Meal saved without its price', kept.message);
+      }
       setLeaving('saved');
       return;
     }
@@ -215,7 +231,7 @@ export function AddMeal() {
     AccessibilityInfo.announceForAccessibility(result.message);
   };
 
-  const unsaved = photos.length > 0 || note.trim() !== '' || form.filled.length > 0;
+  const unsaved = photos.length > 0 || note.trim() !== '' || form.filled.length > 0 || price.unsaved;
   const allowLeaving = usePreventRemove(unsaved && leaving === null, ({ repeat }) => {
     if (save.current) return;
     Alert.alert('Discard this meal?', 'It has not been saved.', [
@@ -370,6 +386,7 @@ export function AddMeal() {
         footer={
           <View style={styles.footer}>
             <FormProblem form={form} />
+            <PriceProblem field={price} />
             {saveError ? (
               <Text variant="footnote" tone="danger">
                 {saveError}
@@ -398,6 +415,7 @@ export function AddMeal() {
           portions
           hint={estimatedBefore ? 'Check these before you save. Tap one to change it.' : undefined}
         />
+        {expense ? <PriceField field={price} disabled={locked} /> : null}
         {refineOpen ? (
           <Card>
             <Text variant="headline" accessibilityRole="header">

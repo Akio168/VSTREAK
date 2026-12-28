@@ -1,6 +1,6 @@
 import { TextInput, View } from 'react-native';
 import { currencyOf } from '@/core/money/currencies';
-import { typedAmountProblem } from '@/modules/money/components/amountProblem';
+import { typedAmountProblem } from '@/core/money/amountProblem';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
 

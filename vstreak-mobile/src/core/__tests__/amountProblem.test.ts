@@ -1,4 +1,4 @@
-import { typedAmountProblem } from '@/modules/money/components/amountProblem';
+import { typedAmountProblem } from '@/core/money/amountProblem';
 
 test('names the problem with a typed amount for the currency', () => {
   expect(typedAmountProblem('', 'SGD')).toBeNull();

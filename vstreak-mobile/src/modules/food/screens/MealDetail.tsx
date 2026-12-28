@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { dayLabel, resolveTimeZone } from '@/core/dates';
 import { href } from '@/core/href';
+import { formatMoney } from '@/core/money/amount';
+import { MealExpenseValueOf, type MealExpenseValue } from '@/core/money/mealExpense';
 import { useProfile } from '@/core/profile/profile';
 import { useToday } from '@/core/useToday';
 import { FoodRow } from '@/modules/food/components/ItemFields';
@@ -24,10 +26,18 @@ export function MealDetail() {
   // Deleting takes the meal out of the list at once, while this screen is still closing.
   const [deleted, setDeleted] = useState(false);
   if (deleted) return null;
-  return <MealGate id={id}>{(meal) => <Detail meal={meal} onDeleted={() => setDeleted(true)} />}</MealGate>;
+  return (
+    <MealGate id={id}>
+      {(meal) => (
+        <MealExpenseValueOf mealId={meal.id}>
+          {(expense) => <Detail meal={meal} expense={expense} onDeleted={() => setDeleted(true)} />}
+        </MealExpenseValueOf>
+      )}
+    </MealGate>
+  );
 }
 
-function Detail({ meal, onDeleted }: { meal: Meal; onDeleted: () => void }) {
+function Detail({ meal, expense, onDeleted }: { meal: Meal; expense: MealExpenseValue | undefined; onDeleted: () => void }) {
   const styles = useStyles();
   const router = useRouter();
   const { data: profile } = useProfile();
@@ -44,11 +54,18 @@ function Detail({ meal, onDeleted }: { meal: Meal; onDeleted: () => void }) {
     router.back();
   };
 
-  const confirm = () =>
-    Alert.alert('Delete this meal?', meal.photos.length > 0 ? 'The meal and its photos are deleted.' : 'The meal is deleted.', [
+  const price = expense?.price;
+  const spent = price ? formatMoney(price.amountMinor, price.currency) : null;
+
+  const confirm = () => {
+    const gone = meal.photos.length > 0 ? 'The meal and its photos are deleted.' : 'The meal is deleted.';
+    // A price that is not known may still be there.
+    const stays = spent ? `The ${spent} expense stays in Money.` : expense && price === undefined ? 'Any expense for it stays in Money.' : '';
+    Alert.alert('Delete this meal?', stays ? `${gone} ${stays}` : gone, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: remove },
     ]);
+  };
 
   return (
     <Screen>
@@ -58,6 +75,19 @@ function Detail({ meal, onDeleted }: { meal: Meal; onDeleted: () => void }) {
         <Text variant="footnote" tone="muted">{`Note: ${meal.note}`}</Text>
       ) : null}
       <TotalCard title="Meal total" items={meal.items} />
+      {spent ? (
+        <List>
+          <View accessible style={styles.price}>
+            <View style={styles.what}>
+              <Text>Price</Text>
+              <Text variant="footnote" tone="muted">
+                In Money as a Food expense
+              </Text>
+            </View>
+            <Text>{spent}</Text>
+          </View>
+        </List>
+      ) : null}
       <View style={styles.section}>
         <SectionHeader title="Foods" />
         <List>
@@ -76,4 +106,14 @@ function Detail({ meal, onDeleted }: { meal: Meal; onDeleted: () => void }) {
 
 const useStyles = createStyles(() => ({
   section: { gap: theme.spacing.sm },
+  price: {
+    minHeight: 56,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+  },
+  what: { flexGrow: 1, flexShrink: 1 },
 }));

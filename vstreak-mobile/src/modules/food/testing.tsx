@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import { createAppQueryClient } from '@/core/offline/OfflineProvider';
+import { MealExpenseProvider, type MealExpenseSource, type MealExpenseValue } from '@/core/money/mealExpense';
 import type { FoodItem, Meal } from '@/modules/food/types';
 
 export const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -34,3 +35,12 @@ export const meal = (id: string, over: Partial<Meal> = {}): Meal => ({
   photos: [],
   ...over,
 });
+
+/** Stands in for the module that keeps prices. Change `value` and render again to change what it says. */
+export function fakeExpenses(over: Partial<MealExpenseValue> = {}) {
+  const save = jest.fn<ReturnType<MealExpenseValue['save']>, Parameters<MealExpenseValue['save']>>(() => ({ ok: true }));
+  const fake = { save, value: { price: null, failed: false, currency: 'SGD', save, ...over } as MealExpenseValue };
+  const Source: MealExpenseSource = ({ children }) => <>{children(fake.value)}</>;
+  const wrapper = ({ children }: { children: ReactNode }) => <MealExpenseProvider source={Source}>{children}</MealExpenseProvider>;
+  return { ...fake, save, wrapper, set: (next: Partial<MealExpenseValue>) => (fake.value = { ...fake.value, ...next }) };
+}

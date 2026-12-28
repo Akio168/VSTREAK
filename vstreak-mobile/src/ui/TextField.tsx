@@ -19,6 +19,8 @@ type Props = {
   editable?: boolean;
   /** Also marks the field itself, not only the line under it, when there is an error. */
   outlineError?: boolean;
+  /** Stands inside the field before the text, such as a currency symbol. */
+  prefix?: string;
 };
 
 export function TextField({
@@ -35,9 +37,27 @@ export function TextField({
   autoCorrect = false,
   editable = true,
   outlineError,
+  prefix,
 }: Props) {
   const styles = useStyles();
   const { colors } = useTheme();
+  const box = [styles.input, multiline && styles.multiline, outlineError && error ? styles.outline : null, !editable && styles.locked];
+  const input = (style: TextInputProps['style']) => (
+    <TextInput
+      style={style}
+      value={value}
+      onChangeText={onChangeText}
+      placeholder={placeholder}
+      placeholderTextColor={colors.textMuted}
+      keyboardType={keyboardType}
+      accessibilityLabel={accessibilityLabel ?? label}
+      autoCapitalize={autoCapitalize}
+      autoCorrect={autoCorrect}
+      multiline={multiline}
+      maxLength={maxLength}
+      editable={editable}
+    />
+  );
   return (
     <View style={styles.wrap}>
       {label ? (
@@ -45,20 +65,16 @@ export function TextField({
           {label}
         </Text>
       ) : null}
-      <TextInput
-        style={[styles.input, multiline && styles.multiline, outlineError && error ? styles.outline : null, !editable && styles.locked]}
-        value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
-        keyboardType={keyboardType}
-        accessibilityLabel={accessibilityLabel ?? label}
-        autoCapitalize={autoCapitalize}
-        autoCorrect={autoCorrect}
-        multiline={multiline}
-        maxLength={maxLength}
-        editable={editable}
-      />
+      {prefix === undefined ? (
+        input(box)
+      ) : (
+        <View style={[box, styles.row]}>
+          <Text tone={value ? 'default' : 'muted'} accessibilityElementsHidden importantForAccessibility="no">
+            {prefix}
+          </Text>
+          {input(styles.bare)}
+        </View>
+      )}
       {error ? (
         <Text variant="caption" tone="danger">
           {error}
@@ -78,6 +94,8 @@ const useStyles = createStyles(({ colors }) => ({
     color: colors.text,
     backgroundColor: colors.fill,
   },
+  row: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs },
+  bare: { flex: 1, minHeight: 48, padding: 0, fontSize: theme.font.body.fontSize, color: colors.text },
   multiline: { minHeight: 72, paddingVertical: theme.spacing.sm + theme.spacing.xs, textAlignVertical: 'top' },
   outline: { borderWidth: 1, borderColor: colors.danger },
   locked: { opacity: 0.5 },

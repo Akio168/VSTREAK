@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Alert, Linking, type AlertButton } from 'react-native';
 import { handOver } from '@/modules/food/handoff';
+import { fakeExpenses } from '@/modules/food/testing';
 import { AddMeal } from '@/modules/food/screens/AddMeal';
 
 const mockBack = jest.fn();
@@ -451,4 +452,83 @@ test('at the daily limit a second estimate cannot be asked for', async () => {
   await press('Estimate again');
   await pressAlert('Replace');
   expect(disabled('Estimate again')).toBe(true);
+});
+
+const PRICE = 'Price (optional), in Singapore dollar';
+const added = { ok: true, meal: { id: 'new', localDate: '2026-12-28' } };
+
+/** The form of a meal typed by hand, with a price field. */
+async function typedMeal(expenses = fakeExpenses()) {
+  mockParams = { mode: 'type' };
+  mockAdd.mockResolvedValue(added);
+  await render(<AddMeal />, { wrapper: expenses.wrapper });
+  await type('Name', 'Chicken rice');
+  await type('Calories (kcal)', '610');
+  return expenses;
+}
+
+test('a price is saved after the meal, under its id, date and foods', async () => {
+  const { save } = await typedMeal();
+  expect(screen.getByText('Saved as a Food expense in Money.')).toBeTruthy();
+  await type(PRICE, '5.50');
+  await press('Save meal');
+  expect(save.mock.calls).toEqual([[{ id: 'new', localDate: '2026-12-28', title: 'Chicken rice' }, 550]]);
+  expect(mockBack).toHaveBeenCalled();
+});
+
+test('a meal without a price writes no expense', async () => {
+  const { save } = await typedMeal();
+  await press('Save meal');
+  expect(mockAdd).toHaveBeenCalled();
+  expect(save).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['5.5555', 'Use at most 2 decimal places.'],
+  ['0', 'Enter an amount above zero.'],
+])('the price "%s" stops saving before the meal is written', async (text, message) => {
+  await typedMeal();
+  await type(PRICE, text);
+  await press('Save meal');
+  expect(screen.getByText(`Check the price: ${message}`)).toBeTruthy();
+  expect(screen.queryByText('Saved as a Food expense in Money.')).toBeNull();
+  expect(mockAdd).not.toHaveBeenCalled();
+});
+
+test('a refused price is told, and the meal is saved once', async () => {
+  const expenses = await typedMeal();
+  expenses.save.mockReturnValue({ ok: false, message: 'Not now.' });
+  await type(PRICE, '5.50');
+  await press('Save meal');
+  await press('Save meal');
+  expect(mockAdd).toHaveBeenCalledTimes(1);
+  expect(alert).toHaveBeenCalledWith('Meal saved without its price', 'Not now.');
+  expect(mockBack).toHaveBeenCalled();
+});
+
+test.each([
+  ['Loading…', false],
+  ['Not loaded', true],
+])('a price field reading "%s" is locked and the meal still saves', async (shown, failed) => {
+  const { save } = await typedMeal(fakeExpenses({ price: undefined, failed }));
+  expect(screen.getByLabelText(PRICE).props).toMatchObject({ value: shown, editable: false });
+  expect(screen.queryByText('Couldn’t load the price.') !== null).toBe(failed);
+  await press('Save meal');
+  expect(mockAdd).toHaveBeenCalled();
+  expect(save).not.toHaveBeenCalled();
+});
+
+test('a typed price outlasts a new estimate, which does not wait for it', async () => {
+  const expenses = fakeExpenses({ price: undefined });
+  mockRequest.mockResolvedValue({ ok: true, items: [rice] });
+  handOver([photo('a')]);
+  const view = await render(<AddMeal />, { wrapper: expenses.wrapper });
+  expect(mockRequest).toHaveBeenCalledTimes(1);
+  expenses.set({ price: null });
+  await view.rerender(<AddMeal />);
+  await refine();
+  await type(PRICE, '7');
+  await press('Estimate again');
+  await pressAlert('Replace');
+  expect(screen.getByLabelText(PRICE).props.value).toBe('7');
 });
