@@ -269,6 +269,43 @@ describe('a day that an unfinished task was moved away from, skipped on or delet
     expect(streak(run(undone(unticked, act(unticked)), tick('b', YESTERDAY)))).toBe(2);
   });
 
+  describe('a task left undone on a day that another task was skipped from', () => {
+    const MISSED = '2026-12-26';
+    // Yesterday and the day before the missed one are won, so it would be 2 if the day were neutral.
+    const base = state({
+      tasks: [task('a', { localDate: MISSED }), task('b', { localDate: MISSED })],
+      days: [day('a', MISSED, 'skipped')],
+      wonDays: ['2026-12-25', YESTERDAY],
+    });
+    const to = { localDate: TODAY, timeMinutes: null };
+    const acts: [string, (s: TaskState) => ActionResult<Change>][] = [
+      ['ticked late', (s) => completeTask(s, 'b', MISSED, ctx)],
+      ['moved', (s) => moveTask(s, 'b', MISSED, to, ctx)],
+      ['skipped', (s) => skipTask(s, 'b', ctx)],
+      ['deleted', (s) => deleteTask(s, 'b', ctx)],
+    ];
+
+    test.each(acts)('ends the streak, also when it is then %s, until that is undone', (_name, act) => {
+      expect(streak(base)).toBe(1);
+      const result = act(base);
+      expect(streak(after(base, result))).toBe(1);
+      expect(events(result)).not.toContain(MISSED);
+      const back = undone(base, result);
+      expect(streak(back)).toBe(1);
+      expect(back.days.find((d) => d.taskId === 'a')).toMatchObject({ dropped: true, missed: false });
+    });
+
+    test('stays ended when the late tick is taken off again', () => {
+      const ticked = after(base, completeTask(base, 'b', MISSED, ctx));
+      expect(streak(after(ticked, reopenTask(ticked, 'b', MISSED, ctx)))).toBe(1);
+    });
+
+    test('a late tick of a day that nothing was dropped from writes only its own row', () => {
+      const plain = state({ tasks: base.tasks });
+      expect(rows(ok(completeTask(plain, 'b', MISSED, ctx)).writes, 'task_days')).toHaveLength(1);
+    });
+  });
+
   describe('a missed day still ends the streak', () => {
     const wonDays = ['2026-12-25', YESTERDAY];
     const single = state({ tasks: [task('b', { localDate: '2026-12-26' })], wonDays });
@@ -324,19 +361,13 @@ describe('a day that an unfinished task was moved away from, skipped on or delet
   });
 
   test('a day that did not end the streak is not broken by clearing it late', () => {
-    // Another task was moved away on the day itself.
-    const neutral = state({
-      tasks: [task('b', { localDate: YESTERDAY })],
-      days: [day('a', YESTERDAY, 'none', true)],
-      wonDays: ['2026-12-26'],
-    });
     // The task was added after the day was won.
     const added = state({
       tasks: [task('a', { localDate: YESTERDAY }), task('b', { localDate: YESTERDAY })],
       days: [day('a', YESTERDAY, 'done')],
       wonDays: ['2026-12-26', YESTERDAY],
     });
-    for (const s of [neutral, added]) expect(streak(run(s, (now) => skipTask(now, 'b', ctx)))).toBe(1);
+    expect(streak(run(added, (now) => skipTask(now, 'b', ctx)))).toBe(1);
   });
 
   test.each<[string, Act]>([

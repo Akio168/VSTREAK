@@ -166,6 +166,12 @@ export function completeTask(state: TaskState, taskId: string, localDate: string
   if (status === 'done') return commit(state, {}, ctx);
   if (status === 'moved' || !occursOn(task, localDate)) return refused('That task is not on this day.');
   const days: TaskDay[] = [{ ...dayRow(state, taskId, localDate, 'done'), doneAt: ctx.now.toISOString() }];
+  // Ticked late, nothing may be left undone on a day that had ended the streak, so a dropped row records that it did.
+  if (localDate < today && dayResults(state)(localDate) === 'broken') {
+    const record = days[0].dropped ? days[0] : state.days.find((d) => d.localDate === localDate && d.dropped);
+    if (record === days[0]) record.missed = true;
+    else if (record && !record.missed) days.push({ ...record, missed: true });
+  }
   const xp: XpEvent[] = [{ source: 'task', refId: `${taskId}:${localDate}`, localDate }];
   const after = applyChange(state, { tasks: [], removed: [], days, xp: [] });
   const wins = localDate === today && !droppedDays(state.days).has(today) && isDayFinished(today, after.tasks, after.days);

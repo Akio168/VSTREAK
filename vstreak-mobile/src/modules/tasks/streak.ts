@@ -1,5 +1,5 @@
 import { addDays } from '@/core/dates';
-import { HISTORY_DAYS, occursOn } from '@/modules/tasks/occurrences';
+import { HISTORY_DAYS, occursOn, statusLookup } from '@/modules/tasks/occurrences';
 import type { Task, TaskDay } from '@/modules/tasks/types';
 
 type StreakInput = {
@@ -25,7 +25,8 @@ export type DayResult = 'won' | 'neutral' | 'broken';
 
 /**
  * What a day does to the streak once it is over. A missed day breaks it, whatever happened to the task afterwards.
- * A day with nothing due, or with a task that was dropped before it was missed, neither adds nor breaks.
+ * A day with nothing due neither adds nor breaks, and neither does a day with a dropped task, unless another task
+ * of that day is left undone.
  */
 export function dayResults({ tasks, days, wonDays }: Omit<StreakInput, 'today'>): (date: string) => DayResult {
   const won = countingWonDays(tasks, days, wonDays);
@@ -33,10 +34,13 @@ export function dayResults({ tasks, days, wonDays }: Omit<StreakInput, 'today'>)
   const dropped = droppedDays(days);
   // A row also says that something was due, when its series has since been changed or its task deleted.
   const stored = new Set(days.filter((d) => d.status !== 'none').map((d) => d.localDate));
+  const statusOf = statusLookup(days);
+  const leftUndone = (date: string) =>
+    tasks.some((t) => occursOn(t, date) && [null, 'open'].includes(statusOf(t.id, date)));
   return (date) => {
     if (won.has(date)) return 'won';
     if (missed.has(date)) return 'broken';
-    if (dropped.has(date)) return 'neutral';
+    if (dropped.has(date)) return leftUndone(date) ? 'broken' : 'neutral';
     return stored.has(date) || tasks.some((t) => occursOn(t, date)) ? 'broken' : 'neutral';
   };
 }

@@ -48,11 +48,11 @@ test.each(['moved', 'skipped'] as const)('a day that had not ended the streak wh
   expect(streak(['2026-12-25', '2026-12-26', '2026-12-27'], [moved], days)).toBe(2);
 });
 
-test('a dropped day is neutral whatever else happened on it, and also when the task is deleted', () => {
+test('a dropped day with nothing left undone is neutral, also when the task is deleted', () => {
   const won = ['2026-12-25', '2026-12-26', '2026-12-27'];
   expect(streak(won, [daily], [day('a', '2026-12-26', 'done', true)])).toBe(2);
-  expect(streak(won, [daily], [day('deleted', '2026-12-26', 'none', true)])).toBe(2);
-  expect(streak(['2026-12-25', '2026-12-27'], [daily], [day('deleted', '2026-12-26', 'none', true)])).toBe(2);
+  expect(streak(won, [], [day('deleted', '2026-12-26', 'none', true)])).toBe(2);
+  expect(streak(['2026-12-25', '2026-12-27'], [], [day('deleted', '2026-12-26', 'none', true)])).toBe(2);
 });
 
 test('a missed day ends it whatever happened to the task afterwards', () => {
@@ -74,4 +74,27 @@ test('a won day stays won when a task is added to it later', () => {
 test('it looks back over the 365 days that are loaded', () => {
   const won = Array.from({ length: 400 }, (_, i) => addDays(TODAY, -i));
   expect(streak(won, [])).toBe(366);
+});
+
+describe('a day with a dropped task and another one not done', () => {
+  const won = ['2026-12-25', '2026-12-27'];
+  const b = task('b', { localDate: '2026-12-26' });
+  const dropped = day('deleted', '2026-12-26', 'none', true);
+
+  test.each([[[]], [[day('b', '2026-12-26', 'open')]], [[day('b', '2026-12-26', 'none')]]])('ends the streak once it is over (%j)', (rows) => {
+    expect(streak(won, [b], [dropped, ...rows])).toBe(1);
+  });
+
+  test.each(['done', 'skipped', 'moved'] as const)('stays neutral when the other task is %s', (status) => {
+    expect(streak(won, [b], [dropped, day('b', '2026-12-26', status)])).toBe(2);
+  });
+
+  test('does not end it while the day is today', () => {
+    const today = task('b', { localDate: TODAY });
+    expect(streak(['2026-12-26', '2026-12-27'], [today], [day('deleted', TODAY, 'none', true)])).toBe(2);
+  });
+
+  test('a task that was moved away, came back and was not done ends it', () => {
+    expect(streak(won, [b], [day('b', '2026-12-26', 'none', true)])).toBe(1);
+  });
 });
