@@ -1,7 +1,8 @@
 import { MenuView } from '@expo/ui/community/menu';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { useHasWorkoutToday } from '@/core/training/workoutToday';
 import { useToday } from '@/core/useToday';
 import type { TaskChanges } from '@/modules/tasks/api';
 import { categoryOf, TASK_CATEGORIES } from '@/modules/tasks/categories';
@@ -22,7 +23,7 @@ import { Screen } from '@/ui/Screen';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { createStyles, theme } from '@/ui/theme';
+import { createStyles, theme, useTheme } from '@/ui/theme';
 import { useLeaveForm } from '@/ui/useLeaveForm';
 
 type Repeat = 'never' | 'daily' | 'some';
@@ -67,6 +68,8 @@ function ExistingTask({ id }: { id: string }) {
 
 function Form({ before, startDay }: { before?: Task; startDay?: string }) {
   const styles = useStyles();
+  const { colors } = useTheme();
+  const hasWorkouts = useHasWorkoutToday();
   const inset = useWeekInset();
   const { today } = useToday();
   const { createTask, editTask, deleteTask } = useTaskActions();
@@ -82,6 +85,7 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
   const [repeat, setRepeat] = useState<Repeat>(initialRepeat);
   const initialDays = initialRepeat === 'some' ? before!.repeatDays! : 0;
   const [weekdays, setWeekdays] = useState(initialDays);
+  const [tickOnWorkout, setTickOnWorkout] = useState(before?.tickOnWorkout ?? false);
   const [problem, setProblem] = useState<string | null>(null);
 
   const offered = !before && startDay && today && startDay > today ? startDay : today;
@@ -98,17 +102,18 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
     if (!series && date && date !== before.localDate) changes.localDate = date;
     if (time !== before.timeMinutes) changes.timeMinutes = time;
     if (repeat !== initialRepeat || weekdays !== initialDays) changes.repeatDays = repeatDays;
+    if (tickOnWorkout !== before.tickOnWorkout) changes.tickOnWorkout = tickOnWorkout;
   }
   const unsaved = before
     ? Object.keys(changes).length > 0
-    : title !== '' || picked !== null || time !== null || category !== 'general' || repeat !== 'never';
+    : title !== '' || picked !== null || time !== null || category !== 'general' || repeat !== 'never' || tickOnWorkout;
   const { left, leave } = useLeaveForm(unsaved);
 
   const save = () => {
     if (left() || !complete) return;
     const result = before
       ? editTask(before.id, changes)
-      : createTask({ title, category, localDate: date, timeMinutes: time, repeatDays });
+      : createTask({ title, category, localDate: date, timeMinutes: time, repeatDays, tickOnWorkout });
     if (!result.ok) {
       setProblem(result.message);
       return;
@@ -223,6 +228,29 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
           </View>
         ) : null}
       </View>
+      {hasWorkouts ? (
+        <View style={styles.group}>
+          <List>
+            <View style={styles.row}>
+              <Text style={styles.label}>Tick after a workout</Text>
+              <Switch
+                accessibilityRole="switch"
+                accessibilityLabel="Tick after a workout"
+                value={tickOnWorkout}
+                onValueChange={setTickOnWorkout}
+                trackColor={{ true: colors.tintFill, false: colors.fill }}
+                // On, the track is the accent, which the default white thumb would vanish into.
+                thumbColor={tickOnWorkout ? colors.onTint : undefined}
+              />
+            </View>
+          </List>
+          {tickOnWorkout ? (
+            <Text variant="footnote" tone="muted">
+              Ticked for you on a day when you finish a workout.
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
       {before ? <Button title="Delete task" variant="danger" onPress={() => remove(before)} /> : null}
     </Screen>
   );

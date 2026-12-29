@@ -37,6 +37,8 @@ jest.mock('@/core/useToday', () => ({ useToday: () => ({ today: '2026-12-30', no
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezone: 'UTC' } }) }));
 jest.mock('@/core/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u' } } }) }));
 let mockState: TaskState | undefined;
+let mockWorkouts = false;
+jest.mock('@/core/training/workoutToday', () => ({ useHasWorkoutToday: () => mockWorkouts }));
 jest.mock('@/modules/tasks/hooks/useTaskState', () => ({ useTaskState: () => ({ data: mockState }) }));
 let mockPaused = 0;
 let mockProgress: any;
@@ -79,6 +81,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   clearNotice();
   mockParams = {};
+  mockWorkouts = false;
   mockPaused = 0;
   mockState = state();
   mockProgress = { xp: 600, level, streak: 12 };
@@ -273,7 +276,7 @@ describe('Task form', () => {
     await press('Add task');
     await press('Add task');
     expect(mockActions.createTask.mock.calls).toEqual([
-      [{ title: 'Buy milk', category: 'personal', localDate: '2027-01-02', timeMinutes: null, repeatDays: null }],
+      [{ title: 'Buy milk', category: 'personal', localDate: '2027-01-02', timeMinutes: null, repeatDays: null, tickOnWorkout: false }],
     ]);
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
@@ -297,6 +300,34 @@ describe('Task form', () => {
     await press('Remove time');
     await press('Save changes');
     expect(mockActions.editTask.mock.calls).toEqual([['read', { title: 'Read more', timeMinutes: null }]]);
+  });
+
+  const NOTE = 'Ticked for you on a day when you finish a workout.';
+  const workoutSwitch = () => screen.queryByRole('switch', { name: 'Tick after a workout' });
+
+  test('has no workout switch when nothing tells of workouts', async () => {
+    await render(<TaskForm />);
+    expect(workoutSwitch()).toBeNull();
+  });
+
+  test('a new task can be ticked after a workout', async () => {
+    mockWorkouts = true;
+    await render(<TaskForm />);
+    await title('Pull day');
+    expect(screen.queryByText(NOTE)).toBeNull();
+    await fireEvent(workoutSwitch()!, 'valueChange', true);
+    expect(screen.getByText(NOTE)).toBeTruthy();
+    await press('Add task');
+    expect(mockActions.createTask.mock.calls[0][0]).toMatchObject({ tickOnWorkout: true });
+  });
+
+  test('turning the switch on for a saved task sends only that', async () => {
+    mockWorkouts = true;
+    mockParams = { id: 'read' };
+    await render(<TaskForm />);
+    await fireEvent(workoutSwitch()!, 'valueChange', true);
+    await press('Save changes');
+    expect(mockActions.editTask.mock.calls).toEqual([['read', { tickOnWorkout: true }]]);
   });
 
   test('a task that is gone says so', async () => {

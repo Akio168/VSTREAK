@@ -88,3 +88,19 @@ test('hands out the module that keeps the price of meals, and refuses a second',
     'Two modules supply MealExpense',
   );
 });
+
+test('hands out the module that says whether a workout was finished, and refuses a second', () => {
+  const WorkoutToday = () => null;
+  expect(createRegistry([base({ id: 'a', route: 'a' }), base({ id: 'b', route: 'b', WorkoutToday })]).workoutToday()).toBe(WorkoutToday);
+  expect(createRegistry([base({})]).workoutToday()).toBeUndefined();
+  expect(() => createRegistry([base({ id: 'a', route: 'a', WorkoutToday }), base({ id: 'b', route: 'b', WorkoutToday })])).toThrow(
+    'Two modules supply WorkoutToday',
+  );
+});
+
+test('lists the parts that run in the background, by module', () => {
+  const Background = () => null;
+  expect(createRegistry([base({ id: 'a', route: 'a' }), base({ id: 'b', route: 'b', Background })]).backgrounds()).toEqual([
+    { id: 'b', Component: Background },
+  ]);
+});
