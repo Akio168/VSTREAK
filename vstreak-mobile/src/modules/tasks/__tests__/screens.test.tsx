@@ -13,9 +13,11 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 const mockPush = jest.fn();
 const mockBack = jest.fn();
+const mockSetParams = jest.fn();
+const mockRouter = { push: mockPush, back: mockBack, setParams: mockSetParams };
 let mockParams: { id?: string; day?: string } = {};
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: mockBack }),
+  useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
   usePreventRemove: () => () => undefined,
   Stack: { Screen: () => null },
@@ -168,6 +170,23 @@ describe('Tasks screen', () => {
     expect(screen.queryByText('A new task starts on this day.')).toBeNull();
     await press('New task');
     expect(mockPush).toHaveBeenCalledWith('/tasks/add');
+  });
+
+  test('a tapped reminder selects its day, once', async () => {
+    mockParams = { day: '2026-12-31' };
+    const view = await render(<TasksHome />);
+    expect(screen.getByRole('header', { name: 'Thursday 31 December' })).toBeTruthy();
+    expect(mockSetParams.mock.calls).toEqual([[{ day: undefined }]]);
+    mockParams = {};
+    await view.rerender(<TasksHome />);
+    await press('Wednesday 30 December, today, Open');
+    expect(screen.getByRole('header', { name: 'Today' })).toBeTruthy();
+  });
+
+  test.each(['2026-02-30', 'soon', '2020-01-01'])('stays on today for the day %s', async (value) => {
+    mockParams = { day: value };
+    await render(<TasksHome />);
+    expect(screen.getByRole('header', { name: 'Today' })).toBeTruthy();
   });
 
   test('the month shows a key, and pages by month', async () => {

@@ -72,7 +72,7 @@ const later = (a: string, b: string) => (a > b ? a : b);
 const findTask = (state: TaskState, id: string) => state.tasks.find((t) => t.id === id);
 const whole = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
 // Adding no days turns 30 February into a day of March.
-const isDay = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && addDays(date, 0) === date;
+export const isDay = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) && addDays(date, 0) === date;
 // By code point, so that a character is never cut in half.
 const cleanTitle = (title: string) => Array.from(title.trim()).slice(0, MAX_TITLE).join('');
 
