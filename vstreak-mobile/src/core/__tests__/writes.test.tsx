@@ -173,3 +173,8 @@ test('upsertRecord uses a custom conflict key for tables without an id column', 
     { onConflict: 'exercise_id,region' },
   );
 });
+
+test('a write that must not change an existing row ignores duplicates', async () => {
+  await upsertRecord({ table: 'xp_events', row: { id: 'x' }, onConflict: 'user_id,source,ref_id', ignoreDuplicates: true });
+  expect(upsert).toHaveBeenLastCalledWith({ id: 'x' }, { onConflict: 'user_id,source,ref_id', ignoreDuplicates: true });
+});

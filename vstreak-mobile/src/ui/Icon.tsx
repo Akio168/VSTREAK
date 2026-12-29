@@ -15,6 +15,9 @@ export const icons = {
   money: { symbol: 'wallet.pass', ion: 'wallet-outline' },
   food: { symbol: 'fork.knife', ion: 'restaurant-outline' },
   check: { symbol: 'checkmark', ion: 'checkmark' },
+  cross: { symbol: 'xmark', ion: 'close' },
+  back: { symbol: 'chevron.left', ion: 'chevron-back' },
+  tasks: { symbol: 'checkmark.circle', ion: 'checkmark-circle-outline' },
 } as const satisfies Record<string, IconSpec>;
 
 /** Decorative: the control or row around it carries the label. */

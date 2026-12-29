@@ -1,7 +1,7 @@
 // The functions the screens and, later, the assistant both use: no React and no network.
+import type { ActionResult } from '@/core/actions';
 import { addDays, addMonths, fullDate, localDateString, monthOf, monthRange } from '@/core/dates';
 import { MAX_MINOR, formatMoney } from '@/core/money/amount';
-import type { WriteRequest } from '@/core/offline/writes';
 import { hasCategory } from '@/modules/money/categories';
 import { budgetWrite, entryWrite } from '@/modules/money/mappers';
 import type { Budget, Entry, EntryKind, EntrySource } from '@/modules/money/types';
@@ -20,8 +20,6 @@ export type ActionContext = {
   source: EntrySource;
   newId: () => string;
 };
-
-export type ActionResult<T> = { ok: true; value: T; writes: WriteRequest[]; undo: WriteRequest[] } | { ok: false; message: string };
 
 export type EntryInput = { id?: string; kind: EntryKind; amountMinor: number; category: string; title?: string; localDate?: string };
 export type EntryChanges = Partial<Pick<Entry, 'kind' | 'amountMinor' | 'category' | 'title' | 'localDate'>>;

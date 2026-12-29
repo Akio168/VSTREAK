@@ -1,4 +1,4 @@
-import { activeWorkout, staleWorkouts, workoutStats } from '@/modules/gym/workout';
+import { activeWorkout, finishedWorkoutOn, staleWorkouts, workoutStats } from '@/modules/gym/workout';
 import type { PrEvent, SetAnalysis } from '@/modules/gym/pr';
 import type { GymSession, GymSet } from '@/modules/gym/types';
 
@@ -104,5 +104,29 @@ describe('staleWorkouts', () => {
     const sets = [set('s1', 'a', { performedAt: '2026-12-21T08:00:00.000Z' })];
     const result = staleWorkouts([s], sets, now);
     expect(Date.parse(result.close[0].endedAt)).toBeGreaterThanOrEqual(Date.parse(s.startedAt));
+  });
+});
+
+describe('finishedWorkoutOn', () => {
+  const ended = session('s', { endedAt: '2026-12-21T11:00:00.000Z' });
+  const sets = [set('x', 's')];
+  const on = (sessions: GymSession[], date = '2026-12-21', zone = 'UTC') => finishedWorkoutOn(sessions, sets, date, zone);
+
+  test('a workout started by hand, ended and with a set', () => {
+    expect(on([ended])).toBe(true);
+  });
+
+  test.each<[string, GymSession]>([
+    ['still open', session('s')],
+    ['logged without starting a workout', { ...ended, mode: 'auto' }],
+    ['without sets', { ...ended, id: 'empty' }],
+  ])('not one that is %s', (_name, s) => {
+    expect(on([s])).toBe(false);
+  });
+
+  test('counts on the day it ended, in the time zone given', () => {
+    const overnight = session('s', { localDate: '2026-12-21', endedAt: '2026-12-21T16:30:00.000Z' });
+    expect(on([overnight], '2026-12-22', 'Asia/Singapore')).toBe(true);
+    expect(on([overnight], '2026-12-21', 'Asia/Singapore')).toBe(false);
   });
 });

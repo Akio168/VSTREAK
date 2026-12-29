@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
+import type { ActionResult } from '@/core/actions';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { resolveTimeZone } from '@/core/dates';
 import { DEFAULT_CURRENCY } from '@/core/money/currencies';
@@ -13,7 +14,6 @@ import {
   logEntry,
   setBudget,
   type ActionContext,
-  type ActionResult,
   type EntryChanges,
   type EntryInput,
 } from '@/modules/money/api';

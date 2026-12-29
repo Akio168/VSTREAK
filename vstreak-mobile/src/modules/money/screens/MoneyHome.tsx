@@ -11,7 +11,8 @@ import { useToday } from '@/core/useToday';
 import { listEntries } from '@/modules/money/api';
 import { EarnedAndSpent, MonthPace, WhereItWent } from '@/modules/money/components/Charts';
 import { EntryRow } from '@/modules/money/components/EntryRow';
-import { LoadState } from '@/modules/money/components/LoadState';
+import { LoadState } from '@/ui/LoadState';
+import { OutdatedNotice } from '@/ui/OutdatedNotice';
 import { SummaryCard } from '@/modules/money/components/SummaryCard';
 import { useBudgets } from '@/modules/money/hooks/useBudgets';
 import { useEntries } from '@/modules/money/hooks/useEntries';
@@ -21,7 +22,6 @@ import type { Period } from '@/modules/money/types';
 import { Card } from '@/ui/Card';
 import { FloatingButton } from '@/ui/FloatingButton';
 import { icons } from '@/ui/Icon';
-import { LinkButton } from '@/ui/LinkButton';
 import { List, ListRow } from '@/ui/List';
 import { Screen } from '@/ui/Screen';
 import { ScreenHeader } from '@/ui/ScreenHeader';
@@ -64,14 +64,7 @@ export function MoneyHome() {
         onProfile={() => open('/settings')}
       />
       {paused > 0 ? <SyncIndicator /> : null}
-      {summary && load.outdated ? (
-        <Card style={styles.outdated}>
-          <Text variant="footnote" tone="muted" style={styles.grow}>
-            Couldn’t refresh. Showing what is saved.
-          </Text>
-          <LinkButton title="Retry" onPress={load.retry} />
-        </Card>
-      ) : null}
+      {summary && load.outdated ? <OutdatedNotice retry={load.retry} /> : null}
 
       {empty ? (
         <>
@@ -140,8 +133,6 @@ export function MoneyHome() {
 
 const useStyles = createStyles(() => ({
   section: { gap: theme.spacing.sm },
-  outdated: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', paddingVertical: theme.spacing.xs },
-  grow: { flexGrow: 1, flexShrink: 1 },
   empty: { paddingVertical: theme.spacing.xl },
   center: { textAlign: 'center' },
   note: { paddingHorizontal: theme.spacing.xs },

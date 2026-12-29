@@ -6,7 +6,8 @@ import { usePendingRowIds } from '@/core/offline/syncStatus';
 import { useToday } from '@/core/useToday';
 import { listEntries } from '@/modules/money/api';
 import { EntryCardRow } from '@/modules/money/components/EntryRow';
-import { LoadState } from '@/modules/money/components/LoadState';
+import { LoadState } from '@/ui/LoadState';
+import { OutdatedNotice } from '@/ui/OutdatedNotice';
 import { useEntries } from '@/modules/money/hooks/useEntries';
 import { useMoneyLoad } from '@/modules/money/hooks/useMoneyLoad';
 import type { Entry } from '@/modules/money/types';
@@ -59,7 +60,7 @@ export function AllEntries() {
           />
         )
       }
-      header={<View />}
+      header={data && load.outdated ? <OutdatedNotice retry={load.retry} /> : <View />}
       empty={
         data && today ? (
           <Card style={styles.empty}>

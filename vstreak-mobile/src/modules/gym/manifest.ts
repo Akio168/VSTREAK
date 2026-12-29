@@ -5,6 +5,7 @@ import { MusclesWidget } from '@/modules/gym/widgets/MusclesWidget';
 import { RecordsWidget } from '@/modules/gym/widgets/RecordsWidget';
 import { TrainingWidget } from '@/modules/gym/widgets/TrainingWidget';
 import { WeekWidget } from '@/modules/gym/widgets/WeekWidget';
+import { GymWorkoutToday } from '@/modules/gym/WorkoutToday';
 import { icons } from '@/ui/Icon';
 
 export const gymManifest: ModuleManifest = {
@@ -15,6 +16,7 @@ export const gymManifest: ModuleManifest = {
   route: 'gym',
   tabOrder: 10,
   BurnedToday: GymBurnedToday,
+  WorkoutToday: GymWorkoutToday,
   widgets: [
     { id: 'gym-week', order: 10, title: 'This week', Component: WeekWidget },
     { id: 'gym-muscles', order: 17, title: 'Muscles', Component: MusclesWidget },

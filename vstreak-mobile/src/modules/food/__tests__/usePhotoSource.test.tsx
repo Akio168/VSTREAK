@@ -34,9 +34,12 @@ async function stage() {
 }
 
 test('gives a signed link, keyed by the path', async () => {
+  let release!: (value: unknown) => void;
+  createSignedUrl.mockReturnValueOnce(new Promise((resolve) => (release = resolve)));
   const { wrapper } = setup();
   const { result } = await renderHook(() => usePhotoSource({ id: 'p1' }), { wrapper });
   expect(result.current).toBeUndefined();
+  release({ data: { signedUrl: 'https://signed/p1' }, error: null });
   await waitFor(() => expect(result.current).toEqual({ uri: 'https://signed/p1', cacheKey }));
   expect(supabase.storage.from).toHaveBeenCalledWith('food-photos');
   expect(createSignedUrl).toHaveBeenCalledWith(cacheKey, 3600);

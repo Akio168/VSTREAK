@@ -6,6 +6,8 @@ export type WriteRequest = {
   row: Record<string, unknown>;
   /** Conflict target for the upsert. Defaults to `id`; tables with a composite key name it, for example `exercise_id,region`. */
   onConflict?: string;
+  /** For append-only tables, which have no update right: a row that is already there is left as it is. */
+  ignoreDuplicates?: boolean;
 };
 
 export const WRITE_KEY = ['write'] as const;
@@ -45,8 +47,9 @@ export function shouldRetryWrite(failureCount: number, error: unknown): boolean 
 }
 
 /** Idempotent: the same id always updates the same row, so a retried write cannot duplicate it. */
-export async function upsertRecord({ table, row, onConflict }: WriteRequest): Promise<void> {
-  const { error, status } = await supabase.from(table).upsert(row, { onConflict: onConflict ?? 'id' });
+export async function upsertRecord({ table, row, onConflict, ignoreDuplicates }: WriteRequest): Promise<void> {
+  const options = { onConflict: onConflict ?? 'id', ...(ignoreDuplicates && { ignoreDuplicates }) };
+  const { error, status } = await supabase.from(table).upsert(row, options);
   if (error) throw new PostgrestWriteError(error.message, error.code, status);
 }
 

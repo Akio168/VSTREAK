@@ -14,13 +14,6 @@ h1{font-size:18px;color:#fff;margin:4px 0 12px}
 .title{font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
 .round{width:44px;height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.week{display:flex;justify-content:space-between;margin-bottom:20px}
-.day{width:44px;height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mu);font-size:12px;font-weight:600}
-.day b{font-size:17px;color:var(--tx);font-weight:600}
-.day i{width:5px;height:5px;border-radius:3px}
-.day.done i{background:var(--mus)}
-.day.on{background:var(--ac);color:var(--on)}
-.day.on b{color:var(--on)}
 .card{background:var(--s1);border-radius:22px;padding:20px}
 .light .card{box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .hero{display:flex;align-items:center;gap:20px}
@@ -70,7 +63,6 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .seg{display:flex;background:var(--s2);border-radius:12px;padding:3px;margin-bottom:14px}
 .seg span{flex:1;text-align:center;padding:7px;font-weight:600;font-size:13px;color:var(--mu)}
 .seg .on{background:var(--s1);color:var(--tx);border-radius:9px}
-.late{color:var(--mus);font-weight:600}
 .me{margin:0 0 12px auto;max-width:78%;background:var(--ac);color:var(--on);border-radius:20px 20px 6px 20px;padding:12px 16px}
 .ai{margin:0 0 12px;max-width:92%;background:var(--s1);border-radius:20px 20px 20px 6px;padding:14px 16px}
 .chips{display:flex;gap:8px;margin-top:12px}
@@ -164,6 +156,46 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .xl .fields .li .main{flex-basis:auto}
 .dim{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:1}
 .short{height:auto;min-height:844px;padding-bottom:36px}
+/* Tasks phones */
+.pager{display:flex;align-items:center;justify-content:space-between;margin:-6px -10px 4px}
+.pager b{font-size:calc(17px*min(var(--k),1.35))}
+.pager span{width:44px;height:44px;display:grid;place-items:center;color:var(--tx)}
+.pager span.prev svg{transform:rotate(180deg)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:4px}
+.cal .wd{color:var(--mu);font-weight:600;font-size:calc(12px*min(var(--k),1.6));padding-bottom:2px}
+.cell{width:44px;min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 0}
+.cell b{font-weight:600;line-height:1.1;font-size:calc(17px*min(var(--k),1.35))}
+.cell.now:not(.on){box-shadow:inset 0 0 0 1.5px var(--mu)}
+.cell.on{background:var(--ac);color:var(--on)}
+.mk{width:12px;height:12px;display:grid;place-items:center}
+.mk svg{width:12px;height:12px;stroke-width:4}
+.mk.d{color:var(--task)}.mk.x{color:var(--danger)}
+.mk.o:after{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--mu);box-sizing:border-box}
+.cell.on .mk{color:var(--on)}.cell.on .mk.o:after{border-color:var(--on)}
+.key{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-top:8px;color:var(--mu);font-size:calc(12px*min(var(--k),1.6))}
+.key span{display:flex;align-items:center;gap:6px}
+.tick-hit{width:44px;min-height:44px;margin-left:-8px;margin-right:-4px;display:grid;place-items:center;flex:none}
+.chk.later{border-style:dashed;opacity:.55}
+.move{min-width:64px;min-height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center;padding:4px 16px;font-weight:600;font-size:calc(15px*min(var(--k),2.4))}
+.xl .li .move{margin-left:48px}
+.xl .li .tick-hit+.main{flex-basis:70%}
+.over{color:var(--danger);font-weight:600}
+.banner{margin-bottom:14px}
+.days{display:flex;justify-content:space-between;margin-bottom:6px}
+.days span{width:44px;height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center;font-weight:600;font-size:calc(15px*min(var(--k),1.35))}
+.days span.on{background:var(--ac);color:var(--on)}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--line);position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--ac)}.sw.on:after{left:22px;background:var(--on)}
+.m .fields .li.pick>span{color:var(--mu);display:flex;align-items:center;gap:12px;margin-left:auto}
+.link{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;font-size:calc(15px*var(--k))}
+.menu{position:absolute;right:36px;width:250px;background:var(--s2);border-radius:14px;padding:0 16px;box-shadow:0 12px 40px rgba(0,0,0,.4);z-index:2}
+.menu div{min-height:44px;display:flex;align-items:center;gap:10px}
+.menu div+div{border-top:1px solid var(--line)}
+.menu i{width:16px;font-style:normal;font-weight:700}
+.kb.abc{grid-template-columns:repeat(10,1fr);grid-auto-rows:44px;gap:11px 5px;font-size:20px;padding:10px 4px 0}
+.kb.abc .sp{grid-column:3/9;font-size:16px}
+.xl.sheetpage{padding-bottom:36px}
 </style>
 <div id="out"></div>
 <script>
@@ -193,14 +225,6 @@ const todayAll=`${head('Monday 28 December','Today')}
 <div class="sec"><h2>Up next</h2></div>
 <div class="list">${item(chk(0),'Pull day','Task · ticks itself when you finish the workout')}${item(chk(0),'Submit assignment','Study · due 6 pm')}</div>
 <div class="fab">${icon('plus')}Log</div>${tabs('today')}`;
-const tasks=`${head('Level 3 · 12-day streak','Tasks')}
-<div class="seg"><span class="on">Week</span><span>Month</span></div>
-<div class="week">${['M','T','W','T','F','S','S'].map((d,i)=>`<div class="day ${i===2?'on':''}" style="${i<2?'':''}">${d}<b>${[28,29,30,31,1,2,3][i]}</b><i style="background:${i===1?'var(--mus)':[0,2,3,4].includes(i)?'var(--task)':'transparent'}"></i></div>`).join('')}</div>
-<div class="sec" style="margin-top:6px"><h2>Missed</h2><span class="late">1</span></div>
-<div class="list">${item(chk(0),'Submit assignment','<span class="late">Due yesterday 6 pm</span> · Study','<span class="chip">Move</span>')}</div>
-<div class="sec"><h2>Wednesday</h2><span>Phone calendar on</span></div>
-<div class="list">${item('<div class="ico">'+icon('bell')+'</div>','Lecture','9:00 – 11:00 · from your calendar')}${item(chk(0),'Pull day','5:30 pm · remind me 30 min before · Gym')}${item(chk(0),'Read 10 pages','9:00 pm · repeats daily')}</div>
-<div class="two"><div class="fab">${icon('plus')}New task</div></div>${tabs('task')}`;
 const agent=`<div class="top"><div><div class="date">Knows your gym, food, money and tasks</div><div class="title">Assistant</div></div><div class="round">${icon('plus')}</div></div>
 <div class="me">I missed my assignment. When can I fit it in, and still train?</div>
 <div class="ai">You are free after your lecture, 11:00 to 1:00. Training can stay at 5:30.<div class="list" style="margin-top:10px;background:var(--s2)">${item('<div class="ico" style="background:var(--s1)">'+icon('task')+'</div>','Submit assignment','Today 11:00 · reminder on')}</div><div class="chips"><span class="chip go">Move it</span><span class="chip">Other time</span></div></div>
@@ -229,7 +253,7 @@ const year=[['Jan',1800,900],['Feb',1800,840],['Mar',1950,790],['Apr',1800,880],
 const sum=(a,i)=>a.reduce((t,r)=>t+r[i],0);
 const monthCats=[['Food',340],['Health',96],['Transport',82],['Other',70]];
 const split=total=>{const a=[['Food',.55],['Transport',.16],['Shopping',.11],['Bills',.08],['Study',.05],['Health',.03]].map(([n,p])=>[n,Math.round(total*p)]);return [...a,['Other',total-sum(a,1)]]};
-const nav=(left,title,right='')=>`<div class="nav"><span class="${['Money','Settings','Food'].includes(left)?'back':''}">${['Money','Settings','Food'].includes(left)?icon('chev',20):''}${left}</span><b>${title}</b><span>${right}</span></div>`;
+const nav=(left,title,right='')=>`<div class="nav"><span class="${['Money','Settings','Food','Tasks'].includes(left)?'back':''}">${['Money','Settings','Food','Tasks'].includes(left)?icon('chev',20):''}${left}</span><b>${title}</b><span>${right}</span></div>`;
 const chevm=`<span class="chev">${icon('chev',16)}</span>`;
 const seg=(opts,on)=>`<div class="seg">${opts.map(o=>`<span class="${o===on?'on':''}">${o}</span>`).join('')}</div>`;
 const sec=(t,note='',action='')=>`<div class="sec"><h2>${t}</h2>${note?`<span>${note}</span>`:''}${action?`<span class="act">${action}</span>`:''}</div>`;
@@ -347,9 +371,114 @@ const large=[
   phone('Largest text: add form, keyboard up',form(),'xl'),
   phone('Largest text: add form, whole scroll',form({kb:false}),'short xl')
 ];
-const groups={screens,states,forms,other,meal,large};
-const titles={screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size'};
+// ---- Tasks (today is Wednesday 30 December 2026, 2 pm) ----
+I.cross='<path d="M6 6l12 12M18 6 6 18"/>';
+const thead=(sub='Veteran · 12-day streak')=>`<div class="top"><div><div class="date">${sub||'&nbsp;'}</div><div class="title">Tasks</div></div><div class="round">${icon('user')}</div></div>`;
+// marks: d done, o open, x missed, '' nothing planned. A mixed day shows missed, then open, then done.
+const mk=m=>`<span class="mk ${m}">${m==='d'?icon('check',12):m==='x'?icon('cross',12):''}</span>`;
+const WD=['M','T','W','T','F','S','S'];
+const cell=(n,m,cls='',label='')=>`<div class="cell ${cls}" ${label?`aria-label="${label}"`:''}><b>${n}</b>${mk(m)}</div>`;
+const pager=t=>`<div class="pager"><span class="prev" aria-label="Previous">${icon('chev',20)}</span><b>${t}</b><span aria-label="Next">${icon('chev',20)}</span></div>`;
+const weekNums=[28,29,30,31,1,2,3];
+function week(marks,sel=2){return `${pager('28 Dec – 3 Jan')}<div class="cal">${WD.map(d=>`<span class="wd">${d}</span>`).join('')}${weekNums.map((n,i)=>cell(n,marks[i]||'',`${i===sel?'on':''} ${i===2?'now':''}`)).join('')}</div>`}
+function month(){
+  const m={14:'x',28:'d',29:'x',30:'o',31:'o'};
+  [1,2,3,4,7,8,9,10,11,15,16,17,18,21,22,23,24,25].forEach(d=>m[d]='d');
+  const days=Array.from({length:31},(_,i)=>i+1);
+  return `${pager('December 2026')}<div class="cal">${WD.map(d=>`<span class="wd">${d}</span>`).join('')}<div></div>${days.map(d=>cell(d,m[d]||'',d===30?'on now':'')).join('')}</div><div class="key"><span>${mk('d')}Done</span><span>${mk('o')}Open</span><span>${mk('x')}Missed</span></div>`;
+}
+const W={missed:['d','x','o','o','o','','o'],several:['x','x','o','o','o','','o'],clean:['d','d','o','o','o','','o'],won:['d','d','d','o','o','','o'],none:[]};
+const tick=(state='',name='')=>`<div class="tick-hit" role="checkbox" aria-label="${name}" aria-checked="${state==='y'}" ${state==='later'?'aria-disabled="true"':''}><div class="chk ${state}">${state==='y'?icon('check',18):''}</div></div>`;
+const trow=(state,title,sub,right='')=>`<div class="li ${state==='y'?'done':''}">${tick(state,title)}<div class="main"><b>${title}</b><div class="fn">${sub}</div></div>${right}</div>`;
+const rows=a=>`<div class="list">${a.join('')}</div>`;
+const todayRows=({pending=false}={})=>rows([
+  trow('','Email tutor',`11:00 am · <span class="over">Overdue</span> · Study`),
+  trow('','Pull day','5:30 pm · Fitness · Ticks after a workout'),
+  trow('','Read 10 pages','9:00 pm · Study · Mon–Fri · Reminder'),
+  trow('y','Buy groceries',pending?'Personal · Waiting to sync':'Personal')]);
+const doneRows=rows([trow('y','Email tutor','11:00 am · Study'),trow('y','Pull day','5:30 pm · Fitness'),trow('y','Read 10 pages','9:00 pm · Study · Mon–Fri'),trow('y','Buy groceries','Personal')]);
+const laterRows=rows([trow('later','Team meeting','10:00 am · Work'),trow('later','Read 10 pages','9:00 pm · Study · Mon–Fri · Reminder')]);
+const moveChip='<span class="move">Move</span>';
+const missedOne=[trow('','Submit assignment','Yesterday, 6:00 pm · Study',moveChip)];
+const missedMany=[...missedOne,trow('','Read 10 pages','Missed 3 times, last yesterday · Study',moveChip),trow('','Call the bank','Mon 14 Dec · Personal',moveChip)];
+const missed=a=>`${sec('Missed',`<b class="red">${a.length}</b>`)}${rows(a)}`;
+const newBtn=()=>`<div class="add"><div class="fab">${icon('plus')}New task</div></div>`;
+const foot=()=>`${newBtn()}${tabs('task')}`;
+const tseg=(on='Week')=>seg(['Week','Month'],on);
+const stateCard=(t,sub,extra='')=>`<div class="card state" style="margin-top:20px"><p><b>${t}</b></p><p class="fn">${sub}</p>${extra}</div>`;
+const banner=(text,act)=>`<div class="list banner"><div class="li"><div class="main">${text}</div><span class="act" style="margin:0;color:var(--tx);font-weight:600">${act}</span></div></div>`;
+const tWeek=`${thead('Veteran')}${tseg()}${week(W.missed)}${missed(missedOne)}${sec('Today')}${todayRows()}${foot()}`;
+const tasks=tWeek;
+const tScreens=[
+  phone('Week, one missed (the streak ended yesterday)',tWeek),
+  phone('Month',`${thead('Veteran')}${tseg('Month')}${month()}${missed([missedMany[0],missedMany[2]])}${sec('Today')}${todayRows()}${foot()}`),
+  phone('A later day: ticks are off',`${thead()}${tseg()}${week(W.clean,3)}${sec('Thursday, 31 Dec')}${laterRows}<div class="note">You can tick these on Thursday.</div>${foot()}`,''),
+  phone('Several missed',`${thead('Veteran')}${tseg()}${week(W.several)}${missed(missedMany)}${sec('Today')}${todayRows()}${foot()}`),
+  phone('All done today',`${thead('Veteran · 13-day streak')}${tseg()}${week(W.won)}${sec('Today','All done')}${doneRows}${foot()}`,''),
+  phone('New level, said once',`${thead('All-Star · 13-day streak')}${banner('<b>You reached All-Star</b><div class="fn">1,000 XP</div>','OK')}${tseg()}${week(W.won)}${sec('Today','All done')}${doneRows}${foot()}`)
+];
+const tStates=[
+  phone('No tasks yet',`${thead('Rookie')}${tseg()}${week(W.none)}${stateCard('No tasks yet','Add your first task to start a streak.')}${foot()}`,''),
+  phone('Nothing planned this day',`${thead()}${tseg()}${week(W.clean,5)}${sec('Saturday, 2 Jan')}<div class="card state"><p><b>Nothing planned</b></p><p class="fn">A new task starts on this day.</p></div>${foot()}`,''),
+  phone('Loading: no level, marks or counts',`${thead('')}${tseg()}${week(W.none)}<div class="card state" style="margin-top:20px"><div class="spin"></div><p class="fn">Loading…</p></div>${foot()}`,''),
+  phone('Failed, nothing saved on the phone',`${thead('')}${tseg()}${week(W.none)}${stateCard("Couldn't load your tasks",'Check your connection and try again.','<div class="btn ghost" style="margin-top:20px">Try again</div>')}${foot()}`,''),
+  phone('Offline, changes waiting',`${thead()}<div class="note" style="margin:-6px 4px 12px">1 change waiting for connection</div>${tseg()}${week(W.clean)}${sec('Today')}${todayRows({pending:true})}${foot()}`,''),
+  phone('Refresh failed, saved tasks kept',`${thead()}${banner('<span class="fn">Couldn\'t refresh. Showing what is saved.</span>','Retry')}${tseg()}${week(W.clean)}${sec('Today')}${todayRows()}${foot()}`)
+];
+const abc=`<div class="kb abc">${[...'qwertyuiopasdfghjkl'].map(k=>`<span>${k}</span>`).join('')}<span>⇧</span>${[...'zxcvbnm'].map(k=>`<span>${k}</span>`).join('')}<span>⌫</span><span class="sp" style="grid-row:4">space</span></div>`;
+const pick=(label,value,fixed=false)=>`<div class="li pick"><div class="main">${label}</div><span>${value}${fixed?'':chevm}</span></div>`;
+const sw=(label,on)=>`<div class="li" role="switch" aria-checked="${on}"><div class="main">${label}</div><span class="sw ${on?'on':''}"></span></div>`;
+const days=on=>`<div class="days">${WD.map((d,i)=>`<span class="${on.includes(i)?'on':''}" aria-label="${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i]}">${d}</span>`).join('')}</div>`;
+function tform({title='New task',name='',day='Today',time='None',cat='General',repeat='Never',on=[],reminder='None',workout=false,kb=false,off=false,series=false,del=false,refused=false,note=''}={}){
+  const fields=`${nav('Cancel',title)}${series?'<div class="note" style="margin:-4px 4px 12px">Changes apply to the whole series. Past days keep their results.</div>':''}
+  <div class="field ${name?'':'ph'}"><span style="margin-right:auto">${name||'Title'}${kb?' <i class="caret" style="display:inline-block;vertical-align:middle"></i>':''}</span></div>
+  <div class="list fields">${pick(series?'Starts':'Day',day,series)}${pick('Time',time)}${time!=='None'?pick('Reminder',reminder):''}${pick('Category',cat)}</div>
+  ${refused?'<div class="note">Notifications are off for VSTREAK, so this reminder will not arrive. You can still save the task.</div><div class="link" style="margin:0 4px" role="link">Open Settings</div>':''}
+  <div class="flab">Repeat</div>${seg(['Never','Daily','Some days'],repeat)}${repeat==='Some days'?days(on):''}
+  <div class="list fields">${sw('Tick after a workout',workout)}</div>${workout?'<div class="note">Ticked for you on a day when you finish a workout.</div>':''}${note}`;
+  const btn=`<div class="btn ${off?'off':''}">${title==='New task'?'Add task':'Save changes'}</div>`;
+  return kb?`<div class="clip">${fields}</div><div class="above">${btn}</div>${abc}`
+    :`${fields}<div style="margin-top:24px">${btn}</div>${del?'<div class="btn danger" style="margin-top:8px">Delete task</div>':''}`;
+}
+const filled={name:'Read 10 pages',time:'9:00 pm',cat:'Study',repeat:'Some days',on:[0,1,2,3,4],reminder:'30 min before'};
+const single={title:'Edit task',name:'Submit assignment',day:'Thu 31 Dec',time:'6:00 pm',cat:'Study',reminder:'1 day before',del:true};
+const alertBox=(t,sub,act='Delete')=>`<div class="dim"></div><div class="alert centre"><b>${t}</b><p class="fn">${sub}</p><div class="chips"><span class="chip">Cancel</span><span class="chip red">${act}</span></div></div>`;
+const menu=`<div class="dim" style="background:transparent"></div><div class="menu" style="top:250px" role="menu">${['None','At the time','10 min before','30 min before','1 hour before','1 day before'].map(n=>`<div><i>${n==='30 min before'?'✓':''}</i>${n}</div>`).join('')}</div>`;
+const tForms=[
+  phone('New, empty: Add is off',tform({kb:true,off:true}),''),
+  phone('New, title typed',tform({kb:true,name:'Buy groceries',cat:'Personal'}),''),
+  phone('Time set: the reminder row appears',tform(filled),'short'),
+  phone('Reminder choices (native menu)',tform(filled)+menu,''),
+  phone('Reminders not allowed',tform({...filled,refused:true}),'short'),
+  phone('Edit a single task',tform(single),'short'),
+  phone('Edit a repeating task, workout on',tform({title:'Edit task',name:'Pull day',day:'Mon 7 Dec',time:'5:30 pm',cat:'Fitness',repeat:'Some days',on:[0,2,4],workout:true,series:true,del:true}),'short'),
+  phone('Delete a single task',tform(single)+alertBox('Delete this task?','“Submit assignment” is removed.'),''),
+  phone('Delete a repeating task',tform({title:'Edit task',...filled,day:'Mon 7 Dec',series:true,del:true})+alertBox('Delete this repeating task?','All coming days of “Read 10 pages” are removed. Past days keep their results.'),'')
+];
+function moveBody({name='Submit assignment',sub='Missed yesterday, 6:00 pm',sel='Today',other='Choose a day',time='6:00 pm',go='Move to today',note='',skip='Skip'}={}){
+  return `<b style="font-size:calc(20px*var(--k))">${name}</b><div class="fn" style="margin-bottom:14px">${sub}</div>
+  <div class="cats">${['Today','Tomorrow',other].map(n=>`<span class="${n===sel?'on':''}">${n===sel?'✓ ':''}${n}</span>`).join('')}</div>
+  <div class="list fields" style="background:var(--s2)">${pick('Time',time)}</div>${note?`<div class="note">${note}</div>`:''}
+  <div class="btn" style="margin-top:20px">${go}</div><div class="btn ghost" style="margin-top:8px">${skip}</div><div class="btn danger" style="margin-top:8px">Delete task</div>`;
+}
+const under=`${thead('Veteran')}${tseg()}${week(W.several)}${missed(missedMany)}${tabs('task')}<div class="scrim"></div>`;
+const sheet=b=>`<div class="sheet"><div class="grab"></div>${b}</div>`;
+const many={name:'Read 10 pages',sub:'Missed 3 times, last yesterday',time:'9:00 pm',skip:'Skip all 3',note:'Makes one copy on the new day and keeps the series. The 2 older missed days are skipped.'};
+const tMove=[
+  phone('Move a missed task',under+sheet(moveBody()),''),
+  phone('A chosen day',under+sheet(moveBody({sel:'Mon 4 Jan',other:'Mon 4 Jan',go:'Move to Mon 4 Jan'})),''),
+  phone('A missed repeating task',under+sheet(moveBody(many)),''),
+  phone('Settings: the missed notice',`${nav('Tasks','Settings')}<div class="list fields">${sw('Missed task notice',true)}</div><div class="note">A notification at 9:00 am after a day with tasks left undone.</div>`,'')
+];
+const tLarge=[
+  phone('Largest text: Tasks, whole scroll',`${thead('Veteran')}${tseg()}${week(W.missed)}${missed(missedOne)}${sec('Today')}${todayRows()}${foot()}`,'tall xl'),
+  phone('Largest text: form, keyboard up',tform({kb:true,name:'Buy groceries'}),'xl'),
+  phone('Largest text: form, whole scroll',tform(filled),'short xl'),
+  phone('Largest text: move sheet, whole scroll',moveBody(many),'short xl sheetpage')
+];
+const groups={screens,states,forms,other,meal,large,tScreens,tStates,tForms,tMove,tLarge};
+const titles={screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size',tScreens:'Tasks screen',tStates:'Tasks states',tForms:'Task form',tMove:'Move and settings',tLarge:'Tasks at the largest text size'};
 const moneyGroup=(m,k)=>`<h1>${titles[k]}</h1><div class="row" style="align-items:flex-start">${groups[k].map(p=>`<div><h3>${p.label}</h3><div class="phone m ${m} ${p.cls}">${p.body}</div></div>`).join('')}</div>`;
 const q=new URLSearchParams(location.search),only=q.get('theme'),show=q.get('show');
-out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1>`+(show?'':`<div class="row" style="align-items:flex-start">${[todayFull,tasks,agent].map(s=>`<div class="phone ${m} ${s===agent?'':'tall'}">${s}</div>`).join('')}</div>`)+(show?[show]:Object.keys(groups)).map(k=>moneyGroup(m,k)).join('')).join('');
+out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1>`+(show?'':`<div class="row" style="align-items:flex-start">${[todayFull,tasks,agent].map(s=>`<div class="phone ${m} ${s===agent?'':s===tasks?'m tall':'tall'}">${s}</div>`).join('')}</div>`)+(show?[show]:Object.keys(groups)).map(k=>moneyGroup(m,k)).join('')).join('');
 </script>

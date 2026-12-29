@@ -9,7 +9,7 @@ test('the Money tab comes after Food, under a wallet, with no widget and no acti
   expect(moneyManifest).toMatchObject({ id: 'money', title: 'Money', route: 'money', icon: 'wallet-outline', tabOrder: 30 });
   expect(moneyManifest.widgets).toBeUndefined();
   expect(moneyManifest.action).toBeUndefined();
-  expect(registry.tabs().map((m) => m.id)).toEqual(['gym', 'food', 'money']);
+  expect(registry.tabs().map((m) => m.id)).toEqual(['gym', 'food', 'money', 'tasks']);
 });
 
 test('Money keeps the price of a meal', () => {

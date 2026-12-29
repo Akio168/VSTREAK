@@ -1,3 +1,4 @@
+import { localDateString } from '@/core/dates';
 import { SET_PADDING_MS, sessionDurationMs } from '@/modules/gym/calories';
 import type { PrEvent, SetAnalysis } from '@/modules/gym/pr';
 import { SESSION_GAP_MS } from '@/modules/gym/sessions';
@@ -11,6 +12,22 @@ export function activeWorkout(sessions: readonly GymSession[]): GymSession | nul
     if (best === null || Date.parse(s.startedAt) > Date.parse(best.startedAt)) best = s;
   }
   return best;
+}
+
+/** Whether a workout that was started by hand and holds a set ended on `date`. */
+export function finishedWorkoutOn(
+  sessions: readonly GymSession[],
+  sets: readonly GymSet[],
+  date: string,
+  timeZone: string,
+): boolean {
+  return sessions.some(
+    (s) =>
+      s.mode === 'manual' &&
+      s.endedAt !== null &&
+      localDateString(new Date(s.endedAt), timeZone) === date &&
+      sets.some((set) => set.sessionId === s.id),
+  );
 }
 
 export type WorkoutStats = {

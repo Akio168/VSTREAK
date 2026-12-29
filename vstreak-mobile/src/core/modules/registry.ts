@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { BurnedTodaySource } from '@/core/energy/burnedToday';
 import type { MealExpenseSource } from '@/core/money/mealExpense';
+import type { WorkoutTodaySource } from '@/core/training/workoutToday';
 import type { IconSpec } from '@/ui/Icon';
 
 /** Third-party material that must be credited. Settings lists them. */
@@ -29,6 +30,10 @@ export type ModuleManifest = {
   BurnedToday?: BurnedTodaySource;
   /** Keeps the price of another module's meals. At most one module may. */
   MealExpense?: MealExpenseSource;
+  /** Says whether a workout was finished today. At most one module may. */
+  WorkoutToday?: WorkoutTodaySource;
+  /** Mounted once, around whichever tab is open. It shows nothing. */
+  Background?: ComponentType;
 };
 
 export function createRegistry(manifests: readonly ModuleManifest[]) {
@@ -37,6 +42,7 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
   const widgetIds = new Set<string>();
   let burnedToday: BurnedTodaySource | undefined;
   let mealExpense: MealExpenseSource | undefined;
+  let workoutToday: WorkoutTodaySource | undefined;
   for (const m of manifests) {
     if (ids.has(m.id)) throw new Error(`Duplicate module id: ${m.id}`);
     if (routes.has(m.route)) throw new Error(`Duplicate module route: ${m.route}`);
@@ -49,6 +55,10 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
     if (m.MealExpense) {
       if (mealExpense) throw new Error('Two modules supply MealExpense');
       mealExpense = m.MealExpense;
+    }
+    if (m.WorkoutToday) {
+      if (workoutToday) throw new Error('Two modules supply WorkoutToday');
+      workoutToday = m.WorkoutToday;
     }
     for (const w of m.widgets ?? []) {
       if (widgetIds.has(w.id)) throw new Error(`Duplicate widget id: ${w.id}`);
@@ -65,6 +75,9 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
     action: (): ModuleAction | undefined => tabs().find((m) => m.action)?.action,
     burnedToday: (): BurnedTodaySource | undefined => burnedToday,
     mealExpense: (): MealExpenseSource | undefined => mealExpense,
+    workoutToday: (): WorkoutTodaySource | undefined => workoutToday,
+    backgrounds: (): { id: string; Component: ComponentType }[] =>
+      manifests.flatMap((m) => (m.Background ? [{ id: m.id, Component: m.Background }] : [])),
     credits: (): ModuleCredit[] => tabs().flatMap((m) => m.credits ?? []),
     widgets: (): ModuleWidget[] =>
       manifests.flatMap((m) => m.widgets ?? []).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),
