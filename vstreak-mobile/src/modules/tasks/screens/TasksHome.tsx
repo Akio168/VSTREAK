@@ -111,6 +111,7 @@ export function TasksHome() {
       parts.push({ text: 'Overdue', alert: true });
     parts.push({ text: categoryOf(task.category).name });
     if (task.repeatDays !== null) parts.push({ text: repeatText(task.repeatDays) });
+    if (task.tickOnWorkout) parts.push({ text: 'Ticks after a workout' });
     if (waiting.has(task.id) || waiting.has(`${task.id}:${localDate}`)) parts.push({ text: 'Waiting to sync' });
     return parts;
   };
