@@ -1,5 +1,8 @@
 import { addDays, addMonths, monthOf, monthRange, shortDate, weekRange } from '@/core/dates';
 
+/** The reminder of a day before, which is not counted in minutes when the clocks change. */
+export const DAY_BEFORE = 1440;
+
 const SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -28,6 +31,20 @@ export function repeatText(mask: number): string {
   const inARow = chosen.length > 2 && chosen[chosen.length - 1] - chosen[0] === chosen.length - 1;
   return inARow ? `${SHORT[chosen[0]]}–${SHORT[chosen[chosen.length - 1]]}` : chosen.map((i) => SHORT[i]).join(', ');
 }
+
+/** What a task offers, in minutes before its time. Null is no reminder. */
+export const REMINDERS: readonly { value: number | null; label: string }[] = [
+  { value: null, label: 'None' },
+  { value: 0, label: 'At the time' },
+  { value: 10, label: '10 min before' },
+  { value: 30, label: '30 min before' },
+  { value: 60, label: '1 hour before' },
+  { value: DAY_BEFORE, label: '1 day before' },
+];
+
+/** The assistant may have set one that is not offered. */
+export const reminderText = (minutes: number | null) =>
+  REMINDERS.find((r) => r.value === minutes)?.label ?? `${minutes} min before`;
 
 /** "Today", "Tomorrow", otherwise "Thu 31 Dec", with the year if it differs from today's. */
 export function dayText(localDate: string, today: string): string {

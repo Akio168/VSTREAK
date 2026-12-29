@@ -1,6 +1,6 @@
 import { addDays, instantOf, localDateString } from '@/core/dates';
 import type { Reminder } from '@/core/reminders/plan';
-import { dayText, timeText } from '@/modules/tasks/components/format';
+import { DAY_BEFORE, dayText, timeText } from '@/modules/tasks/components/format';
 import { occurrencesOn } from '@/modules/tasks/occurrences';
 import type { TaskState } from '@/modules/tasks/state';
 import type { Occurrence } from '@/modules/tasks/types';
@@ -14,7 +14,6 @@ const MOST = 50;
 const NOTICE_AT = 9 * 60;
 /** One whose time has just passed is still wanted, or a phone that delivers late would not deliver it at all. */
 const LATE = 15 * MINUTE;
-export const DAY_BEFORE = 1440;
 
 const pathOf = (localDate: string) => `/tasks?day=${localDate}`;
 
@@ -46,7 +45,7 @@ function missedReminder(count: number, localDate: string, timeZone: string): Rem
 export function wantedReminders(state: TaskState, { now, timeZone, missedNotice }: Options): Reminder[] {
   const today = localDateString(now, timeZone);
   const from = now.getTime() - LATE;
-  const until = now.getTime() + DAYS_AHEAD * DAY_BEFORE * MINUTE;
+  const until = now.getTime() + DAYS_AHEAD * 24 * 60 * MINUTE;
   // From yesterday, whose notice comes today, to one day more, whose reminders can come the day before.
   return Array.from({ length: DAYS_AHEAD + 3 }, (_, i) => addDays(today, i - 1))
     .flatMap((date) => {
