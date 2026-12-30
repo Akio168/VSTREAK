@@ -101,7 +101,7 @@ test.each(['open', 'skipped', 'done'] as const)('leaves a task that is already %
   expect(queued()).toEqual([]);
 });
 
-test('does not tick again when the tick is taken back or put back to nothing', async () => {
+test('does not tick again when the tick is taken back or could not be saved', async () => {
   const { days, queued, client, settle } = await start();
   for (const status of ['open', 'none'] as const) {
     await settle(() => client.setQueryData(taskKeys.state('u1'), { ...loaded, days: [day('gym', TODAY, status)] }));
@@ -110,10 +110,26 @@ test('does not tick again when the tick is taken back or put back to nothing', a
   expect(queued()).toEqual(['task_days', 'xp_events']);
 });
 
-test('leaves a task that was ticked by hand, also when that is undone', async () => {
-  const { queued, client, settle } = await start({ ...loaded, days: [day('gym', TODAY, 'done')] });
-  await settle(() => client.setQueryData(taskKeys.state('u1'), loaded));
+test.each<[string, TaskState]>([
+  ['added', { ...loaded, tasks: [task('other')] }],
+  ['changed to ask for it', { ...loaded, tasks: [task('gym'), task('other')] }],
+  ['moved to today', { ...loaded, tasks: [{ ...gym, localDate: '2026-12-29' }] }],
+  ['ticked by hand, when that is undone', { ...loaded, days: [day('gym', TODAY, 'done')] }],
+])('a task that is %s after the workout is ticked at once, as it would be after a restart', async (_name, before) => {
+  const { days, queued, client, settle } = await start(before);
   expect(queued()).toEqual([]);
+  expect(clearNotice).not.toHaveBeenCalled();
+  await settle(() => client.setQueryData(taskKeys.state('u1'), loaded));
+  expect(days()).toEqual([expect.objectContaining({ taskId: 'gym', localDate: TODAY, status: 'done' })]);
+  expect(queued()).toEqual(['task_days', 'xp_events']);
+});
+
+test('ticks a second task that is added after the first was ticked', async () => {
+  const { days, client, settle } = await start();
+  await settle(() =>
+    client.setQueryData<TaskState>(taskKeys.state('u1'), (s) => ({ ...s!, tasks: [...s!.tasks, task('run', { tickOnWorkout: true })] })),
+  );
+  expect(days()?.map((d) => [d.taskId, d.status])).toEqual([['gym', 'done'], ['run', 'done']]);
 });
 
 describe('reminders', () => {

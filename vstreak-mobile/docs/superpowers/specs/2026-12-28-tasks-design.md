@@ -142,7 +142,7 @@ Uses `expo-notifications` (`~58.1.12`). Its documentation says local notificatio
 
 A contract through core like `BurnedToday`: gym supplies whether a workout was finished today, tasks reads it. A finished workout is one started by hand, ended, and holding at least one set.
 
-When it becomes true, each task of today with `tick_on_workout` and no stored state (or `none`) is ticked, by the normal action with XP. An unticked one has the state `open`, so it is not ticked again. The part that listens is mounted in the tabs layout, so the tab need not be open.
+While it is true, each task of today with `tick_on_workout` and no stored state (or `none`) is ticked, by the normal action with XP. That includes a task that is added, changed or moved to today after the workout: it is ticked at once. The rule looks only at what is stored, so a restart changes nothing. An unticked one has the state `open`, so it is not ticked again. A tick that could not be saved is tried again only when the app is next started. The part that listens is mounted in the tabs layout, so the tab need not be open.
 
 ## 9. Functions for the assistant
 

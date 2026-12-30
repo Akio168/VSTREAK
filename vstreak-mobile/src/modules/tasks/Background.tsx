@@ -45,25 +45,24 @@ function PlanReminders() {
   return null;
 }
 
-/** Ticks today's tasks that ask for it when a workout is finished. */
+/** Ticks the tasks of today that ask for it once a workout is finished, also those that are added later that day. */
 function TickOnWorkout({ finished }: { finished: boolean }) {
   const userId = useAuth().session?.user.id;
   const { today } = useToday();
   const { data } = useTaskState();
   const { completeTask } = useTaskActions();
-  // Once a day: a tick that was taken back, or that could not be saved, is not made again.
-  const handled = useRef<string>(undefined);
+  // A tick that could not be saved comes back as unticked. Trying it again at once would never end.
+  const tried = useRef(new Set<string>());
 
   useEffect(() => {
     if (!finished || !userId || !today || !data) return;
-    const key = `${userId}:${today}`;
-    if (handled.current === key) return;
-    const due = occurrencesOn(today, data.tasks, data.days).filter((o) => o.task.tickOnWorkout && o.status === null);
-    const results = due.map((o) => completeTask(o.task.id, today));
-    if (!results.every((r) => r.ok)) return;
-    handled.current = key;
+    const keyOf = (taskId: string) => `${userId}:${today}:${taskId}`;
+    const ticked = occurrencesOn(today, data.tasks, data.days)
+      .filter((o) => o.task.tickOnWorkout && o.status === null && !tried.current.has(keyOf(o.task.id)))
+      .filter((o) => completeTask(o.task.id, today).ok);
+    ticked.forEach((o) => tried.current.add(keyOf(o.task.id)));
     // An automatic tick is now the latest action, so an Undo on screen could no longer be used.
-    if (results.length > 0) clearNotice();
+    if (ticked.length > 0) clearNotice();
   }, [finished, userId, today, data, completeTask]);
 
   return null;
