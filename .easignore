@@ -1,0 +1,43 @@
+# What the cloud build does not receive. This file replaces every .gitignore for uploads,
+# so it repeats their rules.
+
+# secrets
+.env
+.env.*
+!.env.example
+*.local
+*.db
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# not part of the app
+.git/
+.claude/
+.worktrees/
+.superpowers/
+/old-vstreak/
+
+# generated
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+*.log
+*.tsbuildinfo
+__pycache__/
+flask_session/
+.venv/
+/vstreak-mobile/ios/
+/vstreak-mobile/android/
+/vstreak-mobile/supabase/.temp/
+
+# downloaded media and mockup data
+.media/
+/vstreak-mobile/assets/exercise-demos/
+/vstreak-mobile/docs/design/model/muscles.glb.js
