@@ -6,6 +6,8 @@ import * as SystemUI from 'expo-system-ui';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { loadAppearance } from '@/core/appearance';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
+import { setCalendarSwitch } from '@/core/calendar/calendarSwitch';
+import { phoneCalendar } from '@/core/calendar/phoneCalendar';
 import { clearLocalFiles } from '@/core/offline/clearLocalFiles';
 import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
@@ -55,7 +57,10 @@ function Gate() {
 
   // The next person must not see the titles of these tasks.
   useEffect(() => {
-    if (status === 'signedOut') void reminders.cancelAll();
+    if (status !== 'signedOut') return;
+    void reminders.cancelAll();
+    setCalendarSwitch(false);
+    void phoneCalendar.remove();
   }, [status]);
 
   return (

@@ -7,7 +7,9 @@ A cross-platform (iOS and Android) personal life-tracking app: gym PRs, finance,
 1. Install Node.js LTS and Docker Desktop.
 2. `npm install`
 3. `cp .env.example .env` and fill in your Supabase project URL and publishable key.
-4. `npx expo start` and open the app in Expo Go or an emulator.
+4. `npx expo start --go` and open the app in Expo Go. Without `--go`, Expo looks for the development build.
+
+The phone calendar needs a development build, because Expo Go does not support it. Everything else works in both. For Android, with Android Studio installed, `ANDROID_HOME` and `JAVA_HOME` set, and the phone connected with USB debugging on: `npx expo run:android`. After that, `npx expo start` is enough until a native package or `app.json` changes.
 
 Optional: put the RepDB free-tier stills in `.media/stills/` as `<slug>-start.webp` and `<slug>-peak.webp`, run `npm run import-demos` and restart Expo. Without them the app shows 'No demo yet'. The images may not be committed. A cloud build that follows `.gitignore` leaves them out.
 

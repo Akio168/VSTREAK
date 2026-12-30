@@ -46,6 +46,13 @@
           "photosPermission": "VSTREAK uses the photos you choose to estimate your meals.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "VSTREAK adds a calendar with your tasks and keeps it up to date.",
+          "remindersPermission": false
+        }
       ]
     ],
     "experiments": {

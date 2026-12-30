@@ -15,6 +15,12 @@ jest.mock('@/core/reminders/reminders', () => ({
     return mockReminders;
   },
 }));
+const mockCalendar = { available: true, permission: jest.fn(), ask: jest.fn() };
+jest.mock('@/core/calendar/phoneCalendar', () => ({
+  get phoneCalendar() {
+    return mockCalendar;
+  },
+}));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -32,6 +38,9 @@ jest.mock('@/modules', () => ({
 beforeEach(() => {
   mockReminders.permission.mockResolvedValue('granted');
   mockReminders.ask.mockReset();
+  mockCalendar.available = true;
+  mockCalendar.permission.mockResolvedValue('askable');
+  mockCalendar.ask.mockReset();
 });
 
 test('a credit row opens its address', async () => {
@@ -78,4 +87,28 @@ test('the missed notice is on, can be switched off, and asks for permission when
   await act(async () => fireEvent(toggle(), 'valueChange', true));
   expect(mockReminders.ask).toHaveBeenCalledTimes(1);
   expect(screen.queryByText(off)).toBeNull();
+});
+
+const calendarRow = { name: 'Show tasks in phone calendar' };
+
+test('the phone calendar is off, asks for access when switched on, and says when it is refused', async () => {
+  const off = 'Calendar access is off for VSTREAK, so your tasks are not updated there.';
+  mockCalendar.ask.mockResolvedValue(false);
+  await render(<Settings />);
+  const toggle = () => screen.getByRole('switch', calendarRow);
+  expect(toggle().props.value).toBe(false);
+  expect(screen.queryByText(off)).toBeNull();
+  await act(async () => fireEvent(toggle(), 'valueChange', true));
+  expect(mockCalendar.ask).toHaveBeenCalledTimes(1);
+  expect(await AsyncStorage.getItem('phoneCalendar')).toBe('on');
+  expect(screen.getByText(off)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Open Settings' })).toBeTruthy();
+  await fireEvent(toggle(), 'valueChange', false);
+  expect(screen.queryByText(off)).toBeNull();
+});
+
+test('there is no phone calendar row where it cannot be reached, as in Expo Go', async () => {
+  mockCalendar.available = false;
+  await render(<Settings />);
+  expect(screen.queryByRole('switch', calendarRow)).toBeNull();
 });
