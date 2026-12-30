@@ -10,7 +10,7 @@ Log your training, your spending and your daily tasks in one place, earn XP and 
 ![App](https://img.shields.io/badge/app-Expo%20SDK%2058-000020?logo=expo&logoColor=white)
 ![Language](https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Backend](https://img.shields.io/badge/backend-Supabase-3FCF8E?logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/unit%20and%20component%20tests-1615-brightgreen)
+![Tests](https://img.shields.io/badge/unit%20and%20component%20tests-1634-brightgreen)
 
 [Features](#-features) · [Status](#-status) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Testing](#-how-it-is-tested) · [Roadmap](#-roadmap) · [License](#-license-and-third-party-notices)
 
