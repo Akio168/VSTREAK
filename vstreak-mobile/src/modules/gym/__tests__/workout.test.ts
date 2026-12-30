@@ -124,6 +124,17 @@ describe('finishedWorkoutOn', () => {
     expect(on([s])).toBe(false);
   });
 
+  test.each<[string, string]>([
+    ['with sets after its start', '2026-12-21T10:00:00.000Z'],
+    ['that starts after its last set', '2026-12-21T10:30:00.000Z'],
+  ])('not a forgotten one that was closed by the app, %s', (_name, startedAt) => {
+    const [{ session: s, endedAt }] = staleWorkouts([session('s', { startedAt })], sets, new Date('2026-12-21T15:00:00.000Z')).close;
+    expect(on([{ ...s, endedAt }])).toBe(false);
+    // As the database writes it.
+    expect(on([{ ...s, endedAt: endedAt.replace('.000Z', '+00:00') }])).toBe(false);
+    expect(on([{ ...s, endedAt }, { ...ended, startedAt }])).toBe(true);
+  });
+
   test('counts on the day it ended, in the time zone given', () => {
     const overnight = session('s', { localDate: '2026-12-21', endedAt: '2026-12-21T16:30:00.000Z' });
     expect(on([overnight], '2026-12-22', 'Asia/Singapore')).toBe(true);
