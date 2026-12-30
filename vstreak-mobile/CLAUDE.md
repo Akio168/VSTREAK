@@ -7,8 +7,8 @@ A cross-platform (iOS and Android) personal life-tracking app. It is a new proje
 ### Modules (each self-contained)
 
 - **Gym**: log sets per exercise or machine, detect PRs, track weekly PRs and calories burned, and show a body muscle map.
-- **Finance**: log and categorize expenses, with spending summaries.
-- **Tasks / XP / streaks**: daily tasks, an XP ledger, levels and real consecutive-day streaks.
+- **Money**: log expenses and income, one monthly budget, spending charts, and prices on meals.
+- **Tasks / XP / streaks**: single and repeating tasks, missed tasks, phone reminders, an XP ledger, levels and day streaks. A finished workout can tick a task.
 - **Dashboard**: widgets contributed by each module (PRs of the week, calories burned, muscle map preview, spending, XP and streak).
 - **Assistant**: one Jarvis-style assistant that is both coach and agent. Always available from any screen, reads and writes through module-registered tools (low-risk writes run with Undo, risky ones ask first), and later adds voice and proactive nudges.
 - More trackers will be added by the owner. Keep every tracker a self-contained module.
@@ -41,10 +41,11 @@ The approved design is in `docs/superpowers/specs/`. Read it before changing arc
 - Colours come from `useTheme()` or `createStyles()` in `src/ui/theme.ts`.
 - Exercise images are never committed; see the README.
 - A module's manifest can contribute several dashboard widgets, as an ordered list.
+- Only `src/core/reminders/reminders.ts` imports `expo-notifications`.
 
 ## Carried-over rules
 
-- XP: +10 per completed task, +50 once per day when all of that day's tasks are done.
+- XP: +10 per completed task, +50 once per day when the day's last open task is ticked that day. A day an unfinished task was moved, skipped or deleted from earns no +50.
 - Levels by XP threshold: 0 Rookie, 100 Grinder, 250 Pro, 500 Veteran, 1000 All-Star, 2000 Legend, 3500 GOAT, 5500 Mythic.
 - Task categories: General, Study, Coding, Fitness, Work, Personal.
 - Look: iOS-standard styling that follows the system light or dark setting.
