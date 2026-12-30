@@ -227,7 +227,7 @@ describe('permission', () => {
       return allow('granted');
     });
     expect(await phoneCalendar.ask()).toBe(true);
-    await phoneCalendar.sync([event('a')]);
+    await new Promise((resolve) => setImmediate(resolve));
     expect(calls).toEqual(['add a']);
   });
 
