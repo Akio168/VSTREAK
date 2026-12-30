@@ -84,6 +84,43 @@ export function resolveTimeZone(profileTimeZone: string | undefined | null): str
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+// Building one is slow, and planning reminders asks for many instants in one zone.
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+/** How far the clocks of a time zone are ahead of UTC at an instant, in milliseconds. */
+function offsetAt(ms: number, timeZone: string): number {
+  let clock = clocks.get(timeZone);
+  if (!clock) {
+    clock = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    clocks.set(timeZone, clock);
+  }
+  const parts = clock.formatToParts(new Date(ms));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)!.value);
+  const wall = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour') % 24, get('minute'));
+  return wall - Math.floor(ms / 60_000) * 60_000;
+}
+
+/**
+ * When the clocks of a time zone show this time. A time that a clock change repeats is the first of the two, and one
+ * that it skips comes as much later as the clocks go forward.
+ */
+export function instantOf(localDate: string, minutes: number, timeZone: string): Date {
+  const [y, m, d] = parse(localDate);
+  const wall = Date.UTC(y, m - 1, d, 0, minutes);
+  const before = wall - offsetAt(wall - DAY_MS, timeZone);
+  const after = wall - offsetAt(wall + DAY_MS, timeZone);
+  const at = [before, after].find((ms) => ms + offsetAt(ms, timeZone) === wall);
+  return new Date(at ?? before);
+}
+
 /** "Today", "Yesterday", a weekday within the last week, otherwise the date, with the year if it differs from today's. */
 export function dayLabel(localDate: string, today: string): string {
   const [y, m, d] = parse(localDate);

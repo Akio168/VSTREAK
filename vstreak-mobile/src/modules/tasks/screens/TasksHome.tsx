@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { addDays, longDate, resolveTimeZone } from '@/core/dates';
@@ -8,6 +8,7 @@ import { SyncIndicator } from '@/core/offline/SyncIndicator';
 import { useSyncStatus } from '@/core/offline/syncStatus';
 import { useProfile } from '@/core/profile/profile';
 import { useToday } from '@/core/useToday';
+import { isDay } from '@/modules/tasks/api';
 import { categoryOf } from '@/modules/tasks/categories';
 import { Calendar } from '@/modules/tasks/components/Calendar';
 import {
@@ -79,6 +80,15 @@ export function TasksHome() {
   const selected = picked ?? today;
   const first = today ? addDays(today, -HISTORY_DAYS) : null;
   const select = (date: string) => setPicked(date === today ? null : date);
+
+  // A tapped reminder names its day. It is taken out of the route again, so that the next tap counts too.
+  const { day } = useLocalSearchParams<{ day?: string }>();
+  useEffect(() => {
+    if (!day || !today || !first) return;
+    if (isDay(day) && day >= first) setPicked(day === today ? null : day);
+    router.setParams({ day: undefined });
+  }, [day, today, first, router]);
+
   const open = (path: string) => {
     clearNotice();
     router.push(href(path));
@@ -111,6 +121,7 @@ export function TasksHome() {
       parts.push({ text: 'Overdue', alert: true });
     parts.push({ text: categoryOf(task.category).name });
     if (task.repeatDays !== null) parts.push({ text: repeatText(task.repeatDays) });
+    if (task.remindBefore !== null) parts.push({ text: 'Reminder' });
     if (task.tickOnWorkout) parts.push({ text: 'Ticks after a workout' });
     if (waiting.has(task.id) || waiting.has(`${task.id}:${localDate}`)) parts.push({ text: 'Waiting to sync' });
     return parts;

@@ -1,13 +1,15 @@
 import { MenuView } from '@expo/ui/community/menu';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { NotificationsOff } from '@/core/reminders/NotificationsOff';
+import { useReminderPermission } from '@/core/reminders/useReminderPermission';
 import { useHasWorkoutToday } from '@/core/training/workoutToday';
 import { useToday } from '@/core/useToday';
 import type { TaskChanges } from '@/modules/tasks/api';
 import { categoryOf, TASK_CATEGORIES } from '@/modules/tasks/categories';
 import { confirmDelete } from '@/modules/tasks/components/confirmDelete';
-import { dayText, WEEKDAY_NAMES } from '@/modules/tasks/components/format';
+import { dayText, reminderText, REMINDERS, WEEKDAY_NAMES } from '@/modules/tasks/components/format';
 import { report } from '@/modules/tasks/components/notice';
 import { TimeRow } from '@/modules/tasks/components/TimeRow';
 import { useWeekInset } from '@/modules/tasks/components/useWeekInset';
@@ -21,9 +23,10 @@ import { Chevron, List } from '@/ui/List';
 import { LoadState } from '@/ui/LoadState';
 import { Screen } from '@/ui/Screen';
 import { SegmentedControl } from '@/ui/SegmentedControl';
+import { SwitchRow } from '@/ui/SwitchRow';
 import { Text } from '@/ui/Text';
 import { TextField } from '@/ui/TextField';
-import { createStyles, theme, useTheme } from '@/ui/theme';
+import { createStyles, theme } from '@/ui/theme';
 import { useLeaveForm } from '@/ui/useLeaveForm';
 
 type Repeat = 'never' | 'daily' | 'some';
@@ -68,7 +71,6 @@ function ExistingTask({ id }: { id: string }) {
 
 function Form({ before, startDay }: { before?: Task; startDay?: string }) {
   const styles = useStyles();
-  const { colors } = useTheme();
   const hasWorkouts = useHasWorkoutToday();
   const inset = useWeekInset();
   const { today } = useToday();
@@ -79,6 +81,10 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
   // Null until one is picked: a new task starts today, which waits for the profile's time zone.
   const [picked, setPicked] = useState<string | null>(before?.localDate ?? null);
   const [time, setTime] = useState(before?.timeMinutes ?? null);
+  const [reminder, setReminder] = useState(before?.remindBefore ?? null);
+  // Without a time there is none. The choice is kept, in case a time is set again.
+  const remindBefore = time === null ? null : reminder;
+  const { permission, ask } = useReminderPermission();
   const initialCategory = before ? categoryOf(before.category).id : 'general';
   const [category, setCategory] = useState(initialCategory);
   const initialRepeat: Repeat = !series ? 'never' : before.repeatDays === DAILY ? 'daily' : 'some';
@@ -101,6 +107,7 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
     // A series starts where it started.
     if (!series && date && date !== before.localDate) changes.localDate = date;
     if (time !== before.timeMinutes) changes.timeMinutes = time;
+    if (remindBefore !== before.remindBefore) changes.remindBefore = remindBefore;
     if (repeat !== initialRepeat || weekdays !== initialDays) changes.repeatDays = repeatDays;
     if (tickOnWorkout !== before.tickOnWorkout) changes.tickOnWorkout = tickOnWorkout;
   }
@@ -109,11 +116,16 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
     : title !== '' || picked !== null || time !== null || category !== 'general' || repeat !== 'never' || tickOnWorkout;
   const { left, leave } = useLeaveForm(unsaved);
 
+  const chooseReminder = (minutes: number | null) => {
+    setReminder(minutes);
+    if (minutes !== null) void ask();
+  };
+
   const save = () => {
     if (left() || !complete) return;
     const result = before
       ? editTask(before.id, changes)
-      : createTask({ title, category, localDate: date, timeMinutes: time, repeatDays, tickOnWorkout });
+      : createTask({ title, category, localDate: date, timeMinutes: time, repeatDays, remindBefore, tickOnWorkout });
     if (!result.ok) {
       setProblem(result.message);
       return;
@@ -183,23 +195,28 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
           />
         ) : null}
         <TimeRow value={time} onChange={setTime} />
-        <MenuView
+        {time !== null ? (
+          <MenuRow
+            title="Reminder"
+            value={reminderText(remindBefore)}
+            options={REMINDERS.map((r) => ({ id: String(r.value), title: r.label, on: r.value === remindBefore }))}
+            onPick={(id) => chooseReminder(REMINDERS.find((r) => String(r.value) === id)!.value)}
+          />
+        ) : null}
+        <MenuRow
           title="Category"
-          actions={TASK_CATEGORIES.map((c) => ({ id: c.id, title: c.name, state: c.id === category ? 'on' : 'off' }))}
-          onPressAction={({ nativeEvent }) => setCategory(nativeEvent.event)}
-        >
-          <View
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={`Category, ${categoryOf(category).name}`}
-            style={styles.row}
-          >
-            <Text style={styles.label}>Category</Text>
-            <Text tone="muted">{categoryOf(category).name}</Text>
-            <Chevron />
-          </View>
-        </MenuView>
+          value={categoryOf(category).name}
+          options={TASK_CATEGORIES.map((c) => ({ id: c.id, title: c.name, on: c.id === category }))}
+          onPick={setCategory}
+        />
       </List>
+      {remindBefore !== null ? (
+        <NotificationsOff
+          permission={permission}
+          ask={ask}
+          text="Notifications are off for VSTREAK, so this reminder will not arrive. You can still save the task."
+        />
+      ) : null}
       <View style={styles.group}>
         <Text variant="label" tone="muted">
           Repeat
@@ -231,18 +248,7 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
       {hasWorkouts ? (
         <View style={styles.group}>
           <List>
-            <View style={styles.row}>
-              <Text style={styles.label}>Tick after a workout</Text>
-              <Switch
-                accessibilityRole="switch"
-                accessibilityLabel="Tick after a workout"
-                value={tickOnWorkout}
-                onValueChange={setTickOnWorkout}
-                trackColor={{ true: colors.tintFill, false: colors.fill }}
-                // On, the track is the accent, which the default white thumb would vanish into.
-                thumbColor={tickOnWorkout ? colors.onTint : undefined}
-              />
-            </View>
+            <SwitchRow title="Tick after a workout" value={tickOnWorkout} onChange={setTickOnWorkout} />
           </List>
           {tickOnWorkout ? (
             <Text variant="footnote" tone="muted">
@@ -253,6 +259,31 @@ function Form({ before, startDay }: { before?: Task; startDay?: string }) {
       ) : null}
       {before ? <Button title="Delete task" variant="danger" onPress={() => remove(before)} /> : null}
     </Screen>
+  );
+}
+
+type MenuRowProps = {
+  title: string;
+  value: string;
+  options: { id: string; title: string; on: boolean }[];
+  onPick: (id: string) => void;
+};
+
+/** A row that opens the platform's own menu. */
+function MenuRow({ title, value, options, onPick }: MenuRowProps) {
+  const styles = useStyles();
+  return (
+    <MenuView
+      title={title}
+      actions={options.map(({ id, title: name, on }) => ({ id, title: name, state: on ? 'on' : 'off' }))}
+      onPressAction={({ nativeEvent }) => onPick(nativeEvent.event)}
+    >
+      <View accessible accessibilityRole="button" accessibilityLabel={`${title}, ${value}`} style={styles.row}>
+        <Text style={styles.label}>{title}</Text>
+        <Text tone="muted">{value}</Text>
+        <Chevron />
+      </View>
+    </MenuView>
   );
 }
 

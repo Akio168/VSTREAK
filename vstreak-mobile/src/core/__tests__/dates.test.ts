@@ -1,4 +1,4 @@
-import { monthLabel, shortDate, shortMonth, addDays, addMonths, dayLabel, fullDate, isValidTimeZone, localDateString, longDate, monthOf, monthRange, resolveTimeZone, weekRange } from '@/core/dates';
+import { instantOf, monthLabel, shortDate, shortMonth, addDays, addMonths, dayLabel, fullDate, isValidTimeZone, localDateString, longDate, monthOf, monthRange, resolveTimeZone, weekRange } from '@/core/dates';
 
 describe('localDateString', () => {
   const instant = new Date('2026-01-01T02:00:00Z');
@@ -115,4 +115,20 @@ test('names months and short dates, with the year only when it is not this one',
   expect(shortMonth('2026-01')).toBe('Jan');
   expect(shortDate('2026-12-06', '2026-12-28')).toBe('6 Dec');
   expect(shortDate('2025-12-26', '2026-01-02')).toBe('26 Dec 2025');
+});
+
+describe('instantOf', () => {
+  test.each([
+    ['UTC itself', 'UTC', '2026-12-30', 540, '2026-12-30T09:00:00.000Z'],
+    ['ahead of UTC, on the day before there', 'Asia/Tokyo', '2027-01-01', 0, '2026-12-31T15:00:00.000Z'],
+    ['a zone with a half hour', 'Asia/Kolkata', '2026-12-30', 540, '2026-12-30T03:30:00.000Z'],
+    ['before the clocks go forward that day', 'America/New_York', '2027-03-14', 60, '2027-03-14T06:00:00.000Z'],
+    ['a skipped time, an hour later', 'America/New_York', '2027-03-14', 150, '2027-03-14T07:30:00.000Z'],
+    ['after they went forward', 'America/New_York', '2027-03-14', 540, '2027-03-14T13:00:00.000Z'],
+    ['a repeated time, the first of the two', 'America/New_York', '2026-11-01', 90, '2026-11-01T05:30:00.000Z'],
+    ['after they went back', 'America/New_York', '2026-11-01', 540, '2026-11-01T14:00:00.000Z'],
+    ['a skipped time east of UTC', 'Europe/Berlin', '2027-03-28', 150, '2027-03-28T01:30:00.000Z'],
+  ])('%s', (_, timeZone, date, minutes, expected) => {
+    expect(instantOf(date, minutes, timeZone).toISOString()).toBe(expected);
+  });
 });

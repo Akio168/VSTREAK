@@ -1,6 +1,9 @@
 import { registry } from '@/modules';
 import { tasksManifest } from '@/modules/tasks/manifest';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 // The other modules' widgets reach the client through their hooks.
 jest.mock('@/core/supabase/client', () => ({ supabase: { from: jest.fn() } }));
 

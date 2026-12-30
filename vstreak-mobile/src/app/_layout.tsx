@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
 import { clearLocalFiles } from '@/core/offline/clearLocalFiles';
 import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
+import { reminders } from '@/core/reminders/reminders';
 import { headerOptions } from '@/ui/headerOptions';
 import { useTheme } from '@/ui/theme';
 
@@ -51,6 +52,11 @@ function Gate() {
   useEffect(() => {
     if (status === 'signedOut' && !isRestoring) clearUserData(queryClient, persister, clearLocalFiles).catch(() => {});
   }, [status, isRestoring, queryClient]);
+
+  // The next person must not see the titles of these tasks.
+  useEffect(() => {
+    if (status === 'signedOut') void reminders.cancelAll();
+  }, [status]);
 
   return (
     <ThemeProvider value={navigationTheme}>

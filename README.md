@@ -3,14 +3,14 @@
 # 🔥 VSTREAK
 
 **A gamified life-tracking app for iOS and Android.**
-Log your training, your spending and your daily tasks in one place, earn XP and streaks for staying consistent, and see it all on one dashboard. The gym tracker, food tracker and dashboard are built, with photo estimates not yet switched on; the other modules are on the way.
+Log your training, your spending and your daily tasks in one place, earn XP and streaks for staying consistent, and see it all on one dashboard. The gym, food, money and task trackers and the dashboard are built, with photo estimates not yet switched on; the assistant is on the way.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey)
 ![App](https://img.shields.io/badge/app-Expo%20SDK%2058-000020?logo=expo&logoColor=white)
 ![Language](https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Backend](https://img.shields.io/badge/backend-Supabase-3FCF8E?logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/unit%20and%20component%20tests-1056-brightgreen)
+![Tests](https://img.shields.io/badge/unit%20and%20component%20tests-1634-brightgreen)
 
 [Features](#-features) · [Status](#-status) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Testing](#-how-it-is-tested) · [Roadmap](#-roadmap) · [License](#-license-and-third-party-notices)
 
@@ -34,6 +34,9 @@ Log your training, your spending and your daily tasks in one place, earn XP and 
 | ⚖️ | **Body stats** | Keep a record of your body measurements over time. |
 | 📶 | **Works offline** | Changes are queued on the phone and sent when the connection returns. |
 | 🍽️ | **Food log** | Log meals by hand with calories, protein, carbs and fat, set daily targets and see them on the dashboard. Estimates from photos are built but not yet switched on. |
+| 💰 | **Money** | Log expenses and income by hand, set a monthly budget, see where it went, and add a price to a meal. |
+| ✅ | **Tasks** | Plan tasks by week or month, repeat them, deal with missed ones and get reminders on the phone. A finished workout can tick a task. |
+| 🎮 | **XP, levels and streaks** | +10 for a completed task and +50 for finishing the day, eight levels and a day streak. |
 | 🔐 | **Your data** | Every row is protected by row-level security, the stored session is encrypted, and you can delete your account from the app. |
 
 VSTREAK started as a Flask web app. It is being rebuilt from scratch as a mobile app; the original is archived in [`old-vstreak/`](old-vstreak).
@@ -49,7 +52,9 @@ VSTREAK started as a Flask web app. It is being rebuilt from scratch as a mobile
 | Dashboard and 3D muscle map | 🟡 built | the 3D body works on an Android phone; not tried on iPhone |
 | Food tracking and calorie estimates from photos | 🟡 built | typed meals, targets and screens are built but not checked on a phone; the estimate function is not deployed and its quality is untested |
 | Database tests | 🟡 partly run | the food and grant tests pass on the hosted project; the older ones have not been run |
-| Finance, tasks and XP, chat assistant | ⬜ not started | |
+| Money | 🟡 built | the final phone check is still open |
+| Tasks, XP, streaks and reminders | 🟡 built | partly checked on an Android phone; reminders have not been tried on iPhone |
+| Assistant | ⬜ not started | |
 
 ---
 
@@ -64,7 +69,11 @@ flowchart TB
         SHELL --> REG["Module registry"]
         REG --> GYM["Gym module<br/>src/modules/gym"]
         REG --> FOOD["Food module<br/>src/modules/food"]
+        REG --> MONEY["Money module<br/>src/modules/money"]
+        REG --> TASKS["Tasks module<br/>src/modules/tasks"]
         FOOD --> Q
+        MONEY --> Q
+        TASKS --> Q
         GYM --> Q["TanStack Query<br/>cache and write queue"]
         Q --> STORE[("On-device storage")]
         SHELL --> SEC[("Encrypted session<br/>key in Keychain / Keystore")]
@@ -172,6 +181,8 @@ npx supabase test db     # row-level security and grant tests
 * [Gym history, workouts and charts](vstreak-mobile/docs/superpowers/specs/2026-12-21-gym-plan-b-design.md)
 * [Appearance, dashboard and 3D body](vstreak-mobile/docs/superpowers/specs/2026-12-27-app-redesign-design.md)
 * [Food estimates](vstreak-mobile/docs/superpowers/specs/2026-12-28-food-estimates-design.md)
+* [Money](vstreak-mobile/docs/superpowers/specs/2026-12-28-money-design.md)
+* [Tasks, XP and reminders](vstreak-mobile/docs/superpowers/specs/2026-12-28-tasks-design.md)
 * [Implementation plans](vstreak-mobile/docs/superpowers/plans)
 </details>
 
@@ -182,9 +193,11 @@ npx supabase test db     # row-level security and grant tests
 | Path | Contents |
 |---|---|
 | `vstreak-mobile/src/app/` | routes only |
-| `vstreak-mobile/src/core/` | auth, Supabase client, offline writes, profile, body stats, photos, dates, module registry, dashboard |
+| `vstreak-mobile/src/core/` | auth, Supabase client, offline writes, profile, body stats, photos, dates, XP and levels, reminders, module registry, dashboard |
 | `vstreak-mobile/src/modules/gym/` | the gym tracker: screens, hooks and calculations |
 | `vstreak-mobile/src/modules/food/` | the food tracker: screens, hooks and calculations |
+| `vstreak-mobile/src/modules/money/` | the money tracker: screens, hooks and calculations |
+| `vstreak-mobile/src/modules/tasks/` | tasks, streaks and what to remind of |
 | `vstreak-mobile/src/ui/` | theme, shared components, charts and body maps |
 | `vstreak-mobile/supabase/` | migrations, database tests and Edge Functions |
 | `vstreak-mobile/docs/` | designs and implementation plans |
@@ -202,8 +215,8 @@ npx supabase test db     # row-level security and grant tests
 - [x] Exercise demonstrations
 - [x] Light and dark appearance and a redesigned Gym tab
 - [ ] Food: calorie, protein, carb and fat estimates from meal photos
-- [ ] Finance: expenses and spending summaries
-- [ ] Tasks, XP, levels and streaks
+- [x] Money: expenses, income, budget and charts
+- [x] Tasks, XP, levels, streaks and reminders
 - [ ] Assistant that coaches and takes actions in the app
 
 ---

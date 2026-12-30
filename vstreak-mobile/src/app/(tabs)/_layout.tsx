@@ -1,7 +1,10 @@
-import { Tabs, useSegments } from 'expo-router';
+import { Tabs, useRouter, useSegments } from 'expo-router';
+import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { href } from '@/core/href';
 import { MealExpenseProvider } from '@/core/money/mealExpense';
 import { useTimezoneSync } from '@/core/profile/useTimezoneSync';
+import { reminders } from '@/core/reminders/reminders';
 import { WorkoutTodayProvider } from '@/core/training/workoutToday';
 import { registry } from '@/modules';
 import { Icon, icons } from '@/ui/Icon';
@@ -11,6 +14,10 @@ const ICON_SIZE = 26;
 
 export default function TabsLayout() {
   useTimezoneSync();
+  const router = useRouter();
+  // Here, because this is only there while someone is signed in. Going back to the tabs keeps them from being
+  // opened a second time above a screen such as Settings.
+  useEffect(() => reminders.onTap((path) => router.dismissTo(href(path))), [router]);
   const { colors } = useTheme();
   // A module's `add` screen is a task of its own, from photo to saved, so it has the whole screen. So do the
   // forms of a budget, of an entry and of a task.

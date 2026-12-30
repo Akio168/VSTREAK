@@ -14,20 +14,27 @@ export function activeWorkout(sessions: readonly GymSession[]): GymSession | nul
   return best;
 }
 
-/** Whether a workout that was started by hand and holds a set ended on `date`. */
+/** Where the app ends a forgotten workout: two minutes after its last set, and never before its start. Null without sets. */
+function forgottenEnd(session: GymSession, sets: readonly GymSet[]): number | null {
+  const times = sets.filter((s) => s.sessionId === session.id).map((s) => Date.parse(s.performedAt));
+  return times.length === 0 ? null : Math.max(Date.parse(session.startedAt), Math.max(...times) + SET_PADDING_MS);
+}
+
+/**
+ * Whether a workout that was started and finished by hand and holds a set ended on `date`. Finish stores the moment it
+ * is pressed, so an end exactly where the app puts it means that the workout was forgotten.
+ */
 export function finishedWorkoutOn(
   sessions: readonly GymSession[],
   sets: readonly GymSet[],
   date: string,
   timeZone: string,
 ): boolean {
-  return sessions.some(
-    (s) =>
-      s.mode === 'manual' &&
-      s.endedAt !== null &&
-      localDateString(new Date(s.endedAt), timeZone) === date &&
-      sets.some((set) => set.sessionId === s.id),
-  );
+  return sessions.some((s) => {
+    if (s.mode !== 'manual' || s.endedAt === null || localDateString(new Date(s.endedAt), timeZone) !== date) return false;
+    const forgotten = forgottenEnd(s, sets);
+    return forgotten !== null && Date.parse(s.endedAt) !== forgotten;
+  });
 }
 
 export type WorkoutStats = {
@@ -78,12 +85,9 @@ export function staleWorkouts(
     const times = sets.filter((s) => s.sessionId === session.id).map((s) => Date.parse(s.performedAt));
     const lastActivity = Math.max(Date.parse(session.startedAt), ...times);
     if (now.getTime() - lastActivity < SESSION_GAP_MS) continue;
-    if (times.length === 0) {
-      discard.push(session);
-    } else {
-      const end = Math.max(Date.parse(session.startedAt), Math.max(...times) + SET_PADDING_MS);
-      close.push({ session, endedAt: new Date(end).toISOString() });
-    }
+    const end = forgottenEnd(session, sets);
+    if (end === null) discard.push(session);
+    else close.push({ session, endedAt: new Date(end).toISOString() });
   }
   return { close, discard };
 }

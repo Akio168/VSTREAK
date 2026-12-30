@@ -8,6 +8,9 @@ import { TrainingWidget } from '@/modules/gym/widgets/TrainingWidget';
 import { WeekWidget } from '@/modules/gym/widgets/WeekWidget';
 import { registry } from '@/modules';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 // The widgets reach the client through their hooks.
 jest.mock('@/core/supabase/client', () => ({ supabase: { from: jest.fn() } }));
 

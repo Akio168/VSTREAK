@@ -1,7 +1,9 @@
 import { act, render } from '@testing-library/react-native';
 import { onlineManager } from '@tanstack/react-query';
+import { AppState } from 'react-native';
 import type { WriteRequest } from '@/core/offline/writes';
 import { WorkoutTodayProvider, type WorkoutTodaySource } from '@/core/training/workoutToday';
+import { reminders } from '@/core/reminders/reminders';
 import { xpKeys } from '@/core/xp/events';
 import { TasksBackground } from '@/modules/tasks/Background';
 import { clearNotice } from '@/modules/tasks/components/notice';
@@ -18,6 +20,9 @@ jest.mock('@/core/supabase/client', () => ({ supabase: { from: jest.fn() } }));
 jest.mock('@/core/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } } }) }));
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezone: 'UTC' } }) }));
 jest.mock('@/core/useToday', () => ({ useToday: () => ({ today: '2026-12-28', nowMs: 0 }) }));
+jest.mock('@/core/reminders/reminders', () => ({ reminders: { sync: jest.fn() } }));
+let mockNotice: boolean | undefined;
+jest.mock('@/core/reminders/missedNotice', () => ({ useMissedNotice: () => mockNotice }));
 jest.mock('@/modules/tasks/components/notice', () => ({ clearNotice: jest.fn() }));
 // The cache without the fetch.
 jest.mock('@/modules/tasks/hooks/useTaskState', () => {
@@ -36,6 +41,7 @@ const source: WorkoutTodaySource = ({ children }) => <>{children(finished)}</>;
 beforeEach(() => {
   jest.clearAllMocks();
   finished = true;
+  mockNotice = false;
   onlineManager.setOnline(false);
 });
 afterEach(() => onlineManager.setOnline(true));
@@ -95,7 +101,7 @@ test.each(['open', 'skipped', 'done'] as const)('leaves a task that is already %
   expect(queued()).toEqual([]);
 });
 
-test('does not tick again when the tick is taken back or put back to nothing', async () => {
+test('does not tick again when the tick is taken back or could not be saved', async () => {
   const { days, queued, client, settle } = await start();
   for (const status of ['open', 'none'] as const) {
     await settle(() => client.setQueryData(taskKeys.state('u1'), { ...loaded, days: [day('gym', TODAY, status)] }));
@@ -104,8 +110,58 @@ test('does not tick again when the tick is taken back or put back to nothing', a
   expect(queued()).toEqual(['task_days', 'xp_events']);
 });
 
-test('leaves a task that was ticked by hand, also when that is undone', async () => {
-  const { queued, client, settle } = await start({ ...loaded, days: [day('gym', TODAY, 'done')] });
-  await settle(() => client.setQueryData(taskKeys.state('u1'), loaded));
+test.each<[string, TaskState]>([
+  ['added', { ...loaded, tasks: [task('other')] }],
+  ['changed to ask for it', { ...loaded, tasks: [task('gym'), task('other')] }],
+  ['moved to today', { ...loaded, tasks: [{ ...gym, localDate: '2026-12-29' }] }],
+  ['ticked by hand, when that is undone', { ...loaded, days: [day('gym', TODAY, 'done')] }],
+])('a task that is %s after the workout is ticked at once, as it would be after a restart', async (_name, before) => {
+  const { days, queued, client, settle } = await start(before);
   expect(queued()).toEqual([]);
+  expect(clearNotice).not.toHaveBeenCalled();
+  await settle(() => client.setQueryData(taskKeys.state('u1'), loaded));
+  expect(days()).toEqual([expect.objectContaining({ taskId: 'gym', localDate: TODAY, status: 'done' })]);
+  expect(queued()).toEqual(['task_days', 'xp_events']);
+});
+
+test('ticks a second task that is added after the first was ticked', async () => {
+  const { days, client, settle } = await start();
+  await settle(() =>
+    client.setQueryData<TaskState>(taskKeys.state('u1'), (s) => ({ ...s!, tasks: [...s!.tasks, task('run', { tickOnWorkout: true })] })),
+  );
+  expect(days()?.map((d) => [d.taskId, d.status])).toEqual([['gym', 'done'], ['run', 'done']]);
+});
+
+describe('reminders', () => {
+  const read = task('read', { repeatDays: 127, timeMinutes: 9 * 60, remindBefore: 0 });
+  const synced = () => jest.mocked(reminders.sync).mock.calls.map(([list]) => list.map((r) => r.id));
+
+  beforeEach(() => {
+    finished = false;
+    jest.useFakeTimers({ now: new Date('2026-12-28T08:00:00Z'), doNotFake: ['setTimeout', 'queueMicrotask', 'nextTick', 'setImmediate'] });
+  });
+  afterEach(() => jest.useRealTimers());
+
+  test('are planned when the tasks and the setting have loaded, and never before', async () => {
+    mockNotice = undefined;
+    const { client, settle } = await start(null);
+    await settle(() => client.setQueryData(taskKeys.state('u1'), { ...loaded, tasks: [read] }));
+    expect(synced()).toEqual([]);
+    await settle(() => (mockNotice = true));
+    expect(synced()).toHaveLength(1);
+    expect(synced()[0].slice(0, 3)).toEqual(['task:read:2026-12-28', 'missed:2026-12-28', 'task:read:2026-12-29']);
+  });
+
+  test('are planned again after a change, and when the app comes to the front', async () => {
+    const listen = jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
+    const { client, settle } = await start({ ...loaded, tasks: [read] });
+    await settle(() => client.setQueryData(taskKeys.state('u1'), { ...loaded, tasks: [read], days: [day('read', TODAY, 'done')] }));
+    expect(synced().map((ids) => ids[0])).toEqual(['task:read:2026-12-28', 'task:read:2026-12-29']);
+    const change = listen.mock.calls.at(-1)![1];
+    change('background');
+    expect(synced()).toHaveLength(2);
+    change('active');
+    expect(synced()).toHaveLength(3);
+    listen.mockRestore();
+  });
 });

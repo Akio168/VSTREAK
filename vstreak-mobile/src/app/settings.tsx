@@ -7,6 +7,7 @@ import { deleteAccount } from '@/core/auth/deleteAccount';
 import { href } from '@/core/href';
 import { useCurrency } from '@/core/money/useCurrency';
 import { SyncIndicator } from '@/core/offline/SyncIndicator';
+import { MissedNoticeSetting } from '@/core/reminders/MissedNoticeSetting';
 import { registry } from '@/modules';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -58,6 +59,7 @@ export default function Settings() {
         <ListRow title="Body stats" onPress={() => router.push(href('/body-stats'))} />
         <ListRow title="Currency" value={currency} onPress={() => router.push(href('/currency'))} />
       </List>
+      <MissedNoticeSetting />
       <SectionHeader title="Appearance" />
       <SegmentedControl label="Appearance" options={APPEARANCES} value={appearance} onChange={setAppearance} />
       <Button title="Sign out" variant="ghost" onPress={() => void signOut()} />

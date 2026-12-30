@@ -2,6 +2,9 @@ import { foodManifest } from '@/modules/food/manifest';
 import { FoodWidget } from '@/modules/food/widgets/FoodWidget';
 import { registry } from '@/modules';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
 // The widgets reach the client through their hooks.
 jest.mock('@/core/supabase/client', () => ({ supabase: { from: jest.fn() } }));
 

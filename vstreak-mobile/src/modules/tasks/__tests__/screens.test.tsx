@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert, type AlertButton } from 'react-native';
+import { Alert, AppState, Linking, type AlertButton, type AppStateStatus } from 'react-native';
 import { day, task } from '@/modules/tasks/fixtures';
 import { MoveSheet } from '@/modules/tasks/components/MoveSheet';
 import { clearNotice, report } from '@/modules/tasks/components/notice';
@@ -13,20 +13,28 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 const mockPush = jest.fn();
 const mockBack = jest.fn();
+const mockSetParams = jest.fn();
+const mockRouter = { push: mockPush, back: mockBack, setParams: mockSetParams };
 let mockParams: { id?: string; day?: string } = {};
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: mockBack }),
+  useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
   usePreventRemove: () => () => undefined,
   Stack: { Screen: () => null },
 }));
 jest.mock('@expo/ui/community/datetime-picker', () => () => null);
-// The props of the category menu.
-let mockMenu: any;
+// The props of each menu, by title.
+let mockMenus: Record<string, any> = {};
 jest.mock('@expo/ui/community/menu', () => ({
   MenuView: (props: any) => {
-    mockMenu = props;
+    mockMenus[props.title] = props;
     return props.children;
+  },
+}));
+const mockReminders = { permission: jest.fn(), ask: jest.fn() };
+jest.mock('@/core/reminders/reminders', () => ({
+  get reminders() {
+    return mockReminders;
   },
 }));
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: { children: React.ReactNode }) => children }));
@@ -65,7 +73,7 @@ const level = { name: 'Veteran', from: 500, next: 1000 };
 const state = (over: Partial<TaskState> = {}): TaskState => ({
   tasks: [
     task('email', { title: 'Email tutor', localDate: '2026-12-30', timeMinutes: 11 * 60, category: 'study' }),
-    task('read', { title: 'Read', localDate: '2026-12-30', timeMinutes: 21 * 60, repeatDays: 31 }),
+    task('read', { title: 'Read', localDate: '2026-12-30', timeMinutes: 21 * 60, repeatDays: 31, remindBefore: 45 }),
     task('groceries', { title: 'Buy groceries', localDate: '2026-12-30' }),
     task('assignment', { title: 'Submit assignment', localDate: '2026-12-29', timeMinutes: 18 * 60 }),
   ],
@@ -81,6 +89,9 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   clearNotice();
   mockParams = {};
+  mockMenus = {};
+  mockReminders.permission.mockResolvedValue('granted');
+  mockReminders.ask.mockResolvedValue(true);
   mockWorkouts = false;
   mockPaused = 0;
   mockState = state();
@@ -95,7 +106,7 @@ describe('Tasks screen', () => {
     expect(screen.getByText('Veteran · 12-day streak')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Submit assignment, Yesterday, 6:00 pm, General' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Email tutor, 11:00 am, Overdue, Study' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Read, 9:00 pm, General, Mon–Fri' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Read, 9:00 pm, General, Mon–Fri, Reminder' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Buy groceries, General, Waiting to sync' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Tuesday 29 December, Missed' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Wednesday 30 December, today, Open' })).toBeTruthy();
@@ -168,6 +179,23 @@ describe('Tasks screen', () => {
     expect(screen.queryByText('A new task starts on this day.')).toBeNull();
     await press('New task');
     expect(mockPush).toHaveBeenCalledWith('/tasks/add');
+  });
+
+  test('a tapped reminder selects its day, once', async () => {
+    mockParams = { day: '2026-12-31' };
+    const view = await render(<TasksHome />);
+    expect(screen.getByRole('header', { name: 'Thursday 31 December' })).toBeTruthy();
+    expect(mockSetParams.mock.calls).toEqual([[{ day: undefined }]]);
+    mockParams = {};
+    await view.rerender(<TasksHome />);
+    await press('Wednesday 30 December, today, Open');
+    expect(screen.getByRole('header', { name: 'Today' })).toBeTruthy();
+  });
+
+  test.each(['2026-02-30', 'soon', '2020-01-01'])('stays on today for the day %s', async (value) => {
+    mockParams = { day: value };
+    await render(<TasksHome />);
+    expect(screen.getByRole('header', { name: 'Today' })).toBeTruthy();
   });
 
   test('the month shows a key, and pages by month', async () => {
@@ -272,11 +300,11 @@ describe('Task form', () => {
     await render(<TaskForm />);
     expect(screen.getByRole('button', { name: 'Add task' }).props.accessibilityState).toMatchObject({ disabled: true });
     await title('Buy milk');
-    await act(async () => mockMenu.onPressAction({ nativeEvent: { event: 'personal' } }));
+    await act(async () => mockMenus.Category.onPressAction({ nativeEvent: { event: 'personal' } }));
     await press('Add task');
     await press('Add task');
     expect(mockActions.createTask.mock.calls).toEqual([
-      [{ title: 'Buy milk', category: 'personal', localDate: '2027-01-02', timeMinutes: null, repeatDays: null, tickOnWorkout: false }],
+      [{ title: 'Buy milk', category: 'personal', localDate: '2027-01-02', timeMinutes: null, repeatDays: null, remindBefore: null, tickOnWorkout: false }],
     ]);
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
@@ -299,7 +327,94 @@ describe('Task form', () => {
     await title('Read more');
     await press('Remove time');
     await press('Save changes');
-    expect(mockActions.editTask.mock.calls).toEqual([['read', { title: 'Read more', timeMinutes: null }]]);
+    expect(mockActions.editTask.mock.calls).toEqual([['read', { title: 'Read more', timeMinutes: null, remindBefore: null }]]);
+  });
+
+  const OFF = 'Notifications are off for VSTREAK, so this reminder will not arrive. You can still save the task.';
+  const remind = (event: string) => act(async () => mockMenus.Reminder.onPressAction({ nativeEvent: { event } }));
+  const editEmail = async () => {
+    mockParams = { id: 'email' };
+    await render(<TaskForm />);
+  };
+
+  test('a task without a time has no reminder row', async () => {
+    mockParams = { id: 'groceries' };
+    await render(<TaskForm />);
+    expect(mockMenus.Reminder).toBeUndefined();
+  });
+
+  test('a reminder can be chosen, which asks for permission, and is saved', async () => {
+    mockReminders.permission.mockResolvedValue('askable');
+    await editEmail();
+    expect(mockReminders.ask).not.toHaveBeenCalled();
+    expect(screen.queryByText(OFF)).toBeNull();
+    expect(mockMenus.Reminder.actions.map((a: any) => a.title)).toEqual([
+      'None',
+      'At the time',
+      '10 min before',
+      '30 min before',
+      '1 hour before',
+      '1 day before',
+    ]);
+    await remind('30');
+    expect(mockReminders.ask).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(OFF)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Reminder, 30 min before' })).toBeTruthy();
+    await press('Save changes');
+    expect(mockActions.editTask.mock.calls).toEqual([['email', { remindBefore: 30 }]]);
+  });
+
+  test('refused, it says so with a link to the phone’s settings, asks no more, and still saves', async () => {
+    const open = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    // Android may be asked a second time.
+    mockReminders.permission.mockResolvedValue('askable');
+    mockReminders.ask.mockResolvedValue(false);
+    await editEmail();
+    await remind('0');
+    expect(screen.getByText(OFF)).toBeTruthy();
+    await remind('10');
+    expect(mockReminders.ask).toHaveBeenCalledTimes(1);
+    await press('Open Settings');
+    expect(open).toHaveBeenCalled();
+    await press('Save changes');
+    expect(mockActions.editTask.mock.calls).toEqual([['email', { remindBefore: 10 }]]);
+    open.mockRestore();
+  });
+
+  test('says nothing before the phone’s question is answered', async () => {
+    let answer!: (allowed: boolean) => void;
+    mockReminders.permission.mockResolvedValue('askable');
+    mockReminders.ask.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await editEmail();
+    await remind('0');
+    expect(screen.queryByText(OFF)).toBeNull();
+    await act(async () => answer(false));
+    expect(screen.getByText(OFF)).toBeTruthy();
+  });
+
+  test('the note goes when notifications were allowed in the phone’s settings', async () => {
+    // The preset has already mocked it, so one call is replaced instead of restoring it afterwards.
+    let change!: (state: AppStateStatus) => void;
+    jest.spyOn(AppState, 'addEventListener').mockImplementationOnce((_, handler) => {
+      change = handler as typeof change;
+      return { remove: jest.fn() } as never;
+    });
+    mockReminders.permission.mockResolvedValue('denied');
+    mockParams = { id: 'read' };
+    await render(<TaskForm />);
+    expect(screen.getByText(OFF)).toBeTruthy();
+    mockReminders.permission.mockResolvedValue('granted');
+    await act(async () => change('active'));
+    expect(screen.queryByText(OFF)).toBeNull();
+  });
+
+  test('a phone that was never asked offers to ask, for a reminder set elsewhere', async () => {
+    mockReminders.permission.mockResolvedValue('askable');
+    mockParams = { id: 'read' };
+    await render(<TaskForm />);
+    expect(screen.getByRole('button', { name: 'Reminder, 45 min before' })).toBeTruthy();
+    await press('Allow notifications');
+    expect(screen.queryByText(OFF)).toBeNull();
   });
 
   const NOTE = 'Ticked for you on a day when you finish a workout.';
