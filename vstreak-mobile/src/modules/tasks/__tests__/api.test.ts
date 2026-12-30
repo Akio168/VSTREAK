@@ -306,6 +306,58 @@ describe('a day that an unfinished task was moved away from, skipped on or delet
     });
   });
 
+  describe('a neutral day whose done task is unticked once the day is over', () => {
+    const BEFORE = '2026-12-26';
+    const onTheDay: ActionContext = { ...ctx, now: new Date('2026-12-27T04:00:00Z') };
+    // A was moved away while its day was running. The day before was won, so a broken day gives 0.
+    const base = state({
+      tasks: [task('a'), task('b', { localDate: YESTERDAY }), task('c', { localDate: YESTERDAY })],
+      days: [day('a', YESTERDAY, 'none', true), day('b', YESTERDAY, 'done'), day('c', YESTERDAY, 'done')],
+      wonDays: [BEFORE],
+    });
+    const b = untick('b', YESTERDAY);
+    const c = untick('c', YESTERDAY);
+    const tickB = tick('b', YESTERDAY);
+    const tickC = tick('c', YESTERDAY);
+
+    test.each<[string, Act[]]>([
+      ['untick', [b]],
+      ['untick and tick', [b, tickB]],
+      ['untick two, tick one', [b, c, tickB]],
+      ['untick two, tick both', [b, c, tickB, tickC]],
+      ['untick and tick twice', [b, tickB, b, tickB]],
+      ['untick, then skip', [b, (s) => skipTask(s, 'b', ctx)]],
+      ['untick, then move', [b, move('b', YESTERDAY)]],
+      ['untick, then delete', [b, remove('b')]],
+    ])('stays neutral: %s', (_, acts) => {
+      expect(streak(base)).toBe(1);
+      const s = run(base, ...acts);
+      expect(streak(s)).toBe(1);
+      expect(s.days.some((d) => d.missed)).toBe(false);
+      expect(dayBonus(s)).toBe(50);
+    });
+
+    test('is put back by the undo of the untick, and of the tick after it', () => {
+      expect(undone(base, b(base)).days).toEqual(base.days);
+      const unticked = run(base, b);
+      expect(streak(undone(unticked, tickB(unticked)))).toBe(1);
+    });
+
+    test.each<[string, Act[]]>([
+      ['left so', []],
+      ['ticked late', [tickB]],
+      ['ticked, unticked and ticked late', [tickB, b, tickB]],
+    ])('is broken when the untick was on the day itself: %s', (_, acts) => {
+      const running = after(base, reopenTask(base, 'b', YESTERDAY, onTheDay));
+      expect(streak(run(running, ...acts))).toBe(0);
+    });
+
+    test('is broken when another task was left undone', () => {
+      const undoneC = { ...base, days: base.days.filter((d) => d.taskId !== 'c') };
+      expect(streak(run(undoneC, b, tickB, tickC))).toBe(0);
+    });
+  });
+
   describe('a missed day still ends the streak', () => {
     const wonDays = ['2026-12-25', YESTERDAY];
     const single = state({ tasks: [task('b', { localDate: '2026-12-26' })], wonDays });

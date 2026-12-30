@@ -183,7 +183,10 @@ export function completeTask(state: TaskState, taskId: string, localDate: string
 export function reopenTask(state: TaskState, taskId: string, localDate: string, ctx: ActionContext): ActionResult<Change> {
   if (!findTask(state, taskId)) return refused(GONE);
   if (statusLookup(state.days)(taskId, localDate) !== 'done') return commit(state, {}, ctx);
-  return commit(state, { days: [dayRow(state, taskId, localDate, 'open')] }, ctx);
+  const row = dayRow(state, taskId, localDate, 'open');
+  // Once a day with a dropped task is over, the mark tells this untick from a task that was left undone.
+  if (localDate < todayOf(ctx) && droppedDays(state.days).has(localDate)) row.dropped = true;
+  return commit(state, { days: [row] }, ctx);
 }
 
 /**
