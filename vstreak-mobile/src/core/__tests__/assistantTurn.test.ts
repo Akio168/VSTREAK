@@ -69,6 +69,8 @@ function setup(...answers: (Answer | Error | Promise<Answer>)[]) {
     state: turn.getState,
     refuseUndo: () => (undoAnswer = { ok: false, message: 'Too late.' }),
     dropTools: () => (tools = []),
+    addTool: (name: string, prepare: (args: unknown) => Prepared) =>
+      tools.push({ name, description: name, parameters, prepare }),
   };
 }
 
@@ -140,6 +142,51 @@ test('refused at the last moment, the reason is passed on and there is no Undo',
   await turn.confirm('1', env);
   expect(requests[1].messages.at(-1)).toMatchObject({ status: 'refused', content: '{"message":"It has changed."}' });
   expect(state().undos).toEqual({});
+});
+
+/** A write whose card gets a warning only later. */
+function warned() {
+  let warn!: (text: string | null) => void;
+  const warning = new Promise<string | null>((resolve) => (warn = resolve));
+  const made = setup(calls(call('1', 'warns')));
+  made.addTool('warns', () => ({
+    kind: 'run',
+    run: () => ({ ok: true, card: card('warns done'), data: null, undo: () => ({ ok: true }), warning }),
+    ...question('warns'),
+  }));
+  const settled = async (text: string | null) => {
+    warn(text);
+    await settle();
+  };
+  return { ...made, warn: settled };
+}
+
+test('a warning that comes later is noted under its card', async () => {
+  const { turn, env, warn, state } = warned();
+  await turn.send('add', env);
+  expect(state()).toMatchObject({ status: 'idle', notes: {} });
+  await warn('Notifications are off.');
+  expect(state().notes).toEqual({ '1': 'Notifications are off.' });
+  turn.undo('1');
+  expect(state().notes).toEqual({});
+});
+
+test.each([
+  ['undone', (turn: ReturnType<typeof createTurn>) => turn.undo('1')],
+  ['cleared', (turn: ReturnType<typeof createTurn>) => turn.reset()],
+])('a warning for a card that was %s is dropped', async (_, leave) => {
+  const { turn, env, warn, state } = warned();
+  await turn.send('add', env);
+  leave(turn);
+  await warn('Notifications are off.');
+  expect(state().notes).toEqual({});
+});
+
+test('nothing to warn of leaves no note', async () => {
+  const { turn, env, warn, state } = warned();
+  await turn.send('add', env);
+  await warn(null);
+  expect(state().notes).toEqual({});
 });
 
 test('a new message while asking declines what waits', async () => {

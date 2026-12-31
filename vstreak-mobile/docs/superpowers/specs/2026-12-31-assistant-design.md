@@ -93,7 +93,7 @@ type ModuleTool = ToolSpec & { prepare: (args: unknown) => Prepared };
 type Card = { icon: IconSpec; title: string; detail: string };
 type Question = { question: string; card: Card; confirm: string; destructive: boolean };
 type Done =
-  | { ok: true; card: Card; data: unknown; undo: null | (() => { ok: true } | { ok: false; message: string }) }
+  | { ok: true; card: Card; data: unknown; undo: null | (() => { ok: true } | { ok: false; message: string }); warning?: Promise<string | null> }
   | { ok: false; message: string };
 type Prepared =
   | { kind: 'read'; data: unknown }
@@ -112,6 +112,8 @@ type Prepared =
 | `edit_entry`, `delete_entry`, `set_budget`, `reopen_task`, `edit_task`, `move_task`, `skip_task`, `delete_task` | ask |
 
 If one reply holds more than one write, every write in it asks, one card at a time.
+
+Setting a reminder asks for notification permission, as the form does. If it is not allowed, the card says that the reminder will not arrive (`warning`, shown once the phone's question is answered).
 
 The tools call the module's `api.ts` through its existing hooks. New records carry source `assistant`.
 

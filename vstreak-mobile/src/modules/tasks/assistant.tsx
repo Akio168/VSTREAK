@@ -4,6 +4,8 @@ import { useAuth } from '@/core/auth/AuthProvider';
 import { resolveTimeZone } from '@/core/dates';
 import { newId } from '@/core/offline/ids';
 import { useProfile } from '@/core/profile/profile';
+import { reminders } from '@/core/reminders/reminders';
+import { useReminderPermission } from '@/core/reminders/useReminderPermission';
 import { xpKeys } from '@/core/xp/events';
 import { useXpTotalQuery } from '@/core/xp/useXpTotal';
 import type { TaskState } from '@/modules/tasks/api';
@@ -22,6 +24,7 @@ const TaskTools: ModuleAssistant['Tools'] = ({ children }) => {
   const xp = useXpTotalQuery();
   const { failed, retry } = useTasksLoad();
   const actions = useTaskActions();
+  const { permission } = useReminderPermission();
 
   const tools = taskTools({
     // From the cache, not from this render, so that a second call sees the first.
@@ -35,6 +38,8 @@ const TaskTools: ModuleAssistant['Tools'] = ({ children }) => {
       newId,
     }),
     actions,
+    remindersOff: permission === 'denied',
+    askReminders: reminders.ask,
   });
 
   return <>{children({ ready: !!profile && !!state.data && xp.data !== undefined, failed, retry, tools })}</>;

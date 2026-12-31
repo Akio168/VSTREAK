@@ -37,6 +37,10 @@ export type TaskSourceData = {
   /** For trying an action before it is done. */
   context: () => ActionContext;
   actions: ReturnType<typeof useTaskActions>;
+  /** Whether it is known that notifications are switched off. */
+  remindersOff: boolean;
+  /** Shows the phone's question, if it still may. True when reminders are allowed. */
+  askReminders: () => Promise<boolean>;
 };
 
 const LOADING = 'The tasks are still loading. Try again in a moment.';
@@ -44,6 +48,7 @@ const GONE = 'There is no task with that id.';
 const CHANGED = 'This has changed since it was shown. Nothing was done.';
 const NO_CHANGE = 'That changes nothing.';
 const TOO_OLD = 'Only the last year is known.';
+const REMINDERS_OFF = 'Notifications are off for VSTREAK, so this reminder will not arrive.';
 const MAX_DAYS = 31;
 
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -158,7 +163,8 @@ function taskCard(before: Task, today: string, after = before): Card {
 /** A task as it stands on one day. */
 const onDay = (task: Task, localDate: string): Task => ({ ...task, localDate, repeatDays: null });
 
-export function taskTools({ state, xp, context, actions }: TaskSourceData): ModuleTool[] {
+export function taskTools(source: TaskSourceData): ModuleTool[] {
+  const { state, xp, context, actions, remindersOff, askReminders } = source;
   const today = () => {
     const { now, timeZone } = context();
     return localDateString(now, timeZone);
@@ -175,7 +181,8 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
     return task && JSON.stringify([today(), taskWrite(task, '', null).row, days?.map((d) => dayWrite(d, '').row)]);
   };
 
-  const finish = (result: ActionResult<Change>, card: Card, data: unknown): Done => {
+  /** `reminds`: a reminder was set, so notifications are asked for, as the form does. */
+  const finish = (result: ActionResult<Change>, card: Card, data: object, reminds = false): Done => {
     if (!result.ok) return result;
     // It was already so; its Undo would be refused.
     if (result.writes.length === 0) return { ok: true, card, data, undo: null };
@@ -184,7 +191,9 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
     return {
       ok: true,
       card,
-      data,
+      // The next request leaves before the phone's question is answered.
+      data: reminds && remindersOff ? { ...data, warning: REMINDERS_OFF } : data,
+      ...(reminds && { warning: askReminders().then((allowed) => (allowed ? null : REMINDERS_OFF)) }),
       undo: () => {
         const undone = actions.undo(result);
         if (!undone.ok) return undone;
@@ -205,7 +214,8 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
     card: (change: Change) => Card;
     /** The card once it is done. The same one when left out. */
     doneCard?: (change: Change) => Card;
-    data: (change: Change) => unknown;
+    data: (change: Change) => object;
+    reminds?: boolean;
     nothing?: string;
   };
 
@@ -233,7 +243,7 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
         if (snapshot(id) !== shown) return { ok: false, message: CHANGED };
         const result = plan.act();
         if (!result.ok) return result;
-        return finish(result, (plan.doneCard ?? plan.card)(result.value), plan.data(result.value));
+        return finish(result, (plan.doneCard ?? plan.card)(result.value), plan.data(result.value), plan.reminds);
       },
     };
   };
@@ -261,7 +271,9 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
           run: () => {
             // The day that was shown, also after midnight.
             const result = actions.createTask({ ...input, localDate: task.localDate }, 'assistant');
-            return result.ok ? finish(result, newTaskCard(changed(result.value), today()), taskData(changed(result.value))) : result;
+            if (!result.ok) return result;
+            const added = changed(result.value);
+            return finish(result, newTaskCard(added, today()), taskData(added), added.remindBefore !== null);
           },
         };
       },
@@ -316,6 +328,7 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
           card: (c) => taskCard(task, today(), changed(c)),
           doneCard: (c) => taskCard(changed(c), today()),
           data: (c) => taskData(changed(c)),
+          reminds: args.remindBefore != null,
         })),
     ),
     defineTool<{ id: string; date?: string; toDate: string; toTime?: string | null }>(

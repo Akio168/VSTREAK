@@ -20,6 +20,12 @@ let mockProfile: { timezone: string } | undefined;
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: mockProfile }) }));
 jest.mock('expo-router', () => ({ useFocusEffect: jest.fn() }));
 jest.mock('@/modules/tasks/components/notice', () => ({ clearNotice: jest.fn() }));
+let mockPermission: 'granted' | 'askable' | 'denied';
+let mockAllows: boolean;
+const mockAsk = jest.fn(async () => mockAllows);
+jest.mock('@/core/reminders/reminders', () => ({
+  reminders: { permission: async () => mockPermission, ask: () => mockAsk() },
+}));
 
 const TODAY = '2026-12-28';
 const YESTERDAY = '2026-12-27';
@@ -40,6 +46,8 @@ beforeEach(() => {
   });
   mockProfile = { timezone: 'Asia/Singapore' };
   onlineManager.setOnline(false);
+  mockPermission = 'granted';
+  mockAllows = true;
 });
 afterEach(() => {
   onlineManager.setOnline(true);
@@ -167,6 +175,47 @@ test('the question and the result of a new task show what will be stored', async
   expect(asked).toMatchObject({ question: 'Add this task?', card });
   expect(await carryOut(asked)).toMatchObject({ card });
   expect(prepare('add_task', { title: 'Plain' })).toMatchObject({ card: { detail: 'Today · General' } });
+});
+
+const OFF = 'Notifications are off for VSTREAK, so this reminder will not arrive.';
+const reminded = { title: 'Call', time: '18:00', remindBefore: 10 };
+
+test.each([
+  ['add_task', reminded],
+  ['edit_task', { id: 'daily', remindBefore: 10 }],
+])('%s with a reminder asks for notifications, and says if they are not allowed', async (name, args) => {
+  mockPermission = 'askable';
+  mockAllows = false;
+  const { prepare } = await start();
+  const asked = prepare(name, args);
+  expect(mockAsk).not.toHaveBeenCalled();
+  const done = await carryOut(asked);
+  expect(mockAsk).toHaveBeenCalledTimes(1);
+  expect(await (done.ok && done.warning)).toBe(OFF);
+});
+
+test('allowed, there is nothing to warn of', async () => {
+  const { prepare } = await start();
+  const done = await carryOut(prepare('add_task', reminded));
+  expect(await (done.ok && done.warning)).toBeNull();
+  expect(done).toMatchObject({ data: expect.not.objectContaining({ warning: expect.anything() }) });
+});
+
+test('switched off already, the model is told too', async () => {
+  mockPermission = 'denied';
+  mockAllows = false;
+  const { prepare } = await start();
+  expect(await carryOut(prepare('add_task', reminded))).toMatchObject({ data: { warning: OFF } });
+});
+
+test.each([
+  ['add_task', { title: 'Plain' }],
+  ['edit_task', { id: 'a', title: 'Call tutor' }],
+  ['complete_task', { id: 'daily' }],
+])('%s sets no reminder, so nothing is asked', async (name, args) => {
+  const { prepare } = await start();
+  expect(await carryOut(prepare(name, args))).not.toHaveProperty('warning');
+  expect(mockAsk).not.toHaveBeenCalled();
 });
 
 test('a tick has Undo, and takes the Undo of the Tasks screen away', async () => {

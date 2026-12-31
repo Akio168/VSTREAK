@@ -56,7 +56,10 @@ export type AssistantClient = (
 
 export type Card = { icon: IconSpec; title: string; detail: string };
 export type Undo = () => { ok: true } | { ok: false; message: string };
-export type Done = { ok: true; card: Card; data: unknown; undo: Undo | null } | { ok: false; message: string };
+export type Done =
+  /** `warning` is said under the card once it is known; null is nothing to say. */
+  | { ok: true; card: Card; data: unknown; undo: Undo | null; warning?: Promise<string | null> }
+  | { ok: false; message: string };
 /** `card` is the thing as it is stored, with what would change. */
 export type Question = { question: string; card: Card; confirm: string; destructive: boolean };
 export type Prepared =

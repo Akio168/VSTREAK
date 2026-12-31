@@ -119,6 +119,12 @@ export function createTurn() {
       undos: done.undo ? { ...state.undos, [callId]: done.undo } : state.undos,
     });
     addResult(callId, 'ok', done.data);
+    void done.warning?.then((warning) => {
+      // Not after New chat or Undo, and never over why it could not be undone.
+      const stands = state.cards[callId] === done.card && !state.notes[callId];
+      const undone = state.messages.some((m) => m.role === 'tool' && m.callId === callId && m.status === 'undone');
+      if (warning && stands && !undone) set({ notes: { ...state.notes, [callId]: warning } });
+    });
   };
 
   const fail = (failure: AssistantFailure) =>
@@ -249,6 +255,7 @@ export function createTurn() {
       if (!undone.ok) return set({ undos, notes: { ...state.notes, [callId]: undone.message } });
       set({
         undos,
+        notes: omit(state.notes, callId),
         messages: state.messages.map((m) => (m.role === 'tool' && m.callId === callId ? { ...m, status: 'undone' } : m)),
       });
     },
