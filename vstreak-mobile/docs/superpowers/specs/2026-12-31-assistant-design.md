@@ -121,7 +121,7 @@ The tools call the module's `api.ts` through its existing hooks. New records car
 - Stop, or closing the screen, aborts the request. Calls not yet run are `declined`. A question that is waiting stays and is prepared again when the screen reopens.
 - Typing a new message while a question waits declines it.
 - Undo sets that call's result to `undone`, so the model knows.
-- Tasks can undo only the latest task change; an older card then says why not.
+- Tasks can undo only the latest task change, and only on the day it was made; a card then says why not.
 - Undo works offline through the write queue.
 - The conversation is kept in memory. It is cleared by New chat, sign-out or restarting the app.
 

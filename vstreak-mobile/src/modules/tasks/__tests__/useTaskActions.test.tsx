@@ -123,6 +123,27 @@ test('an older action cannot be undone, from any screen, and so today cannot ear
   expect(total(client)).toBe(200);
 });
 
+test('once the day has changed nothing can be undone: a missed task stays missed', async () => {
+  const { client, actions } = await start();
+  const added = await run(() => actions().createTask({ title: 'Gym', category: 'fitness' }));
+  const before = cached(client);
+  const writes = queued(client).length;
+  time = new Date('2026-12-28T16:01:00Z');
+  expect(await run(() => actions().undo(added))).toEqual({
+    ok: false,
+    message: 'The day has changed since, so this can no longer be undone.',
+  });
+  expect(cached(client)).toBe(before);
+  expect(queued(client)).toHaveLength(writes);
+});
+
+test('it can still be undone late on the same day', async () => {
+  const { actions } = await start();
+  const added = await run(() => actions().createTask({ title: 'Gym', category: 'fitness' }));
+  time = new Date('2026-12-28T15:59:00Z');
+  expect(await run(() => actions().undo(added))).toMatchObject({ ok: true });
+});
+
 test('an action that is refused or changes nothing leaves the last one to be undone', async () => {
   const { actions } = await start();
   const tick = await run(() => actions().completeTask('a', TODAY));
