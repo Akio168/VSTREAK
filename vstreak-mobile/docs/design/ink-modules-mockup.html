@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>VSTREAK Money and Tasks</title>
+<title>VSTREAK Money, Tasks and Assistant</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:15px/1.35 -apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;background:#6f6f73;padding:24px;font-variant-numeric:tabular-nums}
@@ -63,12 +63,9 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
 .seg{display:flex;background:var(--s2);border-radius:12px;padding:3px;margin-bottom:14px}
 .seg span{flex:1;text-align:center;padding:7px;font-weight:600;font-size:13px;color:var(--mu)}
 .seg .on{background:var(--s1);color:var(--tx);border-radius:9px}
-.me{margin:0 0 12px auto;max-width:78%;background:var(--ac);color:var(--on);border-radius:20px 20px 6px 20px;padding:12px 16px}
-.ai{margin:0 0 12px;max-width:92%;background:var(--s1);border-radius:20px 20px 20px 6px;padding:14px 16px}
 .chips{display:flex;gap:8px;margin-top:12px}
 .chip{background:var(--s2);border-radius:14px;padding:8px 14px;font-weight:600;font-size:13px}
 .chip.go{background:var(--ac);color:var(--on)}
-.input{position:absolute;left:20px;right:20px;bottom:36px;height:52px;border-radius:26px;background:var(--s2);display:flex;align-items:center;padding:0 20px;color:var(--mu)}
 :root,.dark{--danger:#ff6961}
 .light{--danger:#c4000f}
 .row{flex-wrap:wrap}
@@ -196,6 +193,33 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .kb.abc{grid-template-columns:repeat(10,1fr);grid-auto-rows:44px;gap:11px 5px;font-size:20px;padding:10px 4px 0}
 .kb.abc .sp{grid-column:3/9;font-size:16px}
 .xl.sheetpage{padding-bottom:36px}
+/* Assistant phones */
+.me{margin:0 0 12px auto;width:fit-content;max-width:82%;background:var(--ac);color:var(--on);border-radius:20px 20px 6px 20px;padding:10px 16px}
+.ai{margin:0 0 12px}
+.used{color:var(--mu);font-size:calc(13px*var(--k));margin-top:6px}
+.acard{background:var(--s1);border-radius:22px;padding:2px 16px;margin:0 0 12px}
+.acard .li{min-height:64px}
+.m .acard .mu{font-size:calc(13px*var(--k))}
+.acard .btn{margin-bottom:8px}
+.acard .btn.red{color:var(--danger)}
+.acard .btn:last-child{margin-bottom:14px}
+.pill{min-height:44px;min-width:64px;border-radius:22px;background:var(--s2);display:grid;place-items:center;padding:4px 16px;font-weight:600;font-size:calc(15px*min(var(--k),2.4))}
+.composer{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:8px;padding:8px 16px 34px;background:var(--bg)}
+.composer .in{flex:1;min-height:44px;border-radius:22px;background:var(--s2);display:flex;align-items:center;padding:8px 16px;color:var(--mu)}
+.composer .in.typed{color:var(--tx)}
+.composer .send{width:44px;height:44px;border-radius:22px;background:var(--ac);color:var(--on);display:grid;place-items:center;flex:none}
+.composer .send.off{opacity:.35}
+.composer.up{bottom:290px;padding-bottom:8px}
+.stop{width:14px;height:14px;border-radius:3px;background:var(--on)}
+.status{display:flex;align-items:center;gap:10px;color:var(--mu);margin:0 4px 12px}
+.status .spin{margin:0;flex:none}
+.intro{text-align:center;padding:40px 8px 8px}
+.intro .ico{margin:0 auto 16px;width:64px;height:64px;border-radius:20px}
+.intro b{display:block;font-size:calc(22px*min(var(--k),2.4))}
+.intro p{color:var(--mu);margin-top:8px}
+.thread{position:absolute;left:0;right:0;top:112px;bottom:94px;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.tall .thread,.short .thread{position:static;display:block;padding:0}
+.xl .acard .li .pill{margin-left:0}
 </style>
 <div id="out"></div>
 <script>
@@ -225,13 +249,6 @@ const todayAll=`${head('Monday 28 December','Today')}
 <div class="sec"><h2>Up next</h2></div>
 <div class="list">${item(chk(0),'Pull day','Task · ticks itself when you finish the workout')}${item(chk(0),'Submit assignment','Study · due 6 pm')}</div>
 <div class="fab">${icon('plus')}Log</div>${tabs('today')}`;
-const agent=`<div class="top"><div><div class="date">Knows your gym, food, money and tasks</div><div class="title">Assistant</div></div><div class="round">${icon('plus')}</div></div>
-<div class="me">I missed my assignment. When can I fit it in, and still train?</div>
-<div class="ai">You are free after your lecture, 11:00 to 1:00. Training can stay at 5:30.<div class="list" style="margin-top:10px;background:var(--s2)">${item('<div class="ico" style="background:var(--s1)">'+icon('task')+'</div>','Submit assignment','Today 11:00 · reminder on')}</div><div class="chips"><span class="chip go">Move it</span><span class="chip">Other time</span></div></div>
-<div class="me">Yes. And can I afford dinner out?</div>
-<div class="ai">Moved. <span class="mu">Undo</span></div>
-<div class="ai">You have RM 16 left of today's RM 40. You also need 102 g more protein, so a chicken dish would help both.<div class="mu" style="margin-top:10px">Used: Money, Food</div></div>
-<div class="input">Ask or tell me anything</div>`;
 const body3d=`<svg width="120" height="220" viewBox="0 0 120 220" style="margin:auto;stroke:none">
 <g style="fill:var(--mu);opacity:.45"><circle cx="60" cy="18" r="15"/><path d="M38 38h44l10 16-8 54-10 8H46l-10-8-8-54z"/><path d="M28 54 14 110l9 3 17-46zM92 54l14 56-9 3-17-46zM46 118h13l-3 96H45zM61 118h13l1 96H64z"/></g>
 <path style="fill:var(--mus)" d="M40 56l17 6v38l-13-12zM80 56l-17 6v38l13-12z"/></svg>`;
@@ -258,7 +275,7 @@ const chevm=`<span class="chev">${icon('chev',16)}</span>`;
 const seg=(opts,on)=>`<div class="seg">${opts.map(o=>`<span class="${o===on?'on':''}">${o}</span>`).join('')}</div>`;
 const sec=(t,note='',action='')=>`<div class="sec"><h2>${t}</h2>${note?`<span>${note}</span>`:''}${action?`<span class="act">${action}</span>`:''}</div>`;
 const addBtn=()=>`<div class="add"><div class="fab">${icon('plus')}Add entry</div></div>`;
-const mhead=()=>`<div class="top"><div><div class="date">December 2026</div><div class="title">Money</div></div><div class="round">${icon('user')}</div></div>`;
+const mhead=()=>`<div class="top"><div><div class="date">December 2026</div><div class="title">Money</div></div><div style="display:flex;gap:8px"><div class="round" role="button" aria-label="Assistant">${icon('spark')}</div><div class="round" role="button" aria-label="Settings">${icon('user')}</div></div></div>`;
 const mtop=(period='Month')=>`${mhead()}${seg(['Month','6 months','Year'],period)}`;
 const stat=(label,v)=>`<div><div class="lab">${label}</div><div class="num">${v}</div></div>`;
 const budgetRow=v=>v?`<div class="trow"><span>Monthly budget</span><span>${sgd(v)}${chevm}</span></div>`:`<div class="trow"><span><b>Set a monthly budget</b></span><span>${chevm}</span></div>`;
@@ -373,7 +390,7 @@ const large=[
 ];
 // ---- Tasks (today is Wednesday 30 December 2026, 2 pm) ----
 I.cross='<path d="M6 6l12 12M18 6 6 18"/>';
-const thead=(sub='Veteran · 12-day streak')=>`<div class="top"><div><div class="date">${sub||'&nbsp;'}</div><div class="title">Tasks</div></div><div class="round">${icon('user')}</div></div>`;
+const thead=(sub='Veteran · 12-day streak')=>`<div class="top"><div><div class="date">${sub||'&nbsp;'}</div><div class="title">Tasks</div></div><div style="display:flex;gap:8px"><div class="round" role="button" aria-label="Assistant">${icon('spark')}</div><div class="round" role="button" aria-label="Settings">${icon('user')}</div></div></div>`;
 // marks: d done, o open, x missed, '' nothing planned. A mixed day shows missed, then open, then done.
 const mk=m=>`<span class="mk ${m}">${m==='d'?icon('check',12):m==='x'?icon('cross',12):''}</span>`;
 const WD=['M','T','W','T','F','S','S'];
@@ -476,9 +493,61 @@ const tLarge=[
   phone('Largest text: form, whole scroll',tform(filled),'short xl'),
   phone('Largest text: move sheet, whole scroll',moveBody(many),'short xl sheetpage')
 ];
-const groups={screens,states,forms,other,meal,large,tScreens,tStates,tForms,tMove,tLarge};
-const titles={screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size',tScreens:'Tasks screen',tStates:'Tasks states',tForms:'Task form',tMove:'Move and settings',tLarge:'Tasks at the largest text size'};
+// ---- Assistant (today is Wednesday 30 December 2026) ----
+I.send='<path d="M12 19V5M6 11l6-6 6 6"/>';
+const spark=(label='Assistant')=>`<div class="round" role="button" aria-label="${label}">${icon('spark')}</div>`;
+const roots=(date,title)=>`<div class="top"><div><div class="date">${date}</div><div class="title">${title}</div></div><div style="display:flex;gap:8px">${spark()}<div class="round" role="button" aria-label="Settings">${icon('user')}</div></div></div>`;
+const anav=(fresh=false)=>nav('Close','Assistant',fresh?'New chat':'');
+const composer=({text='',off=!text,busy=false,up=false}={})=>`<div class="composer ${up?'up':''}"><div class="in ${text?'typed':''}">${text||'Message'}${up?'<i class="caret" style="height:1.1em;margin-left:2px"></i>':''}</div>${busy?'<div class="send" role="button" aria-label="Stop"><i class="stop"></i></div>':`<div class="send ${off?'off':''}" role="button" aria-label="Send" aria-disabled="${off}">${icon('send')}</div>`}</div>`;
+const chat=(body,input={},fresh=true)=>`${anav(fresh)}<div class="thread">${body}</div>${composer(input)}`;
+const you=t=>`<div class="me">${t}</div>`;
+const says=(t,used='')=>`<div class="ai">${t}${used?`<div class="used">Looked at ${used}</div>`:''}</div>`;
+const done=(ic,title,sub,right='<span class="pill" role="button">Undo</span>',note='')=>`<div class="acard">${item(ico(ic),title,sub,right)}</div>${note?`<div class="used" style="margin:-6px 4px 12px">${note}</div>`:''}`;
+const ask=(q,ic,title,sub,go,danger=false)=>`<div class="acard"><div style="padding-top:14px"><b>${q}</b></div>${item(ico(ic),title,sub)}<div class="btn ${danger?'ghost red':''}">${go}</div><div class="btn ghost">Cancel</div></div>`;
+const busy=t=>`<div class="status" aria-live="polite"><div class="spin"></div><span>${t}</span></div>`;
+const trouble=(t,retry=true)=>`<div class="acard"><div class="li"><div class="main">${t}</div>${retry?'<span class="pill" role="button">Try again</span>':''}</div></div>`;
+const starters=a=>`<div class="list">${a.map(([ic,t])=>`<div class="li" role="button">${ico(ic)}<div class="main">${t}</div>${chevm}</div>`).join('')}</div>`;
+const intro=(t,sub)=>`<div class="intro"><div class="ico">${icon('spark',30)}</div><b>${t}</b><p>${sub}</p></div>`;
+const notReady=`${anav()}${intro('Not connected yet','The assistant cannot answer until its service is set up. You can still do these yourself.')}<div style="margin-top:16px">${starters([['money','Add an entry'],['task','New task']])}</div>`;
+const ready=`${anav()}${intro('What can I help with?','It can read and change your money and tasks.')}<div style="margin-top:16px">${starters([['money','How much can I still spend this month?'],['money','Add 5.50 for lunch'],['task','What is due today?'],['task','Remind me to email my tutor at 5 pm']])}</div>${composer()}`;
+const q1=you('How much can I still spend, and what is due today?');
+const a1=says('You have S$312 left of S$900 this month. Three tasks are open today: Email tutor at 11:00 am, Pull day at 5:30 pm and Read 10 pages at 9:00 pm.','Money and Tasks');
+const lunch=you('Add 5.50 for lunch')+says('Added to Money.')+done('money','Lunch','S$5.50 · Food · Today');
+const rows2=entry('money','MRT top-up','Yesterday · Transport','S$20')+entry('gym','Gym pass','26 Dec · Health','S$96');
+const aEntry=[
+  phone('Today: the button beside Settings',`${roots('Wednesday 30 December','Today')}<div class="card">${line('Left this month','S$312','of S$900',35,'--mon')}${line('Tasks','1','of 4 done',25,'--task')}</div>${sec('Up next')}<div class="list">${item(chk(0),'Email tutor','11:00 am · Study')}${item(chk(0),'Pull day','5:30 pm · Fitness')}</div>${tabs('today')}`,''),
+  phone('A tab: same place, the Add button stays',`${roots('December 2026','Money')}${seg(['Month','6 months','Year'],'Month')}${hero()}${recentSec(recent.slice(0,2))}${addBtn()}${tabs('money')}`,''),
+  phone('A pushed screen: trailing in the header',`${nav('Money','All entries',`<span role="button" aria-label="Assistant" style="width:44px;height:44px;display:grid;place-items:center">${icon('spark')}</span>`)}${sec('December 2026')}<div class="list">${rows2}</div>${tabs('money')}`,'')
+];
+const aStart=[
+  phone('What the app shows now: not connected',notReady,''),
+  phone('Connected, empty: suggestions send at once',ready,''),
+  phone('Typing',`${anav()}${intro('What can I help with?','It can read and change your money and tasks.')}${composer({text:'Add 5.50 for lunch',up:true})}${abc}`,'')
+];
+const aTalk=[
+  phone('A question',chat(q1+a1),''),
+  phone('Low risk: done at once, with Undo',chat(q1+a1+lunch),''),
+  phone('Undone',chat(lunch.replace('Added to Money.','Added to Money.').replace('<span class="pill" role="button">Undo</span>','<span class="fn">Undone</span>')),''),
+  phone('Too late to undo (a later task change)',chat(you('Add a task: print the report')+says('Added to Tasks.')+done('task','Print the report','Today','', 'Something has changed since, so this can no longer be undone.')),''),
+  phone('Risky: asks first, nothing has changed',chat(you('Move the missed assignment to today')+ask('Move this task?','task','Submit assignment','Yesterday → Today, 6:00 pm','Move task')),''),
+  phone('Confirmed: done, Undo stays',chat(you('Move the missed assignment to today')+done('task','Submit assignment','Today, 6:00 pm')+says('Moved.')),''),
+  phone('Deleting: red, never the default',chat(you('Delete the gym pass entry')+ask('Delete this entry?','gym','Gym pass','S$96 · 26 Dec · Health','Delete entry',true)),''),
+  phone('Answered: Cancel',chat(you('Delete the gym pass entry')+done('gym','Gym pass','S$96 · 26 Dec · Health','<span class="fn">Cancelled</span>')+says('I left it as it is.')),'')
+];
+const aStates=[
+  phone('Working: Stop replaces Send',chat(q1+busy('Looking at your money…'),{busy:true}),''),
+  phone('No answer: retry does not repeat what was done',chat(lunch+you('And what is due today?')+trouble('Couldn’t get an answer.')),''),
+  phone('Offline: the draft is kept, Send is off',`${anav(true)}<div class="thread">${q1+a1}<div class="status">You are offline. The assistant needs a connection.</div></div>${composer({text:'Add 3 for kopi',off:true})}`,''),
+  phone('An action was refused',chat(you('Add 12 for a film yesterday, category Fun')+says('There is no Fun category, so nothing was added. Choose Food, Transport, Health, Study, Shopping, Bills or Other.')),''),
+  phone('Daily limit',chat(q1+trouble('You have reached today’s limit. Try again tomorrow.',false),{off:true}),'')
+];
+const aLarge=[
+  phone('Largest text: conversation, whole scroll',`${anav(true)}<div class="thread">${lunch}${ask('Delete this entry?','gym','Gym pass','S$96 · 26 Dec','Delete entry',true)}</div>${composer()}`,'tall xl'),
+  phone('Largest text: not connected',notReady,'short xl')
+];
+const groups={aEntry,aStart,aTalk,aStates,aLarge,screens,states,forms,other,meal,large,tScreens,tStates,tForms,tMove,tLarge};
+const titles={aEntry:'Assistant: opening it',aStart:'Assistant: not connected, empty, typing',aTalk:'Assistant: conversation and actions',aStates:'Assistant: working and problems',aLarge:'Assistant at the largest text size',screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size',tScreens:'Tasks screen',tStates:'Tasks states',tForms:'Task form',tMove:'Move and settings',tLarge:'Tasks at the largest text size'};
 const moneyGroup=(m,k)=>`<h1>${titles[k]}</h1><div class="row" style="align-items:flex-start">${groups[k].map(p=>`<div><h3>${p.label}</h3><div class="phone m ${m} ${p.cls}">${p.body}</div></div>`).join('')}</div>`;
 const q=new URLSearchParams(location.search),only=q.get('theme'),show=q.get('show');
-out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1>`+(show?'':`<div class="row" style="align-items:flex-start">${[todayFull,tasks,agent].map(s=>`<div class="phone ${m} ${s===agent?'':s===tasks?'m tall':'tall'}">${s}</div>`).join('')}</div>`)+(show?[show]:Object.keys(groups)).map(k=>moneyGroup(m,k)).join('')).join('');
+out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1>`+(show?'':`<div class="row" style="align-items:flex-start">${[todayFull,tasks].map(s=>`<div class="phone ${m} ${s===tasks?'m tall':'tall'}">${s}</div>`).join('')}</div>`)+(show?[show]:Object.keys(groups)).map(k=>moneyGroup(m,k)).join('')).join('');
 </script>
