@@ -18,6 +18,9 @@ export const icons = {
   cross: { symbol: 'xmark', ion: 'close' },
   back: { symbol: 'chevron.left', ion: 'chevron-back' },
   tasks: { symbol: 'checkmark.circle', ion: 'checkmark-circle-outline' },
+  assistant: { symbol: 'sparkles', ion: 'sparkles-outline' },
+  send: { symbol: 'arrow.up', ion: 'arrow-up' },
+  stop: { symbol: 'stop.fill', ion: 'stop' },
 } as const satisfies Record<string, IconSpec>;
 
 /** Decorative: the control or row around it carries the label. */
