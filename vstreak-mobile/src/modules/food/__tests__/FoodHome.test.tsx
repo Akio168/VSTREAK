@@ -199,3 +199,9 @@ test('keeps Targets within reach when the food could not be loaded', async () =>
   await press('Targets');
   expect(mockPush).toHaveBeenCalledWith('/food/targets');
 });
+
+test('the assistant button opens the assistant from Food', async () => {
+  await render(<FoodHome />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Assistant' }));
+  expect(mockPush).toHaveBeenCalledWith('/assistant?from=food');
+});

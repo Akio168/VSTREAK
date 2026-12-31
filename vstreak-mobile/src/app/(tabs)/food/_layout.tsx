@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { assistantHeader } from '@/core/assistant/AssistantButton';
 import { headerOptions } from '@/ui/headerOptions';
 import { useTheme } from '@/ui/theme';
 
@@ -19,7 +20,7 @@ export default function FoodLayout() {
       <Stack.Screen name="add" options={{ title: 'Add meal', headerShown: false }} />
       <Stack.Screen name="suggest" options={{ title: 'What should I eat?' }} />
       <Stack.Screen name="targets" options={{ title: 'Targets' }} />
-      <Stack.Screen name="meal/[id]" options={{ title: 'Meal' }} />
+      <Stack.Screen name="meal/[id]" options={{ title: 'Meal', ...assistantHeader('food') }} />
       <Stack.Screen name="edit/[id]" options={{ title: 'Edit meal' }} />
     </Stack>
   );

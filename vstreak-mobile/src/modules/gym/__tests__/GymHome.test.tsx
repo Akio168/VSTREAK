@@ -105,6 +105,12 @@ test('counts the sets of the week and says what each recent exercise was last', 
   expect(recent().getByText('Today · 2 sets · 100 kg × 5')).toBeTruthy();
 });
 
+test('the assistant button opens the assistant from Gym', async () => {
+  await render(<GymHome />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Assistant' }));
+  expect(mockPush).toHaveBeenCalledWith('/assistant?from=gym');
+});
+
 test('the profile button opens Settings', async () => {
   await render(<GymHome />);
   await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));

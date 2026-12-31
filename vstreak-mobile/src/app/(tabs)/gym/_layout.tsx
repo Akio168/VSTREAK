@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { assistantHeader } from '@/core/assistant/AssistantButton';
 import { headerOptions } from '@/ui/headerOptions';
 import { useTheme } from '@/ui/theme';
 
@@ -16,12 +17,12 @@ export default function GymLayout() {
     >
       <Stack.Screen name="index" options={{ title: 'Gym', headerShown: false }} />
       <Stack.Screen name="log" options={{ title: 'Log a set' }} />
-      <Stack.Screen name="library" options={{ title: 'Choose an exercise' }} />
-      <Stack.Screen name="history" options={{ title: 'History' }} />
-      <Stack.Screen name="progress" options={{ title: 'Progress' }} />
+      <Stack.Screen name="library" options={{ title: 'Choose an exercise', ...assistantHeader('gym') }} />
+      <Stack.Screen name="history" options={{ title: 'History', ...assistantHeader('gym') }} />
+      <Stack.Screen name="progress" options={{ title: 'Progress', ...assistantHeader('gym') }} />
       <Stack.Screen name="exercise/new" options={{ title: 'Exercise' }} />
-      <Stack.Screen name="exercise/[id]" options={{ title: 'Exercise' }} />
-      <Stack.Screen name="workout/[id]" options={{ title: 'Workout' }} />
+      <Stack.Screen name="exercise/[id]" options={{ title: 'Exercise', ...assistantHeader('gym') }} />
+      <Stack.Screen name="workout/[id]" options={{ title: 'Workout', ...assistantHeader('gym') }} />
     </Stack>
   );
 }

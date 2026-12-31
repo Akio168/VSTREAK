@@ -62,6 +62,7 @@ export function MoneyHome() {
         eyebrow={today ? monthLabel(monthOf(today)) : undefined}
         title="Money"
         onProfile={() => open('/settings')}
+        onAssistant={() => open('/assistant?from=money')}
       />
       {paused > 0 ? <SyncIndicator /> : null}
       {summary && load.outdated ? <OutdatedNotice retry={load.retry} /> : null}

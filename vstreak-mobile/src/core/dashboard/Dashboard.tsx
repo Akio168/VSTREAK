@@ -34,7 +34,7 @@ export function Dashboard({ registry }: { registry: ModuleRegistry }) {
         ) : undefined
       }
     >
-      <ScreenHeader eyebrow={longDate(today)} title="Today" onProfile={() => router.push(href('/settings'))} />
+      <ScreenHeader eyebrow={longDate(today)} title="Today" onProfile={() => router.push(href('/settings'))} onAssistant={() => router.push(href('/assistant'))} />
       <SyncIndicator />
       {widgets.length === 0 ? (
         <Card>

@@ -57,7 +57,7 @@ export function GymHome() {
 
   const header = (
     <View style={styles.header}>
-      <ScreenHeader eyebrow="This week" title="Gym" onProfile={() => router.push(href('/settings'))} />
+      <ScreenHeader eyebrow="This week" title="Gym" onProfile={() => router.push(href('/settings'))} onAssistant={() => open('/assistant?from=gym')} />
       <WeekCard />
 
       {active ? <ActiveWorkoutCard session={active} onLogSet={logSet} onFinish={finish} /> : large ? startButton : null}
