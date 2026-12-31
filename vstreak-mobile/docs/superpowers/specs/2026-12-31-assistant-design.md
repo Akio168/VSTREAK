@@ -108,7 +108,7 @@ type Prepared =
 |---|---|
 | `get_spending_summary`, `list_entries`, `get_agenda`, `list_tasks`, `get_progress` | read |
 | `log_entry`, `add_task` | run, with Undo |
-| `complete_task` | run, with Undo; a day before today asks |
+| `complete_task` | run, with Undo; a day before today asks; a day more than 365 days back is refused, as for `get_agenda` and a missed day of `move_task` |
 | `edit_entry`, `delete_entry`, `set_budget`, `reopen_task`, `edit_task`, `move_task`, `skip_task`, `delete_task` | ask |
 
 If one reply holds more than one write, every write in it asks, one card at a time.

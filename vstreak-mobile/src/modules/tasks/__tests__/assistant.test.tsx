@@ -213,6 +213,26 @@ test('the copy that a moved or changed series leaves is from the assistant', asy
   expect(state().tasks.find((t) => t.id === 'daily')?.source).toBe('manual');
 });
 
+// Days older than a year are not loaded, so a ticked one would look open.
+const old = task('old', { localDate: '2025-01-01', repeatDays: 127 });
+
+test.each([
+  ['complete_task', { id: 'old', date: '2025-12-27' }],
+  ['move_task', { id: 'old', date: '2025-12-27', toDate: TODAY }],
+])('%s refuses a day that is not loaded: %j', async (name, args) => {
+  const { prepare, queued } = await start({ state: { tasks: [old], days: [], wonDays: [] } });
+  expect(prepare(name, args)).toEqual({ kind: 'refused', message: 'Only the last year is known.' });
+  expect(queued()).toEqual([]);
+});
+
+test.each([
+  ['complete_task', { id: 'old', date: '2025-12-28' }],
+  ['move_task', { id: 'old', date: '2025-12-28', toDate: TODAY }],
+])('%s takes the oldest loaded day: %j', async (name, args) => {
+  const { prepare } = await start({ state: { tasks: [old], days: [], wonDays: [] } });
+  expect(prepare(name, args).kind).toBe('ask');
+});
+
 test('a confirm after the task has changed, or was ticked, does nothing', async () => {
   const { client, prepare, queued } = await start();
   const asked = [

@@ -43,6 +43,7 @@ const LOADING = 'The tasks are still loading. Try again in a moment.';
 const GONE = 'There is no task with that id.';
 const CHANGED = 'This has changed since it was shown. Nothing was done.';
 const NO_CHANGE = 'That changes nothing.';
+const TOO_OLD = 'Only the last year is known.';
 const MAX_DAYS = 31;
 
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -149,6 +150,9 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
     return localDateString(now, timeZone);
   };
 
+  /** Days before this are not loaded, and the Tasks screen does not open them. */
+  const tooOld = (date: string) => date < addDays(today(), -HISTORY_DAYS);
+
   /** The day, the task and everything that happened to it, to tell whether a card still holds. */
   const snapshot = (id: string) => {
     const loaded = state();
@@ -254,16 +258,19 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
       { id: idArg, date: dateArg },
       ['id'],
       ({ id, date = today() }) =>
-        change(id, (task) => ({
-          kind: date < today() ? 'ask' : 'run',
-          attempt: (s, ctx) => completeTask(s, id, date, ctx),
-          act: () => actions.completeTask(id, date),
-          question: 'Tick this task?',
-          confirm: 'Tick task',
-          card: () => taskCard(onDay(task, date), today()),
-          data: () => ({ id, date, status: 'done' }),
-          nothing: 'It is ticked already.',
-        })),
+        change(id, (task) => {
+          if (tooOld(date)) return { problem: TOO_OLD };
+          return {
+            kind: date < today() ? 'ask' : 'run',
+            attempt: (s, ctx) => completeTask(s, id, date, ctx),
+            act: () => actions.completeTask(id, date),
+            question: 'Tick this task?',
+            confirm: 'Tick task',
+            card: () => taskCard(onDay(task, date), today()),
+            data: () => ({ id, date, status: 'done' }),
+            nothing: 'It is ticked already.',
+          };
+        }),
     ),
     defineTool<{ id: string; date?: string }>(
       'reopen_task',
@@ -306,6 +313,7 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
         change(id, (task) => {
           if (date === undefined && task.repeatDays !== null) return { problem: 'Say which missed day of the repeating task is moved.' };
           const from = date ?? task.localDate;
+          if (tooOld(from)) return { problem: TOO_OLD };
           const to = { localDate: toDate, timeMinutes: toTime === undefined ? task.timeMinutes : minutesOf(toTime) };
           return {
             attempt: (s, ctx) => moveTask(s, id, from, to, ctx),
@@ -362,7 +370,7 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
         if (!loaded) return refuse(LOADING);
         const now = today();
         if (to < from) return refuse('The last day is before the first.');
-        if (from < addDays(now, -HISTORY_DAYS)) return refuse('Only the last year is known.');
+        if (tooOld(from)) return refuse(TOO_OLD);
         if (to >= addDays(from, MAX_DAYS)) return refuse(`Ask for at most ${MAX_DAYS} days at a time.`);
         const { days, missed } = getAgenda(loaded, { from, to, today: now });
         const all = days.flatMap((d) => d.occurrences);
