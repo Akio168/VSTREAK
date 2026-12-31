@@ -126,6 +126,20 @@ function whenText(t: Task, today: string): string {
   return `${repeatText(t.repeatDays)}${time}${t.localDate > today ? ` from ${dayOf(t.localDate, today)}` : ''}`;
 }
 
+const reminderPart = (t: Task) => `Reminder ${reminderText(t.remindBefore).toLowerCase()}`;
+
+/** A task that is not there yet: everything that will be stored. */
+const newTaskCard = (t: Task, today: string): Card => ({
+  icon: icons.tasks,
+  title: t.title,
+  detail: [
+    whenText(t, today),
+    categoryOf(t.category).name,
+    ...(t.remindBefore === null ? [] : [reminderPart(t)]),
+    ...(t.tickOnWorkout ? ['Ticks after a workout'] : []),
+  ].join(' · '),
+});
+
 /** One task, or what an edit makes of it. */
 function taskCard(before: Task, today: string, after = before): Card {
   const change = (text: (t: Task) => string) => (text(before) === text(after) ? [] : [arrow(text(before), text(after))]);
@@ -135,7 +149,7 @@ function taskCard(before: Task, today: string, after = before): Card {
     detail: [
       arrow(whenText(before, today), whenText(after, today)),
       ...change((t) => categoryOf(t.category).name),
-      ...change((t) => (t.remindBefore === null ? 'No reminder' : `Reminder ${reminderText(t.remindBefore).toLowerCase()}`)),
+      ...change((t) => (t.remindBefore === null ? 'No reminder' : reminderPart(t))),
       ...change((t) => (t.tickOnWorkout ? 'Ticks after a workout' : 'Does not tick after a workout')),
     ].join(' · '),
   };
@@ -241,13 +255,13 @@ export function taskTools({ state, xp, context, actions }: TaskSourceData): Modu
         return {
           kind: 'run',
           question: 'Add this task?',
-          card: taskCard(task, today()),
+          card: newTaskCard(task, today()),
           confirm: 'Add task',
           destructive: false,
           run: () => {
             // The day that was shown, also after midnight.
             const result = actions.createTask({ ...input, localDate: task.localDate }, 'assistant');
-            return result.ok ? finish(result, taskCard(changed(result.value), today()), taskData(changed(result.value))) : result;
+            return result.ok ? finish(result, newTaskCard(changed(result.value), today()), taskData(changed(result.value))) : result;
           },
         };
       },

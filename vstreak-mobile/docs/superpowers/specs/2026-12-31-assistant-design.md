@@ -27,7 +27,7 @@ It opens `src/app/assistant.tsx`, a root stack screen presented as a modal: a pa
 - **Not connected:** section 1.
 - **Empty:** one line saying what it can do, the modules' suggestions (a tap sends at once), the composer.
 - **Conversation:** the person's messages in a filled bubble on the right, answers as plain text on the left. An answer that read data says "Looked at Money and Tasks".
-- **Low-risk write:** a card built by the app, with Undo. Afterwards it says "Undone", or why it could not be undone.
+- **Low-risk write:** a card built by the app, with Undo; for something new it shows every field that is set. Afterwards it says "Undone", or why it could not be undone.
 - **Risky write:** a card with the question, the thing as it is stored, one button naming the action, and Cancel. Deleting is red text, never a filled button. Afterwards the card shows the result (with Undo where the action has one) or "Cancelled".
 - **Working:** a spinner with what is being looked at; Stop replaces Send.
 - **No answer:** "Couldn't get an answer." with Try again.

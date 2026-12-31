@@ -152,12 +152,21 @@ test('a task is added from the assistant and can be undone', async () => {
   );
   expect(done).toMatchObject({
     ok: true,
-    card: { title: 'Gym', detail: 'Mon, Wed, 5:30 pm' },
+    card: { title: 'Gym', detail: 'Mon, Wed, 5:30 pm · Fitness · Reminder 30 min before · Ticks after a workout' },
     data: { date: TODAY, time: '17:30', repeat: ['mon', 'wed'], remindBefore: 30, tickOnWorkout: true },
   });
   expect(queued()[0].row).toMatchObject({ user_id: 'u1', source: 'assistant', repeat_days: 5, time_minutes: 1050 });
   expect(await undo(done)).toEqual({ ok: true });
   expect(state().tasks).toEqual(loaded.tasks);
+});
+
+test('the question and the result of a new task show what will be stored', async () => {
+  const { prepare } = await start();
+  const card = { title: 'Call', detail: 'Tomorrow, 9:00 am · General · Reminder at the time' };
+  const asked = prepare('add_task', { title: 'Call', date: '2026-12-29', time: '09:00', remindBefore: 0 });
+  expect(asked).toMatchObject({ question: 'Add this task?', card });
+  expect(await carryOut(asked)).toMatchObject({ card });
+  expect(prepare('add_task', { title: 'Plain' })).toMatchObject({ card: { detail: 'Today · General' } });
 });
 
 test('a tick has Undo, and takes the Undo of the Tasks screen away', async () => {
