@@ -79,6 +79,15 @@ function carryOut(run: () => Done): Done {
   }
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+/** What the backend sent is not trusted to have the shape of its type. */
+const readable = (reply: unknown) =>
+  isObject(reply) &&
+  typeof reply.text === 'string' &&
+  Array.isArray(reply.toolCalls) &&
+  reply.toolCalls.every((c) => isObject(c) && typeof c.id === 'string' && typeof c.name === 'string');
+
 const omit = <T>(record: Readonly<Record<string, T>>, key: string): Record<string, T> =>
   Object.fromEntries(Object.entries(record).filter(([k]) => k !== key));
 
@@ -174,6 +183,7 @@ export function createTurn() {
       const tools = env.getTools().map(({ name, description, parameters }) => ({ name, description, parameters }));
       const messages = latest(state.messages);
       answer = await env.client({ protocol: 1, messages, tools, ...env.getContext() }, controller.signal);
+      if (!isObject(answer) || (answer.ok && !readable(answer.reply))) answer = { ok: false, reason: 'failed' };
     } catch {
       answer = { ok: false, reason: 'failed' };
     }

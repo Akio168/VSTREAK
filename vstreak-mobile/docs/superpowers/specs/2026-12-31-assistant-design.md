@@ -30,7 +30,7 @@ It opens `src/app/assistant.tsx`, a root stack screen presented as a modal: a pa
 - **Low-risk write:** a card built by the app, with Undo; for something new it shows every field that is set. Afterwards it says "Undone", or why it could not be undone.
 - **Risky write:** a card with the question, the thing as it is stored, one button naming the action, and Cancel. Deleting is red text, never a filled button. Afterwards the card shows the result (with Undo where the action has one) or "Cancelled".
 - **Working:** a spinner with what is being looked at; Stop replaces Send.
-- **No answer:** "Couldn't get an answer." with Try again.
+- **No answer**, or a reply that cannot be read: "Couldn't get an answer." with Try again.
 - **Daily limit:** "You have reached today's limit. Try again tomorrow."
 - **Offline:** a line above the composer. The draft is kept and Send is off.
 - **Data still loading, or failed to load:** Send waits with "Loading your data…"; if it failed, the same Try again card.

@@ -144,6 +144,27 @@ test('refused at the last moment, the reason is passed on and there is no Undo',
   expect(state().undos).toEqual({});
 });
 
+test.each([
+  ['no reply', { ok: true }],
+  ['no tool calls', { ok: true, reply: { text: 'Hi' } }],
+  ['no text', { ok: true, reply: { toolCalls: [] } }],
+  ['a call that is nothing', { ok: true, reply: { text: '', toolCalls: [null] } }],
+  ['a call without an id', { ok: true, reply: { text: '', toolCalls: [{ name: 'low' }] } }],
+  ['a call without a name', { ok: true, reply: { text: '', toolCalls: [{ id: '1' }] } }],
+  ['nothing at all', undefined],
+])('a reply with %s is a failure that can be tried again', async (_, answer) => {
+  const { turn, env, done, state } = setup(text('Better.'));
+  const good = env.client;
+  let asked = 0;
+  env.client = async (request, signal) => (asked++ === 0 ? (answer as unknown as Answer) : good(request, signal));
+  await turn.send('add', env);
+  expect(state()).toMatchObject({ status: 'error', failure: 'failed', canRetry: true });
+  expect(state().messages).toHaveLength(1);
+  expect(done).toEqual([]);
+  await turn.retry(env);
+  expect(state().status).toBe('idle');
+});
+
 /** A write whose card gets a warning only later. */
 function warned() {
   let warn!: (text: string | null) => void;
