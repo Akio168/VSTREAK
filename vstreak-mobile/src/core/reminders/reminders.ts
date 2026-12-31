@@ -2,9 +2,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { planReminders, type Reminder } from '@/core/reminders/plan';
-
-/** `askable`: not allowed, but the phone may still show its question. */
-export type Permission = 'granted' | 'askable' | 'denied';
+import type { Permission } from '@/core/usePermission';
 
 const WEB = Platform.OS === 'web';
 const CHANNEL = 'reminders';

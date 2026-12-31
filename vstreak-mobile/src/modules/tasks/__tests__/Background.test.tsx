@@ -3,6 +3,7 @@ import { onlineManager } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 import type { WriteRequest } from '@/core/offline/writes';
 import { WorkoutTodayProvider, type WorkoutTodaySource } from '@/core/training/workoutToday';
+import { phoneCalendar } from '@/core/calendar/phoneCalendar';
 import { reminders } from '@/core/reminders/reminders';
 import { xpKeys } from '@/core/xp/events';
 import { TasksBackground } from '@/modules/tasks/Background';
@@ -21,6 +22,9 @@ jest.mock('@/core/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezone: 'UTC' } }) }));
 jest.mock('@/core/useToday', () => ({ useToday: () => ({ today: '2026-12-28', nowMs: 0 }) }));
 jest.mock('@/core/reminders/reminders', () => ({ reminders: { sync: jest.fn() } }));
+jest.mock('@/core/calendar/phoneCalendar', () => ({ phoneCalendar: { sync: jest.fn(), remove: jest.fn() } }));
+let mockCalendar: boolean | undefined;
+jest.mock('@/core/calendar/calendarSwitch', () => ({ useCalendarSwitch: () => mockCalendar }));
 let mockNotice: boolean | undefined;
 jest.mock('@/core/reminders/missedNotice', () => ({ useMissedNotice: () => mockNotice }));
 jest.mock('@/modules/tasks/components/notice', () => ({ clearNotice: jest.fn() }));
@@ -42,6 +46,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   finished = true;
   mockNotice = false;
+  mockCalendar = false;
   onlineManager.setOnline(false);
 });
 afterEach(() => onlineManager.setOnline(true));
@@ -162,6 +167,41 @@ describe('reminders', () => {
     expect(synced()).toHaveLength(2);
     change('active');
     expect(synced()).toHaveLength(3);
-    listen.mockRestore();
+  });
+});
+
+describe('the phone calendar', () => {
+  const synced = () => jest.mocked(phoneCalendar.sync).mock.calls.map(([list]) => list.map((e) => e.title));
+
+  beforeEach(() => {
+    finished = false;
+    mockCalendar = true;
+  });
+
+  test('is filled when the tasks and the switch have loaded, and after each change', async () => {
+    mockCalendar = undefined;
+    const { client, settle } = await start(null);
+    await settle(() => (mockCalendar = true));
+    expect(synced()).toEqual([]);
+    await settle(() => client.setQueryData(taskKeys.state('u1'), loaded));
+    await settle(() => client.setQueryData(taskKeys.state('u1'), { ...loaded, days: [day('gym', TODAY, 'done')] }));
+    expect(synced()).toEqual([['gym', 'other'], ['✓ gym', 'other']]);
+    expect(phoneCalendar.remove).not.toHaveBeenCalled();
+  });
+
+  test('is filled again when the app comes to the front', async () => {
+    const listen = jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
+    await start();
+    listen.mock.calls.forEach(([, change]) => change('active'));
+    expect(synced()).toHaveLength(2);
+  });
+
+  test('is removed when the switch is off, also at the start, and not before that is known', async () => {
+    mockCalendar = undefined;
+    const { settle } = await start();
+    expect(phoneCalendar.remove).not.toHaveBeenCalled();
+    await settle(() => (mockCalendar = false));
+    expect(phoneCalendar.remove).toHaveBeenCalledTimes(1);
+    expect(synced()).toEqual([]);
   });
 });

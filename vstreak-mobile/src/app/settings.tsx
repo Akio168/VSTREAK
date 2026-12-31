@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { setAppearance, useAppearance, type AppearanceChoice } from '@/core/appearance';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { deleteAccount } from '@/core/auth/deleteAccount';
+import { PhoneCalendarSetting } from '@/core/calendar/PhoneCalendarSetting';
 import { href } from '@/core/href';
 import { useCurrency } from '@/core/money/useCurrency';
 import { SyncIndicator } from '@/core/offline/SyncIndicator';
@@ -60,6 +61,7 @@ export default function Settings() {
         <ListRow title="Currency" value={currency} onPress={() => router.push(href('/currency'))} />
       </List>
       <MissedNoticeSetting />
+      <PhoneCalendarSetting />
       <SectionHeader title="Appearance" />
       <SegmentedControl label="Appearance" options={APPEARANCES} value={appearance} onChange={setAppearance} />
       <Button title="Sign out" variant="ghost" onPress={() => void signOut()} />

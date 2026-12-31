@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useAuth } from '@/core/auth/AuthProvider';
+import { useCalendarSwitch } from '@/core/calendar/calendarSwitch';
+import { phoneCalendar } from '@/core/calendar/phoneCalendar';
 import { resolveTimeZone } from '@/core/dates';
 import { useProfile } from '@/core/profile/profile';
 import { useMissedNotice } from '@/core/reminders/missedNotice';
 import { reminders } from '@/core/reminders/reminders';
 import { WorkoutTodayValue } from '@/core/training/workoutToday';
 import { useToday } from '@/core/useToday';
+import { wantedEvents } from '@/modules/tasks/calendarEvents';
 import { clearNotice } from '@/modules/tasks/components/notice';
 import { useTaskActions } from '@/modules/tasks/hooks/useTaskActions';
 import { useTaskState } from '@/modules/tasks/hooks/useTaskState';
@@ -19,8 +22,18 @@ export function TasksBackground() {
     <>
       <WorkoutTodayValue>{(finished) => <TickOnWorkout finished={finished === true} />}</WorkoutTodayValue>
       <PlanReminders />
+      <PlanCalendar />
     </>
   );
+}
+
+/** Runs it now, and again each time the app comes to the front. Returns what stops that. */
+function nowAndInFront(run: () => void): () => void {
+  run();
+  const subscription = AppState.addEventListener('change', (state) => {
+    if (state === 'active') run();
+  });
+  return () => subscription.remove();
 }
 
 /** Keeps the phone's reminders in step: after each change, on a new day, and when the app comes to the front. */
@@ -34,13 +47,29 @@ function PlanReminders() {
   useEffect(() => {
     // Planning from what has not loaded would cancel everything.
     if (!data || !timeZone || !today || missedNotice === undefined) return;
-    const plan = () => void reminders.sync(wantedReminders(data, { now: new Date(), timeZone, missedNotice }));
-    plan();
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') plan();
-    });
-    return () => subscription.remove();
+    return nowAndInFront(() => void reminders.sync(wantedReminders(data, { now: new Date(), timeZone, missedNotice })));
   }, [data, timeZone, today, missedNotice]);
+
+  return null;
+}
+
+/** Keeps VSTREAK's calendar on the phone in step at the same moments, or away while the switch is off. */
+function PlanCalendar() {
+  const { data } = useTaskState();
+  const { data: profile } = useProfile();
+  const { today } = useToday();
+  const on = useCalendarSwitch();
+  const timeZone = profile && resolveTimeZone(profile.timezone);
+
+  useEffect(() => {
+    // Also at each start, in case it could not be removed when the switch was turned off.
+    if (on === false) void phoneCalendar.remove();
+  }, [on]);
+
+  useEffect(() => {
+    if (!on || !data || !timeZone || !today) return;
+    return nowAndInFront(() => void phoneCalendar.sync(wantedEvents(data, { today, timeZone })));
+  }, [on, data, timeZone, today]);
 
   return null;
 }

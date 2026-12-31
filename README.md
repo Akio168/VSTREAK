@@ -137,7 +137,7 @@ git clone https://github.com/Akio168/VSTREAK.git
 cd VSTREAK/vstreak-mobile
 npm install
 cp .env.example .env     # add your Supabase project URL and publishable key
-npx expo start           # scan the code with your phone, or open an emulator
+npx expo start --go      # scan the code with your phone, or open an emulator
 ```
 
 **Exercise demos** are not in the repository. Without them the app builds and shows "No demo". See [the app's README](vstreak-mobile/README.md) for adding your own copy.

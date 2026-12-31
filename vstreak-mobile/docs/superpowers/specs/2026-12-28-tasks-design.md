@@ -12,11 +12,11 @@ A new module, `tasks`, with its own tab: tasks on a week and month calendar, rep
 |---|---|---|
 | 1 | Tasks, calendar, missed, repeats, XP, streak | mockup approval, one hosted migration |
 | 2 | Reminders | approval of one package |
-| 3 | Events of the phone calendar | a development build, section 10 |
+| 3 | Tasks in the phone calendar | a development build, section 10 |
 
-The calendar of phases 1 and 2 is the app's own. It does not show or change the phone's calendar. Phases 1 and 2 are in one plan; phase 1 is complete without reminders.
+The calendar of phases 1 and 2 is the app's own. Phase 3 also puts the tasks in the phone's calendar. Phases 1 and 2 are in one plan; phase 1 is complete without reminders.
 
-Not included: subtasks, notes, shared tasks, monthly repeats, custom categories, push notifications from a server, writing to the phone calendar, a card on Today (it belongs to the combined Today).
+Not included: subtasks, notes, shared tasks, monthly repeats, custom categories, push notifications from a server, showing the phone's events in VSTREAK, a card on Today (it belongs to the combined Today).
 
 ## 2. What the user can do
 
@@ -40,7 +40,7 @@ Not included: subtasks, notes, shared tasks, monthly repeats, custom categories,
 
 **Changes to the mockup's Tasks phone**
 - The missed mark uses the muscle colour, which means training. It becomes `danger`, with a different shape.
-- "Phone calendar on" and the lecture row belong to phase 3, the assistant button to the assistant. Both are left out.
+- "Phone calendar on" and the lecture row showed the phone's events, which was dropped (section 10). The assistant button belongs to the assistant. All are left out.
 - It shows "Level 3", but levels have names.
 
 **Colour.** One new token, `task`: dark `#7AA2FF`, light `#2F5FC4`, for done marks and ticks only.
@@ -157,21 +157,33 @@ Task titles are data for the assistant, never instructions.
 
 ## 10. Phase 3: phone calendar
 
-Shows events of calendars the user chooses, read-only, between the tasks of a day.
+Approved by the owner on 2026-12-30. It replaces the earlier plan of showing the phone's events in VSTREAK. VSTREAK sends its tasks **out**, one way: nothing in the phone's calendar changes a task.
 
-Needs:
-1. The package `expo-calendar` (`~58.0.8`). Its documentation says it is **not supported in Expo Go**. Owner approval.
-2. A **development build**: the project's own app in place of Expo Go, with `expo-dev-client`. Owner approval.
-   - Android: built on this computer with Android Studio, or in Expo's cloud with an Expo account.
-   - iPhone: this computer runs Windows, so only the cloud build works, with an Expo account and a **paid Apple Developer account**. Prices were not looked up.
-3. Permissions, each needing a new build: full calendar access on iOS (reading requires it), `READ_CALENDAR` on Android. `WRITE_CALENDAR` is not wanted.
-4. Its own mockup: calendar choice, permission refused, event rows.
+- VSTREAK adds a calendar named **VSTREAK**, kept on the phone only, and changes no other. It is told by its local account, not by its title.
+- A task with a time is an event at that time, one without is an all-day event. Repeating tasks go 30 days ahead.
+- Moving, editing or deleting a task changes its events. A done one has a ✓ before its title. A skipped one leaves.
+- No calendar alarms. Reminders stay VSTREAK's own (section 7).
+- A switch in Settings, **off by default**. Turning it on asks for calendar access. Turning it off removes the calendar.
+- Signing out removes the calendar.
+- It runs after each change, on a new day and when the app comes to the front, never while the app is closed.
 
-Events are read when shown. They are not stored, uploaded or given to the assistant; that would need its own approval. The same build can request exact alarms on Android.
+Chosen while building:
+
+- An event lasts 30 minutes, because a task has no length.
+- Single tasks go one year ahead. All tasks go 30 days back, as far as a missed one can still be ticked or moved; older events are removed.
+- Signing out also turns the switch off, because the next person has not agreed to it.
+- Events are compared by title, time and kind, so nothing of VSTREAK is written into them. What the user changes in the VSTREAK calendar is put back.
+- While the user hides the calendar in the calendar app, Android does not list its events. They are left as they are until it is shown again.
+- If calendar access is taken away, the calendar stays as it was. It is removed or updated when access is given again. Uninstalling VSTREAK also leaves it; it can be deleted in the calendar app.
+
+**Where it works.** `expo-calendar` (`~58.0.8`) is not supported in Expo Go, so it needs a **development build** with `expo-dev-client`. In Expo Go the setting is not shown and the package is not loaded. Android first: on an iPhone it stays off until it has been built and tried there, which needs a paid Apple Developer account. The build asks for `READ_CALENDAR` and `WRITE_CALENDAR`; reading is needed to compare what is there.
+
+`src/core/calendar/` wraps the package. The module gives it the wanted events.
 
 ## 11. Privacy, errors, testing
 
 - Tasks are readable only by their owner and go to no third party. Titles are never logged.
+- With the phone calendar switched on, other apps that may read the phone's calendars can read the titles and times.
 - Everything except the first load works offline through the existing queue. A failed load keeps cached tasks and says so.
 - Never show zeros, "no tasks" or a level before the data has loaded.
 - Jest: occurrences, weekday bits, year and leap-day ends, missed, move, series changes, XP and streak cases, undo, the reminder plan, hooks, screens, workout link.
@@ -198,4 +210,4 @@ Decisions 4 to 8 were approved as recommended on 2026-12-28.
 7. A 9:00 am notification about yesterday's missed tasks (recommended), or only the Missed section.
 8. Only workouts started and finished by hand tick a task (recommended), or any logged set.
 9. A day on which an unfinished task was moved away, skipped or deleted earns no +50, and neither breaks the streak nor adds to it. If the task was already missed, or another task of that day is then missed, the day still breaks it. Approved.
-10. Later: a development build, with a paid Apple account if it must run on an iPhone, and `expo-calendar`.
+10. `expo-calendar`, `expo-dev-client` and the design in section 10. Approved. A paid Apple account only if it must run on an iPhone.
