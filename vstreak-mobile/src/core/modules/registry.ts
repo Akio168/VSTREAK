@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { ModuleAssistant } from '@/core/assistant/types';
 import type { BurnedTodaySource } from '@/core/energy/burnedToday';
 import type { MealExpenseSource } from '@/core/money/mealExpense';
 import type { WorkoutTodaySource } from '@/core/training/workoutToday';
@@ -34,6 +35,8 @@ export type ModuleManifest = {
   WorkoutToday?: WorkoutTodaySource;
   /** Mounted once, around whichever tab is open. It shows nothing. */
   Background?: ComponentType;
+  /** What the assistant can do in this module. */
+  assistant?: ModuleAssistant;
 };
 
 export function createRegistry(manifests: readonly ModuleManifest[]) {
@@ -78,6 +81,8 @@ export function createRegistry(manifests: readonly ModuleManifest[]) {
     workoutToday: (): WorkoutTodaySource | undefined => workoutToday,
     backgrounds: (): { id: string; Component: ComponentType }[] =>
       manifests.flatMap((m) => (m.Background ? [{ id: m.id, Component: m.Background }] : [])),
+    assistants: (): { id: string; assistant: ModuleAssistant }[] =>
+      tabs().flatMap((m) => (m.assistant ? [{ id: m.id, assistant: m.assistant }] : [])),
     credits: (): ModuleCredit[] => tabs().flatMap((m) => m.credits ?? []),
     widgets: (): ModuleWidget[] =>
       manifests.flatMap((m) => m.widgets ?? []).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),

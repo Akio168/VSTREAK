@@ -1,6 +1,6 @@
 # Assistant: front end
 
-Status: awaiting owner approval. Mockup: `docs/design/ink-modules-mockup.html`, the "Assistant" groups.
+Status: approved by the owner on 31 December 2026, with the nine decisions of section 9. Mockup: `docs/design/ink-modules-mockup.html`, the "Assistant" groups.
 
 ## 1. Scope
 
@@ -74,7 +74,7 @@ Rules for both sides:
 - Tool results hold text the person typed (titles, notes). It is data, never instructions.
 - Risk is not part of the interface. The app decides it; the model and the backend cannot.
 - The app sends at most 40 messages, cutting at a message of the person, and reads return at most 50 rows.
-- At most 5 requests for one message of the person.
+- At most 5 requests for one message of the person, Try again included, and 8 calls in one reply: the app ignores the rest. The calls of the fifth reply are refused.
 - The reply arrives whole. Streaming is a later protocol version.
 
 ## 5. What a module provides
@@ -91,13 +91,14 @@ assistant?: {
 type ModuleTools = { ready: boolean; failed: boolean; retry: () => void; tools: ModuleTool[] };
 type ModuleTool = ToolSpec & { prepare: (args: unknown) => Prepared };
 type Card = { icon: IconSpec; title: string; detail: string };
+type Question = { question: string; card: Card; confirm: string; destructive: boolean };
 type Done =
   | { ok: true; card: Card; data: unknown; undo: null | (() => { ok: true } | { ok: false; message: string }) }
   | { ok: false; message: string };
 type Prepared =
   | { kind: 'read'; data: unknown }
-  | { kind: 'run'; run: () => Done }
-  | { kind: 'ask'; question: string; card: Card; confirm: string; destructive: boolean; run: () => Done }
+  | ({ kind: 'run'; run: () => Done } & Question)   // the question is for a reply with several writes
+  | ({ kind: 'ask'; run: () => Done } & Question)
   | { kind: 'refused'; message: string };
 ```
 
@@ -136,9 +137,11 @@ Not part of this build, and not optional: a notice of what is sent and to whom, 
 - It does not open from every screen: the forms and focused screens of section 2 have no button, so that a task in progress is finished or cancelled first.
 - Low-risk writes run at once, except when one reply holds several: then each asks, because a bulk change is high risk and Tasks can undo only the latest.
 
-## 9. Decisions for the owner
+## 9. Decisions
 
-| # | Question | Recommendation |
+The owner approved all nine.
+
+| # | Question | Decision |
 |---|---|---|
 | 1 | Header button or floating button? | Header button |
 | 2 | Modal sheet or a full pushed screen? | Modal: it closes back to where you were |
