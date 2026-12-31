@@ -29,6 +29,11 @@ test('an answer says once what was read for it', () => {
   ]);
 });
 
+test('with no module to name, it does not say it looked', () => {
+  const messages = [user, answer('a', '', ['1', 'money_read']), result('1', 'ok'), answer('b', 'Done')];
+  expect(thread({ ...empty, messages }, () => [])[1]).toMatchObject({ used: null });
+});
+
 test.each([
   ['ok', null, null],
   ['undone', 'Undone', null],

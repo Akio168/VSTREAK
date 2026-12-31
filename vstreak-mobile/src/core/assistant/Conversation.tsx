@@ -49,16 +49,17 @@ const NEAR_END = 80;
 
 /** Says what appears or changes while the screen is open; what was already there when it opened is not repeated. */
 function useAnnounce(lines: { key: string; text: string }[]) {
+  // What was on screen last time, so that an error that comes back is said again.
   const said = useRef<Set<string> | null>(null);
   useEffect(() => {
-    const first = said.current === null;
-    if (first || lines.length === 0) said.current = new Set();
-    for (const { key, text } of lines) {
-      const id = `${key}\n${text}`;
-      if (said.current!.has(id)) continue;
-      said.current!.add(id);
-      if (!first) AccessibilityInfo.announceForAccessibility(text);
-    }
+    const before = said.current;
+    said.current = new Set(
+      lines.map(({ key, text }) => {
+        const id = `${key}\n${text}`;
+        if (before && !before.has(id)) AccessibilityInfo.announceForAccessibility(text);
+        return id;
+      }),
+    );
   });
 }
 

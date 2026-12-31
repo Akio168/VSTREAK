@@ -140,6 +140,13 @@ test('no answer: says so, announces it and can try again', async () => {
   expect(screen.getByText('Here.')).toBeTruthy();
 });
 
+test('a second failure is announced again', async () => {
+  await open(client({ ok: false, reason: 'failed' }, { ok: false, reason: 'failed' }));
+  await send('Hi');
+  await press('Try again');
+  expect(announce.mock.calls.filter(([text]) => text === 'Couldn’t get an answer.')).toHaveLength(2);
+});
+
 test('the daily limit offers no retry', async () => {
   await open(client({ ok: false, reason: 'limit' }));
   await send('Hi');

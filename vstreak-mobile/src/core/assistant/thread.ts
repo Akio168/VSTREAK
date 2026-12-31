@@ -36,7 +36,9 @@ export function thread(state: TurnState, titlesOf: TitlesOf): Item[] {
       continue;
     }
     if (message.text.trim() !== '') {
-      const used = read.length ? `Looked at ${listed(titlesOf(read))}` : null;
+      // No titles while the tools are not loaded.
+      const titles = titlesOf(read);
+      const used = titles.length ? `Looked at ${listed(titles)}` : null;
       read = [];
       items.push({ kind: 'answer', key: message.id, text: message.text, used });
     }
