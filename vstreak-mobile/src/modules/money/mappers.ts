@@ -56,3 +56,19 @@ export const budgetWrite = (budget: Budget, userId: string): WriteRequest => ({
   row: { user_id: userId, currency: budget.currency, monthly_minor: budget.monthlyMinor },
   onConflict: 'user_id,currency',
 });
+
+/** The loaded entries as these writes leave them. */
+export function applyEntryWrites(list: Entry[], writes: WriteRequest[]): Entry[] {
+  const ids = new Set(writes.map((w) => w.row.id));
+  const kept = writes.filter((w) => w.row.deleted_at === null).map((w) => rowToEntry(w.row as EntryRow));
+  return [...list.filter((e) => !ids.has(e.id)), ...kept];
+}
+
+/** The loaded budgets as these writes leave them. */
+export function applyBudgetWrites(list: Budget[], writes: WriteRequest[]): Budget[] {
+  const set = writes.map((w) => rowToBudget(w.row as BudgetRow));
+  return [...list.filter((b) => !set.some((s) => s.currency === b.currency)), ...set];
+}
+
+export const sameEntry = (a: Entry, b: Entry): boolean =>
+  JSON.stringify(entryWrite(a, '', null).row) === JSON.stringify(entryWrite(b, '', null).row);

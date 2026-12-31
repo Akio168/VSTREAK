@@ -1,4 +1,5 @@
 import type { ModuleManifest } from '@/core/modules/registry';
+import { moneyAssistant } from '@/modules/money/assistant';
 import { MoneyMealExpense } from '@/modules/money/MealExpense';
 import { icons } from '@/ui/Icon';
 
@@ -10,4 +11,5 @@ export const moneyManifest: ModuleManifest = {
   route: 'money',
   tabOrder: 30,
   MealExpense: MoneyMealExpense,
+  assistant: moneyAssistant,
 };
