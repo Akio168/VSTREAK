@@ -9,7 +9,7 @@ h1{font-size:18px;color:#fff;margin:4px 0 12px}
 .phone{position:relative;width:390px;height:844px;flex:none;border-radius:48px;background:var(--bg);color:var(--tx);overflow:hidden;padding:56px 20px 0}
 .dark{--bg:#000;--s1:#161618;--s2:#232326;--line:#2c2c30;--tx:#fff;--mu:#9c9ca3;--ac:#fff;--on:#000;--cal:#ff9f0a;--pro:#40c8e0;--mus:#ff5a4f;--mon:#35d07f;--task:#7aa2ff;--bar:rgba(22,22,24,.94)}
 .light{--bg:#f4f4f6;--s1:#fff;--s2:#ececef;--line:#e3e3e7;--tx:#0b0b0c;--mu:#5c5c63;--ac:#111113;--on:#fff;--cal:#d06400;--pro:#00869a;--mus:#c4231b;--mon:#12804a;--task:#2f5fc4;--bar:rgba(255,255,255,.94)}
-.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:18px}
 .date{font-size:13px;color:var(--mu);font-weight:600}
 .title{font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
 .round{width:44px;height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center}
@@ -76,6 +76,9 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .m .date,.m .fn{font-size:calc(13px*var(--k))}
 .m .title{font-size:calc(34px*min(var(--k),2.4))}
 .m.tall.xl{padding-bottom:220px}
+/* Large text: the header buttons get their own row, so the title keeps the width */
+.xl .top{flex-direction:column-reverse;align-items:stretch}
+.xl .top>div:last-child{justify-content:flex-end}
 .fn{color:var(--mu)}
 .m .hero-n{font-size:calc(56px*min(var(--k),1.35));font-weight:700;letter-spacing:-1.5px;line-height:1.1;white-space:nowrap}
 .m .lab{font-size:calc(15px*var(--k));color:var(--mu)}
@@ -217,6 +220,7 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .intro .ico{margin:0 auto 16px;width:64px;height:64px;border-radius:20px}
 .intro b{display:block;font-size:calc(22px*min(var(--k),2.4))}
 .intro p{color:var(--mu);margin-top:8px}
+.psheet{position:absolute;left:0;right:0;top:56px;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;padding:8px 20px 0;box-shadow:0 -1px 0 var(--line)}
 .thread{position:absolute;left:0;right:0;top:112px;bottom:94px;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;justify-content:flex-end}
 .tall .thread,.short .thread{position:static;display:block;padding:0}
 .xl .acard .li .pill{margin-left:0}
@@ -521,6 +525,7 @@ const aEntry=[
 ];
 const aStart=[
   phone('What the app shows now: not connected',notReady,''),
+  phone('On iOS a page sheet (the others are drawn full height)',`${roots('Wednesday 30 December','Today')}<div class="scrim"></div><div class="psheet">${notReady}</div>`,''),
   phone('Connected, empty: suggestions send at once',ready,''),
   phone('Typing',`${anav()}${intro('What can I help with?','It can read and change your money and tasks.')}${composer({text:'Add 5.50 for lunch',up:true})}${abc}`,'')
 ];
@@ -535,6 +540,7 @@ const aTalk=[
   phone('Answered: Cancel',chat(you('Delete the gym pass entry')+done('gym','Gym pass','S$96 · 26 Dec · Health','<span class="fn">Cancelled</span>')+says('I left it as it is.')),'')
 ];
 const aStates=[
+  phone('Data still loading: Send waits',`${anav()}<div class="thread">${busy('Loading your data…')}</div>${composer({text:'Add 3 for kopi',off:true})}`,''),
   phone('Working: Stop replaces Send',chat(q1+busy('Looking at your money…'),{busy:true}),''),
   phone('No answer: retry does not repeat what was done',chat(lunch+you('And what is due today?')+trouble('Couldn’t get an answer.')),''),
   phone('Offline: the draft is kept, Send is off',`${anav(true)}<div class="thread">${q1+a1}<div class="status">You are offline. The assistant needs a connection.</div></div>${composer({text:'Add 3 for kopi',off:true})}`,''),

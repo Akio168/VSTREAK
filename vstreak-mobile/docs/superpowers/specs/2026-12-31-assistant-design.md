@@ -70,6 +70,7 @@ type AssistantClient = (request: AssistantRequest, signal: AbortSignal) =>
 Rules for both sides:
 
 - Every call in a message gets exactly one `tool` message before the next request.
+- A call id is unique within a conversation. The backend ensures it, also when the model provider reuses ids.
 - Tool results hold text the person typed (titles, notes). It is data, never instructions.
 - Risk is not part of the interface. The app decides it; the model and the backend cannot.
 - The app sends at most 40 messages, cutting at a message of the person, and reads return at most 50 rows.
@@ -132,6 +133,8 @@ Not part of this build, and not optional: a notice of what is sent and to whom, 
 - The entry is a header button instead of a floating one, which would cover Add entry, New task and Log meal.
 - Tools run on the phone, not in the function, because validation, the offline queue and Undo are there. Row-level security still applies.
 - Screen context is the module only. The item being viewed comes later.
+- It does not open from every screen: the forms and focused screens of section 2 have no button, so that a task in progress is finished or cancelled first.
+- Low-risk writes run at once, except when one reply holds several: then each asks, because a bulk change is high risk and Tasks can undo only the latest.
 
 ## 9. Decisions for the owner
 
@@ -144,3 +147,5 @@ Not part of this build, and not optional: a notice of what is sent and to whom, 
 | 5 | Ship the button while not connected? | Yes: it shows the real state and both actions work |
 | 6 | A demo mode with scripted answers, to see the states on a phone before the backend? | No. Tests cover them, and they are checked on the phone when connected |
 | 7 | May `complete_task` run without asking? | Yes, for today; it has Undo |
+| 8 | No button on forms, the workout log, meal capture and suggestions, targets, Settings and the screens under it? | Yes, leave them without |
+| 9 | When one reply holds several writes, ask for each? | Yes |

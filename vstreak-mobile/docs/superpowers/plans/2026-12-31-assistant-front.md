@@ -44,7 +44,7 @@ Tasks 2, 3, 4 and 6 are independent of each other.
 
 **Produces:** the types of spec sections 4 and 5; `assistantClient: AssistantClient | null` set to `null`; `ModuleManifest.assistant`; `registry.assistants(): { id: string; assistant: NonNullable<ModuleManifest['assistant']> }[]` in tab order.
 
-- [ ] Test first: `assistants()` skips modules without the field and keeps tab order; `createRegistry` rejects two modules with the same suggestion.
+- [ ] Test first: `assistants()` skips modules without the field and keeps tab order.
 
 ### Task 2: Turn runner
 
@@ -81,6 +81,7 @@ Tasks 2, 3, 4 and 6 are independent of each other.
 
 **Consumes:** Task 2, `registry.assistants()` as a prop. **Produces:** the provider holding the state above the screen; `ToolSources`, which nests the modules' `Tools` and gives `{ ready, failed, retry, tools }`; `useAssistant()` with the state, the actions of Task 2 and `online`.
 
+- [ ] `ToolSources` throws on two tools with the same name, in a test.
 - [ ] The state is cleared on sign-out, in a test.
 - [ ] Leaving the screen aborts the request and keeps a waiting question.
 - [ ] With `assistantClient` null no `Tools` component is mounted, in a test.
@@ -106,7 +107,7 @@ Tasks 2, 3, 4 and 6 are independent of each other.
 **Files:** modify `src/ui/ScreenHeader.tsx`, the five screens that use it, and the layouts of Gym, Food and Money; tests.
 
 - [ ] Exactly the screens of spec section 2, with `?from=`. A form has no button.
-- [ ] The large title still fits on one line at the largest text size.
+- [ ] `ScreenHeader` keeps a gap of `spacing.sm` between the titles and the two buttons. With large text (`useLargeText`) the buttons take their own row above the title, as in the mockup, so the title stays on one line.
 
 ### Task 9: Review and phone check
 
