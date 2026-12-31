@@ -115,8 +115,11 @@ export function useTaskActions(options?: ClockOptions) {
       createTask: (input: TaskInput, source?: TaskSource) => act((_, ctx) => createTask(input, ctx), source),
       completeTask: (taskId: string, localDate: string) => act((s, ctx) => completeTask(s, taskId, localDate, ctx)),
       reopenTask: (taskId: string, localDate: string) => act((s, ctx) => reopenTask(s, taskId, localDate, ctx)),
-      editTask: (taskId: string, changes: TaskChanges) => act((s, ctx) => editTask(s, taskId, changes, ctx)),
-      moveTask: (taskId: string, localDate: string, to: Destination) => act((s, ctx) => moveTask(s, taskId, localDate, to, ctx)),
+      // The source is for the task that an edit or a move of a series adds.
+      editTask: (taskId: string, changes: TaskChanges, source?: TaskSource) =>
+        act((s, ctx) => editTask(s, taskId, changes, ctx), source),
+      moveTask: (taskId: string, localDate: string, to: Destination, source?: TaskSource) =>
+        act((s, ctx) => moveTask(s, taskId, localDate, to, ctx), source),
       skipTask: (taskId: string) => act((s, ctx) => skipTask(s, taskId, ctx)),
       deleteTask: (taskId: string) => act((s, ctx) => deleteTask(s, taskId, ctx)),
       /** Puts back what the last action of this person changed. An older one is refused. */
