@@ -14,6 +14,7 @@ import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
 import { reminders } from '@/core/reminders/reminders';
 import { registry } from '@/modules';
+import { closeOptions } from '@/ui/formOptions';
 import { headerOptions } from '@/ui/headerOptions';
 import { useTheme } from '@/ui/theme';
 
@@ -97,6 +98,10 @@ function Gate() {
               title: 'Settings',
               ...headerOptions(colors),
             }}
+          />
+          <Stack.Screen
+            name="assistant"
+            options={{ presentation: 'modal', headerShown: true, ...closeOptions('Assistant'), ...headerOptions(colors) }}
           />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
