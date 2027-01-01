@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { Icon, icons, type IconSpec } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
-import { createStyles, theme, useTheme } from '@/ui/theme';
+import { createStyles, fonts, theme, useTheme } from '@/ui/theme';
 import { useLargeText } from '@/ui/useLargeText';
 
 type Props = {
@@ -60,7 +60,7 @@ const useStyles = createStyles(({ colors }) => ({
   stacked: { flexDirection: 'column-reverse', gap: theme.spacing.sm },
   titles: { flexShrink: 1 },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: theme.spacing.sm },
-  eyebrow: { fontWeight: '600' },
+  eyebrow: { fontFamily: fonts.semibold },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
 }));

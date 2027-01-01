@@ -9,7 +9,7 @@ import { Card } from '@/ui/Card';
 import { grouped } from '@/ui/format';
 import { LinkButton } from '@/ui/LinkButton';
 import { Text } from '@/ui/Text';
-import { createStyles, theme } from '@/ui/theme';
+import { createStyles, fonts, theme } from '@/ui/theme';
 
 const BAR = 80;
 const STUB = 8;
@@ -67,7 +67,7 @@ export function WeekCard() {
 
 const useStyles = createStyles(({ colors }) => ({
   card: { padding: theme.spacing.gutter, gap: theme.spacing.md },
-  letter: { fontWeight: '600' },
+  letter: { fontFamily: fonts.semibold },
   bars: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   column: { alignItems: 'center', gap: theme.spacing.xs },
   bar: { width: 28, borderRadius: theme.spacing.sm, backgroundColor: colors.fill },

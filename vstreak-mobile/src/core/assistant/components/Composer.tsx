@@ -76,7 +76,7 @@ const useStyles = createStyles(({ colors }) => ({
     paddingHorizontal: theme.spacing.md,
     paddingTop: PADDING,
     paddingBottom: PADDING,
-    fontSize: theme.font.body.fontSize,
+    ...theme.font.body,
     color: colors.text,
     backgroundColor: colors.fill,
   },

@@ -8,7 +8,7 @@ import { reminders } from '@/core/reminders/reminders';
 import { WorkoutTodayProvider } from '@/core/training/workoutToday';
 import { registry } from '@/modules';
 import { Icon, icons } from '@/ui/Icon';
-import { useTheme } from '@/ui/theme';
+import { fonts, useTheme } from '@/ui/theme';
 
 const ICON_SIZE = 26;
 
@@ -38,7 +38,7 @@ export default function TabsLayout() {
             tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.separator, display: form ? 'none' : 'flex' },
             tabBarActiveTintColor: colors.tint,
             tabBarInactiveTintColor: colors.textMuted,
-            tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+            tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.semibold },
           }}
         >
           <Tabs.Screen

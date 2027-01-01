@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { Icon, icons } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
-import { createStyles, theme, useTheme } from '@/ui/theme';
+import { createStyles, fonts, theme, useTheme } from '@/ui/theme';
 import { useLargeText } from '@/ui/useLargeText';
 
 /** A part of the second line. `alert` draws it in the danger colour. */
@@ -92,7 +92,7 @@ const useStyles = createStyles(({ colors }) => ({
   later: { borderStyle: 'dashed', opacity: 0.55 },
   main: { flex: 1, minHeight: 64, justifyContent: 'center', paddingVertical: theme.spacing.sm },
   struck: { textDecorationLine: 'line-through' },
-  alert: { fontWeight: '600' },
+  alert: { fontFamily: fonts.semibold },
   move: {
     minWidth: 64,
     minHeight: 44,

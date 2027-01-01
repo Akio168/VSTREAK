@@ -16,21 +16,33 @@ import { reminders } from '@/core/reminders/reminders';
 import { registry } from '@/modules';
 import { closeOptions } from '@/ui/formOptions';
 import { headerOptions } from '@/ui/headerOptions';
-import { useTheme } from '@/ui/theme';
+import { fonts, useTheme } from '@/ui/theme';
+import { useAppFonts } from '@/ui/useAppFonts';
 
-// Keep the splash screen up until the stored session has been read.
+// Keep the splash screen up until the stored session has been read and the font is loaded.
 void SplashScreen.preventAutoHideAsync();
 
 const assistantSources = registry.assistants();
+
+// What the navigators write, such as header and tab labels. The family carries the weight.
+const face = (fontFamily: string) => ({ fontFamily, fontWeight: 'normal' as const });
+const navigationFonts = {
+  regular: face(fonts.regular),
+  medium: face(fonts.semibold),
+  bold: face(fonts.semibold),
+  heavy: face(fonts.bold),
+};
 
 function Gate() {
   const { status } = useAuth();
   const queryClient = useQueryClient();
   const isRestoring = useIsRestoring();
+  const fontsReady = useAppFonts();
   const { scheme, colors } = useTheme();
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navigationTheme = {
     ...base,
+    fonts: navigationFonts,
     colors: {
       ...base.colors,
       primary: colors.tint,
@@ -51,8 +63,8 @@ function Gate() {
   }, [colors.background]);
 
   useEffect(() => {
-    if (status !== 'loading') SplashScreen.hide();
-  }, [status]);
+    if (status !== 'loading' && fontsReady) SplashScreen.hide();
+  }, [status, fontsReady]);
 
   // Wipe cached data, local files and queued writes whenever nobody is signed in, but only after persisted
   // mutations have been restored, so a clear can never run before they hydrate.
@@ -67,6 +79,9 @@ function Gate() {
     setCalendarSwitch(false);
     void phoneCalendar.remove();
   }, [status]);
+
+  // Nothing is drawn before the font, so that no text is first seen or measured in another.
+  if (!fontsReady) return null;
 
   return (
     <ThemeProvider value={navigationTheme}>

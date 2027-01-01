@@ -1,11 +1,11 @@
-import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { EstimatedLabel } from '@/modules/food/components/EstimatedLabel';
 import { totalsOf, type Nutrient } from '@/modules/food/totals';
 import type { FoodItem } from '@/modules/food/types';
 import { Card } from '@/ui/Card';
 import { grouped } from '@/ui/format';
 import { Text } from '@/ui/Text';
-import { boldWeight, createStyles, theme } from '@/ui/theme';
+import { createStyles, fonts, theme } from '@/ui/theme';
 import { useLargeText } from '@/ui/useLargeText';
 
 // Already large, so it stops growing before the rest of the text does.
@@ -87,7 +87,7 @@ const useStyles = createStyles(({ colors }) => ({
   },
   stacked: { flexDirection: 'column' },
   cell: { flex: 1 },
-  hero: { fontSize: 64, fontWeight: boldWeight(Platform.OS), fontVariant: ['tabular-nums'], color: colors.text },
+  hero: { fontSize: 64, fontFamily: fonts.bold, fontVariant: ['tabular-nums'], color: colors.text },
   name: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.protein },
 }));

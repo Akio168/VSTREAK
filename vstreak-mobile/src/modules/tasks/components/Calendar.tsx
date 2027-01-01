@@ -6,7 +6,7 @@ import { useWeekInset } from '@/modules/tasks/components/useWeekInset';
 import type { DayMark } from '@/modules/tasks/types';
 import { Icon, icons } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
-import { createStyles, theme, useTheme } from '@/ui/theme';
+import { createStyles, fonts, theme, useTheme } from '@/ui/theme';
 
 const MARK_NAMES = { won: 'Won', done: 'Done', planned: 'Open', missed: 'Missed' } as const;
 
@@ -121,7 +121,7 @@ const useStyles = createStyles(({ colors }) => ({
   title: { flex: 1, textAlign: 'center' },
   row: { flexDirection: 'row', marginTop: theme.spacing.xs },
   column: { flex: 1, alignItems: 'center' },
-  weekday: { fontWeight: '600' },
+  weekday: { fontFamily: fonts.semibold },
   cell: {
     width: 44,
     minHeight: 52,

@@ -4,7 +4,7 @@ import { levelOf, type Level } from '@/core/xp/levels';
 import { Flame } from '@/ui/Flame';
 import { Meter } from '@/ui/Meter';
 import { Text } from '@/ui/Text';
-import { createStyles, theme, useTheme } from '@/ui/theme';
+import { createStyles, fonts, theme, useTheme } from '@/ui/theme';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
 const SIZE = 168;
@@ -111,7 +111,7 @@ const ring = (size: number) => ({ width: size, height: size, borderRadius: size 
 const useStyles = createStyles(({ colors }) => ({
   block: { gap: theme.spacing.sm },
   level: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: theme.spacing.xs, minHeight: 20 },
-  name: { fontWeight: '600' },
+  name: { fontFamily: fonts.semibold },
   meter: { flex: 1, minWidth: 80 },
   hero: { alignItems: 'center', gap: 2 },
   flame: { alignSelf: 'stretch', height: SIZE, alignItems: 'center' },
