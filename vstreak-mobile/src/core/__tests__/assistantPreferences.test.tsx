@@ -62,7 +62,7 @@ const app = (show: 'assistant' | 'settings' | 'none') => (
     {show === 'settings' ? <AssistantSettings modules={modules} /> : null}
   </AssistantProvider>
 );
-async function start(show: 'assistant' | 'settings' = 'assistant') {
+async function start(show: 'assistant' | 'settings' | 'none' = 'assistant') {
   const view = await render(app(show));
   return { show: (next: 'assistant' | 'settings' | 'none') => act(async () => view.rerender(app(next))) };
 }
@@ -153,6 +153,7 @@ test('with both off it says so and can still chat', async () => {
   await show('assistant');
   await press('Continue');
   expect(screen.getByRole('header', { name: 'Money and Tasks are off' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /About/ })).toBeNull();
   expect(
     screen.getByText('The assistant can still chat, but cannot read or change anything. Turn them on in Settings.'),
   ).toBeTruthy();
@@ -191,4 +192,20 @@ test('the message field stops at what the server takes', async () => {
   await start();
   await press('Continue');
   expect(screen.getByLabelText('Message').props.maxLength).toBe(4000);
+});
+
+test('when what was chosen cannot be read, the notice shows and no module is used until it can', async () => {
+  const getItem = jest.mocked(AsyncStorage.getItem);
+  // The package's mock is a jest.fn already, which restoring would leave empty.
+  const read = getItem.getMockImplementation()!;
+  getItem.mockRejectedValue(new Error('disk'));
+  const { show } = await start('none');
+  await show('assistant');
+  await press('Continue');
+  expect(mounted).not.toHaveBeenCalled();
+  getItem.mockImplementation(read);
+  // Opening it again reads again.
+  await show('none');
+  await show('assistant');
+  expect(mounted).toHaveBeenCalledWith('money');
 });

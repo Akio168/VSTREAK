@@ -132,12 +132,14 @@ export function Conversation(props: ConversationProps) {
               text="The assistant can still chat, but cannot read or change anything. Turn them on in Settings."
             />
           )}
-          <Suggestions
-            disabled={!canSend}
-            items={on.flatMap(({ assistant }) =>
-              assistant.suggestions.map((text) => ({ icon: assistant.icon, title: text, onPress: () => void send(text) })),
-            )}
-          />
+          {on.length > 0 ? (
+            <Suggestions
+              disabled={!canSend}
+              items={on.flatMap(({ assistant }) =>
+                assistant.suggestions.map((text) => ({ icon: assistant.icon, title: text, onPress: () => void send(text) })),
+              )}
+            />
+          ) : null}
         </>
       ) : null}
       {items.map((item) => {

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useSession } from '@/core/assistant/AssistantProvider';
-import { setModuleOn } from '@/core/assistant/preferences';
+import { setModuleOn, useOffModules } from '@/core/assistant/preferences';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { List } from '@/ui/List';
 import { SectionHeader } from '@/ui/SectionHeader';
@@ -12,7 +12,8 @@ import { createStyles, theme } from '@/ui/theme';
 export function AssistantSettings({ modules }: { modules: readonly { id: string; title: string }[] }) {
   const styles = useStyles();
   const userId = useAuth().session?.user.id;
-  const { turn, off } = useSession();
+  const { turn } = useSession();
+  const off = useOffModules(userId);
   if (!userId || !off) return null;
 
   return (

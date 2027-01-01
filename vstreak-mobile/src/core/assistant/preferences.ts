@@ -27,8 +27,11 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-/** Undefined until it has been read. It stays so when reading fails, and is tried again the next time. */
-function useSaved(key: string | null): string | null | undefined {
+/**
+ * Undefined until it has been read. When reading fails it is `unreadable`, and where that is undefined too, it is read
+ * again by the next screen that asks.
+ */
+function useSaved(key: string | null, unreadable?: null): string | null | undefined {
   const value = useSyncExternalStore(
     subscribe,
     useCallback(() => (key === null ? undefined : values.get(key)), [key]),
@@ -38,15 +41,16 @@ function useSaved(key: string | null): string | null | undefined {
     void AsyncStorage.getItem(key).then(
       // A choice made meanwhile stays.
       (saved) => (values.has(key) ? undefined : apply(key, saved)),
-      () => undefined,
+      () => (values.has(key) || unreadable === undefined ? undefined : apply(key, unreadable)),
     );
-  }, [key]);
+  }, [key, unreadable]);
   return value;
 }
 
 /** Whether this person has accepted what the notice says. Undefined until known. */
 export function useNoticeAccepted(userId: string | undefined): boolean | undefined {
-  const value = useSaved(userId ? NOTICE : null);
+  // Unreadable counts as not accepted, which shows the notice.
+  const value = useSaved(userId ? NOTICE : null, null);
   return value === undefined ? undefined : value === userId;
 }
 

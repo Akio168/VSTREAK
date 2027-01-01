@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSession } from '@/core/assistant/AssistantProvider';
 import { DataNotice } from '@/core/assistant/components/DataNotice';
 import { Conversation } from '@/core/assistant/Conversation';
-import { acceptNotice, useNoticeAccepted } from '@/core/assistant/preferences';
+import { acceptNotice, useNoticeAccepted, useOffModules } from '@/core/assistant/preferences';
 import { listed } from '@/core/assistant/thread';
 import { ToolSources } from '@/core/assistant/ToolSources';
 import { useAssistant } from '@/core/assistant/useAssistant';
@@ -13,10 +13,11 @@ import { LinkButton } from '@/ui/LinkButton';
 export function AssistantScreen({ titles }: { titles: Readonly<Record<string, string>> }) {
   const { from } = useLocalSearchParams<{ from?: string }>();
   const router = useRouter();
-  const { sources, off } = useSession();
+  const { sources } = useSession();
   const { state, online, send, stop, confirm, cancel, undo, retry, reset } = useAssistant();
   const userId = useAuth().session?.user.id;
   const accepted = useNoticeAccepted(userId);
+  const off = useOffModules(userId);
 
   if (accepted === undefined) return null;
   // Instead of the tools, so that nothing is loaded or sent before it is accepted.
