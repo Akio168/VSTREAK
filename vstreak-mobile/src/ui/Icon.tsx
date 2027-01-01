@@ -22,6 +22,9 @@ export const icons = {
   send: { symbol: 'arrow.up', ion: 'arrow-up' },
   info: { symbol: 'info.circle', ion: 'information-circle-outline' },
   stop: { symbol: 'stop.fill', ion: 'stop' },
+  mic: { symbol: 'mic', ion: 'mic-outline' },
+  micOff: { symbol: 'mic.slash', ion: 'mic-off-outline' },
+  speaker: { symbol: 'speaker.wave.2', ion: 'volume-medium-outline' },
 } as const satisfies Record<string, IconSpec>;
 
 /** Decorative: the control or row around it carries the label. */

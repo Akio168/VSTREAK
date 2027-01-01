@@ -18,9 +18,12 @@ import { MessageBubble } from '@/core/assistant/components/MessageBubble';
 import { Intro, Status, Trouble } from '@/core/assistant/components/Notice';
 import { ResultCard } from '@/core/assistant/components/ResultCard';
 import { Suggestions } from '@/core/assistant/components/Suggestions';
+import { VoiceStrip } from '@/core/assistant/components/VoiceStrip';
 import { listed, spoken, thread, workingText, type TitlesOf } from '@/core/assistant/thread';
 import type { Tools } from '@/core/assistant/ToolSources';
 import type { TurnState } from '@/core/assistant/turn';
+import { useNewLines } from '@/core/assistant/useNewLines';
+import { useDictation, useReader } from '@/core/assistant/useVoice';
 import { createStyles, theme } from '@/ui/theme';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 import { useScreenEdges } from '@/ui/useScreenEdges';
@@ -34,6 +37,8 @@ export type ConversationProps = {
   off: readonly string[];
   /** Module titles by id. */
   titles: Readonly<Record<string, string>>;
+  /** Speak answers and questions. */
+  readAloud: boolean;
   /** False when it was not taken, so that the draft is kept. */
   onSend: (text: string) => boolean;
   onStop: () => void;
@@ -45,22 +50,6 @@ export type ConversationProps = {
 
 // This close to the end counts as reading the newest message.
 const NEAR_END = 80;
-
-/** Says what appears or changes while the screen is open; what was already there when it opened is not repeated. */
-function useAnnounce(lines: { key: string; text: string }[]) {
-  // What was on screen last time, so that an error that comes back is said again.
-  const said = useRef<Set<string> | null>(null);
-  useEffect(() => {
-    const before = said.current;
-    said.current = new Set(
-      lines.map(({ key, text }) => {
-        const id = `${key}\n${text}`;
-        if (before && !before.has(id)) AccessibilityInfo.announceForAccessibility(text);
-        return id;
-      }),
-    );
-  });
-}
 
 /** Everything under the assistant's header, from its props alone. */
 export function Conversation(props: ConversationProps) {
@@ -77,6 +66,9 @@ export function Conversation(props: ConversationProps) {
   const scroll = useRef<ScrollViewInstance>(null);
   const pinned = useRef(true);
   const viewport = useRef(0);
+  const dictation = useDictation();
+  const reader = useReader(props.readAloud);
+  const listening = dictation.status === 'listening';
 
   const titlesOf: TitlesOf = (names) => [
     ...new Set(names.flatMap((name) => titles[tools.tools.find((t) => t.name === name)?.module ?? ''] ?? [])),
@@ -99,14 +91,36 @@ export function Conversation(props: ConversationProps) {
   const loadFailure = !tools.ready && tools.failed ? 'Couldn’t load your data.' : null;
   const canSend = tools.ready && online;
 
-  useAnnounce([
-    ...items.flatMap((item) => {
-      const text = spoken(item);
-      return text ? [{ key: item.key, text }] : [];
-    }),
-    ...(failure ? [{ key: `failure:${state.messages.length}`, text: failure }] : []),
-    ...(loadFailure ? [{ key: 'load', text: loadFailure }] : []),
-  ]);
+  const lines = items.flatMap((item) => {
+    const text = spoken(item);
+    return text ? [{ key: item.key, kind: item.kind, text }] : [];
+  });
+  // Listening is not announced: the recording would pick it up.
+  const voiceText = listening ? null : dictation.message;
+  useNewLines(
+    [
+      ...lines,
+      ...(failure ? [{ key: `failure:${state.messages.length}`, text: failure }] : []),
+      ...(loadFailure ? [{ key: 'load', text: loadFailure }] : []),
+      ...(voiceText ? [{ key: 'voice', text: voiceText }] : []),
+    ],
+    AccessibilityInfo.announceForAccessibility,
+  );
+  // Answers and questions. Not while recording, which would hear them.
+  useNewLines(
+    lines.filter((line) => line.kind !== 'result'),
+    (text) => {
+      if (!listening) reader.say(text);
+    },
+  );
+  // New chat.
+  const { abort } = dictation;
+  const { stop: silence } = reader;
+  useEffect(() => {
+    if (started) return;
+    abort();
+    silence();
+  }, [started, abort, silence]);
 
   const follow = () => {
     // Only a conversation: the rows to start from are read from the top.
@@ -116,13 +130,17 @@ export function Conversation(props: ConversationProps) {
     pinned.current = e.contentOffset.y + e.layoutMeasurement.height >= e.contentSize.height - NEAR_END;
   };
   const send = (text: string) => {
+    abort();
+    silence();
     pinned.current = true;
     return props.onSend(text);
   };
 
   const body = () => (
     <>
-      {!started && tools.ready ? (
+      {!started && tools.ready && listening ? (
+        <Intro title="Listening" text="Say what you want to do." />
+      ) : !started && tools.ready ? (
         <>
           {on.length > 0 ? (
             <Intro title="What can I help with?" text={`It can read and change your ${namesOf(on).toLowerCase()}.`} />
@@ -177,7 +195,13 @@ export function Conversation(props: ConversationProps) {
   );
 
   return (
-    <SafeAreaView style={styles.root} edges={edges} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
+    <SafeAreaView
+      style={styles.root}
+      edges={edges}
+      onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+      // Any tap, without taking it from what was tapped. At its end, so that nothing moves under the finger.
+      onTouchEnd={silence}
+    >
       {/* On iOS this is a sheet that starts below the top of the window: all above it is what the window has more. */}
       <KeyboardAvoidingView
         behavior="padding"
@@ -201,9 +225,31 @@ export function Conversation(props: ConversationProps) {
         >
           {body()}
         </ScrollView>
+        <VoiceStrip
+          listening={listening ? (started ? 'Listening. Tap the mic to finish.' : 'Tap the mic to finish.') : null}
+          message={voiceText}
+          status={dictation.status}
+          onAllow={() => dictation.start(draft, setDraft)}
+          reading={reader.reading}
+          onStopReading={silence}
+        />
         <Composer
           value={draft}
-          onChangeText={setDraft}
+          onChangeText={(text) => {
+            abort();
+            silence();
+            setDraft(text);
+          }}
+          mic={
+            dictation.mic && {
+              state: dictation.mic,
+              onPress: () => {
+                silence();
+                if (listening) dictation.finish();
+                else dictation.start(draft, setDraft);
+              },
+            }
+          }
           onSend={() => {
             if (send(draft)) setDraft('');
           }}

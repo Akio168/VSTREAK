@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { useSession } from '@/core/assistant/AssistantProvider';
-import { setModuleOn, useOffModules } from '@/core/assistant/preferences';
+import { setModuleOn, setReadAloud, useOffModules, useReadAloud } from '@/core/assistant/preferences';
+import { speaker } from '@/core/assistant/speaker';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { List } from '@/ui/List';
 import { SectionHeader } from '@/ui/SectionHeader';
@@ -14,6 +15,7 @@ export function AssistantSettings({ modules }: { modules: readonly { id: string;
   const userId = useAuth().session?.user.id;
   const { turn } = useSession();
   const off = useOffModules(userId);
+  const readAloud = useReadAloud(userId);
   if (!userId || !off) return null;
 
   return (
@@ -36,6 +38,16 @@ export function AssistantSettings({ modules }: { modules: readonly { id: string;
       <Text variant="footnote" tone="muted">
         What the assistant can read and change. Changing either one clears the chat.
       </Text>
+      {speaker && readAloud !== undefined ? (
+        <>
+          <List>
+            <SwitchRow title="Read aloud" value={readAloud} onChange={(on) => setReadAloud(userId, on)} />
+          </List>
+          <Text variant="footnote" tone="muted">
+            Speaks answers and questions with your phone’s voice. Off while a screen reader is on.
+          </Text>
+        </>
+      ) : null}
     </View>
   );
 }

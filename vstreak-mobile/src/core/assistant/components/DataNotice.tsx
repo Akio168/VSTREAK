@@ -10,6 +10,8 @@ import { useScreenEdges } from '@/ui/useScreenEdges';
 type Props = {
   /** The modules it can look things up in, as words: "Money and Tasks". */
   modules: { all: string; any: string };
+  /** Whether there is a mic. */
+  speech: boolean;
   onContinue: () => void;
   onNotNow: () => void;
 };
@@ -29,7 +31,7 @@ function Fact({ icon, title, text }: { icon: IconSpec; title: string; text: stri
 }
 
 /** What is sent and to whom, shown before the first message. */
-export function DataNotice({ modules, onContinue, onNotNow }: Props) {
+export function DataNotice({ modules, speech, onContinue, onNotNow }: Props) {
   const styles = useStyles();
   const edges = useScreenEdges();
   return (
@@ -45,6 +47,13 @@ export function DataNotice({ modules, onContinue, onNotNow }: Props) {
             text={`Your messages, what the assistant looks up in ${modules.all}, the date, your time zone and currency, and the screen you opened it from.`}
           />
           <Fact icon={icons.info} title="Who receives it" text="DeepSeek, a company based in China." />
+          {speech ? (
+            <Fact
+              icon={icons.mic}
+              title="If you speak"
+              text="Your phone’s speech service turns speech into text. Its provider may process the audio. VSTREAK stores no audio."
+            />
+          ) : null}
           <Fact
             icon={icons.check}
             title="What you control"

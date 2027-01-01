@@ -4,6 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 const NOTICE = 'assistantNotice';
 const offKey = (userId: string) => `assistantOff:${userId}`;
+const readKey = (userId: string) => `assistantReadAloud:${userId}`;
 
 /** What has been read or written so far; null is nothing saved. */
 const values = new Map<string, string | null>();
@@ -70,3 +71,11 @@ export function setModuleOn(userId: string, id: string, on: boolean): void {
   const others = ids(values.get(offKey(userId)) ?? null).filter((other) => other !== id);
   save(offKey(userId), (on ? others : [...others, id]).join(',') || null);
 }
+
+/** Whether answers are spoken for this person. Off until they turn it on, undefined until known. */
+export function useReadAloud(userId: string | undefined): boolean | undefined {
+  const value = useSaved(userId ? readKey(userId) : null);
+  return value === undefined ? undefined : value === 'on';
+}
+
+export const setReadAloud = (userId: string, on: boolean) => save(readKey(userId), on ? 'on' : null);
