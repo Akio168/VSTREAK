@@ -104,6 +104,12 @@ test('widgets can read the burned calories of the module that supplies them', as
   expect(screen.getByText('280 kcal burned')).toBeTruthy();
 });
 
+test('the assistant button opens the assistant, from no module', async () => {
+  await render(<Dashboard registry={createRegistry([])} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Assistant' }));
+  expect(mockPush).toHaveBeenCalledWith('/assistant');
+});
+
 test('the profile button opens Settings', async () => {
   await render(<Dashboard registry={createRegistry([])} />);
   await fireEvent.press(screen.getByRole('button', { name: 'Settings' }));

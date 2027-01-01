@@ -164,3 +164,52 @@ test('signed out, every action is refused and nothing is queued', async () => {
   expect(results).toEqual([refused, refused, refused, refused]);
   expect(queued(client)).toEqual([]);
 });
+
+test('undo puts each change back in the list and queues it', async () => {
+  const one = entry('e1');
+  const { client, actions } = await start({ entries: [one], budgets: [{ currency: 'SGD', monthlyMinor: 100 }] });
+  const added = await run(() => actions().addEntry(input));
+  expect(await run(() => actions().undo(added))).toMatchObject({ ok: true });
+  expect(cached(client)).toEqual([one]);
+  expect(queued(client).at(-1)!.row).toMatchObject({ deleted_at: now().toISOString() });
+
+  const edited = await run(() => actions().editEntry(one, { amountMinor: 900 }));
+  await run(() => actions().undo(edited));
+  expect(cached(client)).toEqual([one]);
+
+  const deleted = await run(() => actions().deleteEntry(one));
+  await run(() => actions().undo(deleted));
+  expect(cached(client)).toEqual([one]);
+  expect(queued(client).at(-1)!.row).toMatchObject({ id: 'e1', user_id: 'u1', deleted_at: null });
+
+  const budget = await run(() => actions().setBudget(null));
+  await run(() => actions().undo(budget));
+  expect(client.getQueryData(moneyKeys.budgets('u1'))).toEqual([{ currency: 'SGD', monthlyMinor: 100 }]);
+});
+
+test('undo is refused once the thing has changed again, or was undone already', async () => {
+  const one = entry('e1');
+  const { client, actions } = await start({ entries: [one], budgets: [] });
+  const message = 'Something has changed since, so this can no longer be undone.';
+  const first = await run(() => actions().editEntry(one, { amountMinor: 900 }));
+  const second = await run(() => actions().editEntry({ ...one, amountMinor: 900 }, { title: 'Kopi' }));
+  const waiting = queued(client).length;
+  expect(await run(() => actions().undo(first))).toEqual({ ok: false, message });
+  expect(queued(client)).toHaveLength(waiting);
+  expect(await run(() => actions().undo(second))).toMatchObject({ ok: true });
+  expect(await run(() => actions().undo(second))).toEqual({ ok: false, message });
+
+  const budget = await run(() => actions().setBudget(100));
+  await run(() => actions().setBudget(200));
+  expect(await run(() => actions().undo(budget))).toEqual({ ok: false, message });
+});
+
+test("another user's change is not undone", async () => {
+  const { client, wrapper, actions } = await start();
+  const added = await run(() => actions().addEntry(input));
+  mockUser = 'u2';
+  const other = await renderHook(() => useMoneyActions({ now }), { wrapper });
+  const waiting = queued(client).length;
+  expect(await run(() => other.result.current.undo(added))).toMatchObject({ ok: false });
+  expect(queued(client)).toHaveLength(waiting);
+});

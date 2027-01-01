@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SystemUI from 'expo-system-ui';
 import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { loadAppearance } from '@/core/appearance';
+import { AssistantProvider } from '@/core/assistant/AssistantProvider';
 import { AuthProvider, useAuth } from '@/core/auth/AuthProvider';
 import { setCalendarSwitch } from '@/core/calendar/calendarSwitch';
 import { phoneCalendar } from '@/core/calendar/phoneCalendar';
@@ -12,11 +13,15 @@ import { clearLocalFiles } from '@/core/offline/clearLocalFiles';
 import { clearUserData } from '@/core/offline/clearUserData';
 import { OfflineProvider, persister } from '@/core/offline/OfflineProvider';
 import { reminders } from '@/core/reminders/reminders';
+import { registry } from '@/modules';
+import { closeOptions } from '@/ui/formOptions';
 import { headerOptions } from '@/ui/headerOptions';
 import { useTheme } from '@/ui/theme';
 
 // Keep the splash screen up until the stored session has been read.
 void SplashScreen.preventAutoHideAsync();
+
+const assistantSources = registry.assistants();
 
 function Gate() {
   const { status } = useAuth();
@@ -94,6 +99,10 @@ function Gate() {
               ...headerOptions(colors),
             }}
           />
+          <Stack.Screen
+            name="assistant"
+            options={{ presentation: 'modal', headerShown: true, ...closeOptions('Assistant'), ...headerOptions(colors) }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="sign-in" />
@@ -109,7 +118,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <OfflineProvider>
         <AuthProvider>
-          <Gate />
+          <AssistantProvider sources={assistantSources}>
+            <Gate />
+          </AssistantProvider>
         </AuthProvider>
       </OfflineProvider>
     </GestureHandlerRootView>

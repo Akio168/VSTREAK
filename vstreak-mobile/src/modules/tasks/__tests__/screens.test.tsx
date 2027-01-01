@@ -451,3 +451,9 @@ describe('Task form', () => {
     expect(screen.getByText('Task not found.')).toBeTruthy();
   });
 });
+
+test('the assistant button opens the assistant from Tasks', async () => {
+  await render(<TasksHome />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Assistant' }));
+  expect(mockPush).toHaveBeenCalledWith('/assistant?from=tasks');
+});

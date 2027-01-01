@@ -104,3 +104,16 @@ test('lists the parts that run in the background, by module', () => {
     { id: 'b', Component: Background },
   ]);
 });
+
+test('lists the modules the assistant can use, in tab order', () => {
+  const assistant = { suggestions: [], start: { label: 'Go', icon: { ion: 'add' }, route: '/x' }, Tools: () => null };
+  const r = createRegistry([
+    base({ id: 'c', route: 'c', tabOrder: 3, assistant }),
+    base({ id: 'b', route: 'b', tabOrder: 2 }),
+    base({ id: 'a', route: 'a', tabOrder: 1, assistant }),
+  ]);
+  expect(r.assistants()).toEqual([
+    { id: 'a', assistant },
+    { id: 'c', assistant },
+  ]);
+});

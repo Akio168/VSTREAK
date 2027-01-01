@@ -357,3 +357,9 @@ describe('all entries', () => {
     expect(mockEntries.mock.results.at(-1)!.value.refetch).toHaveBeenCalled();
   });
 });
+
+test('the assistant button opens the assistant from Money', async () => {
+  await render(<MoneyHome />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Assistant' }));
+  expect(mockPush).toHaveBeenCalledWith('/assistant?from=money');
+});

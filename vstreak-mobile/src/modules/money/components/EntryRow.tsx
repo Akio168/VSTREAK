@@ -10,16 +10,23 @@ import { useLargeText } from '@/ui/useLargeText';
 
 const TILES: Record<string, (typeof icons)[keyof typeof icons]> = { food: icons.food, health: icons.gym };
 
+export const entryIcon = (entry: Entry) => TILES[entry.kind === 'expense' ? entry.category : ''] ?? icons.money;
+
 export const entryName = (entry: Entry): string => entry.title || categoryOf(entry.kind, entry.category).name;
 
 /** In its own currency, with a plus for income. */
 export const entryAmount = (entry: Entry): string =>
   `${entry.kind === 'income' ? '+' : ''}${formatMoney(entry.amountMinor, entry.currency)}`;
 
-function entryDetail(entry: Entry, today: string, waiting: boolean): string {
+/** "Today", "Yesterday", otherwise "26 Dec". */
+export function entryDay(entry: Entry, today: string): string {
   const day = dayLabel(entry.localDate, today);
+  return day === 'Today' || day === 'Yesterday' ? day : shortDate(entry.localDate, today);
+}
+
+function entryDetail(entry: Entry, today: string, waiting: boolean): string {
   return [
-    day === 'Today' || day === 'Yesterday' ? day : shortDate(entry.localDate, today),
+    entryDay(entry, today),
     entry.source === 'meal' ? 'From your meal log' : categoryOf(entry.kind, entry.category).name,
     waiting ? 'Waiting to sync' : null,
   ]
@@ -46,7 +53,7 @@ export function EntryRow({ entry, today, waiting, onPress }: Props) {
     >
       {large ? null : (
         <View style={styles.tile}>
-          <Icon icon={TILES[entry.kind === 'expense' ? entry.category : ''] ?? icons.money} color={colors.text} />
+          <Icon icon={entryIcon(entry)} color={colors.text} />
         </View>
       )}
       <View style={!large && styles.titles}>

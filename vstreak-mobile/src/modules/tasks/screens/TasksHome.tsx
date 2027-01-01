@@ -148,7 +148,7 @@ export function TasksHome() {
           </View>
         }
       >
-        <ScreenHeader eyebrow={eyebrow} title="Tasks" onProfile={() => open('/settings')} />
+        <ScreenHeader eyebrow={eyebrow} title="Tasks" onProfile={() => open('/settings')} onAssistant={() => open('/assistant?from=tasks')} />
         {paused > 0 ? <SyncIndicator /> : null}
         {state && (load.outdated || load.failed) ? <OutdatedNotice retry={load.retry} /> : null}
         {news ? (

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { ActionResult } from '@/core/actions';
 import { useAuth } from '@/core/auth/AuthProvider';
-import { resolveTimeZone } from '@/core/dates';
+import { localDateString, resolveTimeZone } from '@/core/dates';
 import { newId } from '@/core/offline/ids';
 import { useWriteRecord, WRITE_KEY, type WriteRequest } from '@/core/offline/writes';
 import { useProfile } from '@/core/profile/profile';
@@ -30,13 +30,15 @@ const SIGNED_OUT = { ok: false, message: 'You are signed out. Sign in again to s
 const NO_PROFILE = { ok: false, message: 'Your settings are still loading. Try again in a moment.' } as const;
 const NOT_LOADED = { ok: false, message: 'Your tasks are still loading. Try again in a moment.' } as const;
 const TOO_LATE = { ok: false, message: 'Something has changed since, so this can no longer be undone.' } as const;
+const NEXT_DAY = { ok: false, message: 'The day has changed since, so this can no longer be undone.' } as const;
 const TABLES = new Set(['tasks', 'task_days', 'xp_events']);
 
 /**
  * The last thing that was done, for every screen that uses the hook. Only that can be undone: putting back what an
- * older action changed would also undo part of the newer ones.
+ * older action changed would also undo part of the newer ones. Only on the day it was done: later, putting it back
+ * would also take away a day that has been missed since, and repair the streak it broke.
  */
-const latest = new WeakMap<QueryClient, ActionResult<Change>>();
+const latest = new WeakMap<QueryClient, { result: ActionResult<Change>; day: string }>();
 
 /**
  * The actions of `api.ts` for the signed-in user. Each changes the loaded tasks and XP total at once and writes
@@ -102,11 +104,12 @@ export function useTaskActions(options?: ClockOptions) {
       if (!profile) return NO_PROFILE;
       const state = queryClient.getQueryData<TaskState>(taskKeys.state(userId));
       if (!state) return NOT_LOADED;
-      const result = run(state, context(userId, source));
+      const ctx = context(userId, source);
+      const result = run(state, ctx);
       if (result.ok && result.writes.length > 0) {
         show(userId, result.value);
         save(userId, result.writes);
-        latest.set(queryClient, result);
+        latest.set(queryClient, { result, day: localDateString(ctx.now, ctx.timeZone) });
       }
       return result;
     };
@@ -115,20 +118,26 @@ export function useTaskActions(options?: ClockOptions) {
       createTask: (input: TaskInput, source?: TaskSource) => act((_, ctx) => createTask(input, ctx), source),
       completeTask: (taskId: string, localDate: string) => act((s, ctx) => completeTask(s, taskId, localDate, ctx)),
       reopenTask: (taskId: string, localDate: string) => act((s, ctx) => reopenTask(s, taskId, localDate, ctx)),
-      editTask: (taskId: string, changes: TaskChanges) => act((s, ctx) => editTask(s, taskId, changes, ctx)),
-      moveTask: (taskId: string, localDate: string, to: Destination) => act((s, ctx) => moveTask(s, taskId, localDate, to, ctx)),
+      // The source is for the task that an edit or a move of a series adds.
+      editTask: (taskId: string, changes: TaskChanges, source?: TaskSource) =>
+        act((s, ctx) => editTask(s, taskId, changes, ctx), source),
+      moveTask: (taskId: string, localDate: string, to: Destination, source?: TaskSource) =>
+        act((s, ctx) => moveTask(s, taskId, localDate, to, ctx), source),
       skipTask: (taskId: string) => act((s, ctx) => skipTask(s, taskId, ctx)),
       deleteTask: (taskId: string) => act((s, ctx) => deleteTask(s, taskId, ctx)),
-      /** Puts back what the last action of this person changed. An older one is refused. */
+      /** Puts back what the last action of this person changed. An older one, or one of another day, is refused. */
       undo: (result: ActionResult<Change>): ActionResult<Change> => {
         if (!result.ok) return result;
         if (!userId || result.undo.some((w) => w.row.user_id !== userId)) return SIGNED_OUT;
-        if (latest.get(queryClient) !== result) return TOO_LATE;
+        const last = latest.get(queryClient);
+        if (last?.result !== result) return TOO_LATE;
+        if (!profile) return NO_PROFILE;
+        if (localDateString(clock(), resolveTimeZone(profile.timezone)) !== last.day) return NEXT_DAY;
         const change = changeOf(result.undo);
         show(userId, change);
         save(userId, result.undo);
         const undone: ActionResult<Change> = { ok: true, value: change, writes: result.undo, undo: result.writes };
-        latest.set(queryClient, undone);
+        latest.set(queryClient, { result: undone, day: last.day });
         return undone;
       },
     };

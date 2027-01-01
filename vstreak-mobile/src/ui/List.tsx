@@ -97,9 +97,11 @@ type RowProps = {
   accessory?: ReactNode;
   /** The smaller, heavier title of a row with a tile, for one without. */
   strong?: boolean;
+  /** Fades the button, and it does nothing. */
+  disabled?: boolean;
 };
 
-export function ListRow({ title, icon, subtitle, value, onPress, accessory, strong = !!icon }: RowProps) {
+export function ListRow({ title, icon, subtitle, value, onPress, accessory, strong = !!icon, disabled }: RowProps) {
   const styles = useStyles();
   if (!onPress) {
     return (
@@ -118,8 +120,10 @@ export function ListRow({ title, icon, subtitle, value, onPress, accessory, stro
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={spoken(title, subtitle, value)}
+        accessibilityState={{ disabled: !!disabled }}
+        disabled={disabled}
         onPress={onPress}
-        style={({ pressed }) => [styles.main, icon ? styles.tile : null, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.main, icon ? styles.tile : null, pressed && styles.pressed, disabled && styles.disabled]}
       >
         <Leading icon={icon} />
         <RowText title={title} subtitle={subtitle} value={value} strong={strong} />
@@ -212,5 +216,6 @@ const useStyles = createStyles(({ scheme, colors }) => ({
   numeric: { fontVariant: ['tabular-nums'] },
   open: { transform: [{ rotate: '90deg' }] },
   pressed: { backgroundColor: colors.fill },
+  disabled: { opacity: 0.5 },
   content: { paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.md, gap: theme.spacing.sm },
 }));

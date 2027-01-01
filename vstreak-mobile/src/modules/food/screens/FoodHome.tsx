@@ -123,7 +123,7 @@ export function FoodHome() {
 
   return (
     <Screen home footer={large ? undefined : camera}>
-      <ScreenHeader eyebrow="Today" title="Food" onProfile={() => router.push(href('/settings'))} />
+      <ScreenHeader eyebrow="Today" title="Food" onProfile={() => router.push(href('/settings'))} onAssistant={() => open('/assistant?from=food')} />
 
       {day ? <DayHero meals={day.meals} settings={settings} onSetTarget={targets} /> : null}
       {large ? camera : null}
