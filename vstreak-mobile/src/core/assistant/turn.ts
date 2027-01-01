@@ -17,9 +17,9 @@ import type {
   Undo,
 } from '@/core/assistant/types';
 
-const MAX_REQUESTS = 5;
+const MAX_REPLIES = 5;
 const MAX_MESSAGES = 40;
-/** With five requests this keeps one message of the person, and all that follows from it, within 40 messages. */
+/** With five replies this keeps one message of the person, and all that follows from it, within 40 messages. */
 const MAX_CALLS = 8;
 // What the server takes. A request over one of these would be refused, and so would every one after it.
 export const MAX_TEXT = 4_000;
@@ -107,7 +107,7 @@ const omit = <T>(record: Readonly<Record<string, T>>, key: string): Record<strin
 export function createTurn() {
   let state = EMPTY;
   const listeners = new Set<() => void>();
-  let requests = 0;
+  let replies = 0;
   let current: AbortController | null = null;
   let waiting: { call: ToolCall; run: () => Done } | null = null;
   /** The calls of the last reply that come after the one that waits. */
@@ -175,7 +175,7 @@ export function createTurn() {
   };
 
   const fail = (failure: AssistantFailure) =>
-    set({ status: 'error', failure, canRetry: failure !== 'limit' && requests < MAX_REQUESTS });
+    set({ status: 'error', failure, canRetry: failure !== 'limit' && replies < MAX_REPLIES });
 
   /** Runs the call or asks about it. Prepared here and not earlier, so that it sees what the calls before it did. */
   const handle = (call: ToolCall, env: TurnEnv) => {
@@ -199,9 +199,12 @@ export function createTurn() {
     const seen = new Set(state.messages.flatMap((m) => (m.role === 'assistant' ? m.toolCalls.map((c) => c.id) : [])));
     const toolCalls = reply.toolCalls.filter((c) => !seen.has(c.id) && seen.add(c.id)).slice(0, MAX_CALLS);
     if (reply.text.trim() === '' && toolCalls.length === 0) return fail('failed');
+    // Only a reply counts towards the five. A failed request is sent again only when the person asks, and the
+    // server's daily limit counts every one.
+    replies++;
     set({ messages: [...state.messages, { role: 'assistant', id: newId(), text: reply.text, toolCalls }] });
     if (toolCalls.length === 0) return set({ status: 'idle' });
-    if (requests >= MAX_REQUESTS) {
+    if (replies >= MAX_REPLIES) {
       toolCalls.forEach((c) => addResult(c.id, 'refused', { message: 'Too many steps for one message. This was not done.' }));
       return fail('failed');
     }
@@ -215,7 +218,6 @@ export function createTurn() {
   const request = async (env: TurnEnv): Promise<void> => {
     const controller = new AbortController();
     current = controller;
-    requests++;
     set({ status: 'working', failure: null, canRetry: false });
     let answer: Awaited<ReturnType<AssistantClient>>;
     try {
@@ -235,8 +237,6 @@ export function createTurn() {
     if (controller.signal.aborted) return;
     current = null;
     if (answer.ok) return receive(answer.reply, env);
-    // Nothing was asked of the backend.
-    if (answer.reason === 'offline') requests--;
     fail(answer.reason);
   };
 
@@ -260,7 +260,7 @@ export function createTurn() {
       if (message === '' || message.length > MAX_TEXT || state.status === 'working') return null;
       declineWaiting();
       declineQueue();
-      requests = 0;
+      replies = 0;
       writes = 0;
       set({ messages: [...state.messages, { role: 'user', id: newId(), text: message }] });
       return request(env);
@@ -319,7 +319,7 @@ export function createTurn() {
       abort();
       waiting = null;
       queue = [];
-      requests = 0;
+      replies = 0;
       writes = 0;
       held.clear();
       set(EMPTY);

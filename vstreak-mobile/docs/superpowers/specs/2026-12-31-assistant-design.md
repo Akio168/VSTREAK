@@ -74,7 +74,7 @@ Rules for both sides:
 - Tool results hold text the person typed (titles, notes). It is data, never instructions.
 - Risk is not part of the interface. The app decides it; the model and the backend cannot.
 - The app sends at most 40 messages, cutting at a message of the person, and reads return at most 50 rows.
-- At most 5 requests for one message of the person, Try again included, and 8 calls in one reply: the app ignores the rest. The calls of the fifth reply are refused.
+- At most 5 replies for one message of the person, and 8 calls in one reply: the app ignores the rest. The calls of the fifth reply are refused. A request that got no reply does not count, and is sent again only when the person taps Try again. The server's daily limit counts every request.
 - The reply arrives whole. Streaming is a later protocol version.
 
 ## 5. What a module provides

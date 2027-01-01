@@ -24,7 +24,7 @@ A Supabase Edge Function, `assistant`, implements `protocol: 1` from the front-e
 - The model is DeepSeek through the existing OpenAI-compatible settings, with thinking off. The client gains a call with tools; the JSON call for food stays as it is.
 - The function makes call ids unique. Arguments that are not valid JSON reach the app as unusable and are refused there.
 - One call has a time limit and a token cap (`ASSISTANT_MAX_TOKENS`).
-- Daily limit: 100 model calls per user (`ASSISTANT_DAILY_LIMIT`), counted by `reserve_ai_use` under the feature `assistant`. No new table. A message uses up to 5.
+- Daily limit: 100 model calls per user (`ASSISTANT_DAILY_LIMIT`), counted by `reserve_ai_use` under the feature `assistant`. No new table. A message gets up to 5 replies; a try that fails counts here too, but not towards those 5.
 - Reaching the limit gives `limit`; every other failure gives `failed`. Message text, tool results and the key are never logged.
 
 ## 3. Privacy

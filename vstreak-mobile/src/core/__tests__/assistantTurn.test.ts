@@ -408,15 +408,26 @@ test('stops after five requests, and the calls of the fifth do not run', async (
   expect(state().status).toBe('idle');
 });
 
-test('failed requests and confirmed questions count towards the five', async () => {
-  const { turn, env, requests, state } = setup(calls(call('1', 'high')), new Error(), new Error(), new Error(), new Error());
+test('a request that got no reply is not one of the five', async () => {
+  const none = [new Error('network'), { ok: false, reason: 'failed' } as const, calls(), text('')];
+  const { turn, env, requests, state } = setup(...none, ...none, text('Here.'));
   await turn.send('x', env);
-  await turn.confirm('1', env);
-  await turn.retry(env);
-  await turn.retry(env);
-  await turn.retry(env);
-  expect(requests).toHaveLength(5);
-  expect(state().canRetry).toBe(false);
+  for (let i = 0; i < 8; i++) {
+    expect(state()).toMatchObject({ status: 'error', canRetry: true });
+    // Nothing is sent again until it is asked for.
+    expect(requests).toHaveLength(i + 1);
+    await turn.retry(env);
+  }
+  expect(state().status).toBe('idle');
+});
+
+test('five replies are the most, whatever failed between them', async () => {
+  const reads = ['1', '2', '3', '4', '5'].flatMap((id) => [new Error('network'), calls(call(id, 'read'))]);
+  const { turn, env, requests, state } = setup(...reads, text('Hello.'));
+  await turn.send('x', env);
+  while (state().canRetry) await turn.retry(env);
+  expect(requests).toHaveLength(10);
+  expect(state()).toMatchObject({ status: 'error', failure: 'failed', canRetry: false });
 });
 
 test('stop aborts, and a late answer is dropped', async () => {
