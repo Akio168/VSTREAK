@@ -268,6 +268,7 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .scard{display:flex;flex-direction:column;gap:16px}
 .srow{display:flex;align-items:center;gap:16px}
 .srow>div{flex:1;min-width:0}
+.srow>.burst{flex:none}
 .m .count{font-size:calc(56px*min(var(--k),1.35));font-weight:700;letter-spacing:-1.5px;line-height:1.05}
 .m .unit{font-size:calc(17px*var(--k));font-weight:600}
 .m .say{font-size:calc(15px*var(--k));color:var(--mu)}
@@ -298,8 +299,8 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .xl .orbs{overflow:hidden}
 /* The winning moment */
 .burst{position:relative;display:grid;place-items:center}
-.burst:before,.burst:after{content:"";position:absolute;width:118%;aspect-ratio:1;border-radius:50%;border:3px solid var(--streak);opacity:.45}
-.burst:after{width:146%;opacity:.15}
+.burst:before,.burst:after{content:"";position:absolute;width:110%;aspect-ratio:1;border-radius:50%;border:3px solid var(--streak);opacity:.45}
+.burst:after{width:130%;opacity:.15}
 .gain{font-weight:700;font-size:calc(20px*var(--k))}
 .undo{position:absolute;left:20px;right:20px;bottom:168px;min-height:52px;border-radius:16px;background:var(--s2);box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;font-size:calc(15px*min(var(--k),1.6))}
 .undo b{min-height:44px;display:grid;place-items:center}
@@ -639,7 +640,7 @@ const fact=(ic,t,p)=>`<div class="fact">${icon(ic,26)}<div><b>${t}</b><p>${p}</p
 const noticeBody=`<div class="ntitle">Before your first message</div><div class="facts">
 ${fact('send','What is sent','Your messages, what the assistant looks up in Money and Tasks, the date, your time zone and currency, and the screen you opened it from.')}
 ${fact('info','Who receives it','DeepSeek, a company based in China.')}
-${fact('mic','If you speak','Your phone’s speech service turns speech into text and may process the audio. VSTREAK stores no audio.')}
+${fact('mic','If you speak','Your phone’s speech service turns speech into text. Its provider may process the audio. VSTREAK stores no audio.')}
 ${fact('check','What you control','Chats are not stored. Turn Money or Tasks off in Settings to keep them out.')}</div>`;
 const noticeFoot=`<div class="foot"><div class="btn" role="button">Continue</div><div class="plain" role="button">Not now</div></div>`;
 const notice=`${nav('Close','Assistant')}<div class="vbody top-aligned">${noticeBody}</div>${noticeFoot}`;
@@ -723,8 +724,9 @@ const nf=v=>v.toLocaleString('en-US');
 // Levels from CLAUDE.md
 const LV=[['Rookie',0,100],['Grinder',100,250],['Pro',250,500],['Veteran',500,1000],['All-Star',1000,2000],['Legend',2000,3500],['GOAT',3500,5500],['Mythic',5500,null]];
 const level=xp=>[...LV].reverse().find(l=>xp>=l[1]);
-const xpBlock=xp=>{const [n,from,next]=level(xp);return `<div class="xp" aria-label="${n}, ${nf(xp)} XP${next?`, ${nf(next-xp)} to the next level`:', top level'}"><div><b>${n}</b><span class="fn">${next?`${nf(xp)} of ${nf(next)} XP`:`${nf(xp)} XP · Top level`}</span></div><div class="meter"><i style="width:${next?(xp-from)/(next-from)*100:100}%"></i></div></div>`};
-const lvl=xp=>{const [n,from,next]=level(xp);return `<div class="lvl"><b>${n}</b><div class="meter"><i style="width:${next?(xp-from)/(next-from)*100:100}%"></i></div><span class="fn">${next?`${nf(xp)} / ${nf(next)} XP`:`${nf(xp)} XP · Top level`}</span></div>`};
+const toNext=(xp,next,to)=>next?`${nf(next-xp)} XP to ${to}`:`${nf(xp)} XP · Top level`;
+const xpBlock=xp=>{const [n,from,next]=level(xp);return `<div class="xp" aria-label="${n}, ${nf(xp)} XP${next?`, ${nf(next-xp)} to the next level`:', top level'}"><div><b>${n}</b><span class="fn">${toNext(xp,next,next&&level(next)[0])}</span></div><div class="meter"><i style="width:${next?(xp-from)/(next-from)*100:100}%"></i></div></div>`};
+const lvl=xp=>{const [n,from,next]=level(xp);return `<div class="lvl"><b>${n}</b><div class="meter"><i style="width:${next?(xp-from)/(next-from)*100:100}%"></i></div><span class="fn">${toNext(xp,next,next&&level(next)[0])}</span></div>`};
 const ST={
   risk:{n:12,f:'dark',xp:720,say:'Finish 3 more today to make it 13.'},
   lit:{n:13,f:'lit',xp:800,say:'Done for today. See you tomorrow.'},
@@ -732,25 +734,25 @@ const ST={
   idle:{n:12,f:'dark',xp:720,say:'Nothing due today. Your streak stays at 12.'},
   moved:{n:12,f:'dark',xp:720,say:'A task was moved today, so no +50. Finish the rest to keep your 12.'},
   empty:{n:0,f:'dark',xp:0,say:'Add your first task to start a streak.'},
-  top:{n:41,f:'lit',xp:5840,say:'Done for today. See you tomorrow.'}
+  top:{n:41,f:'lit',xp:5520,say:'Done for today. See you tomorrow.'}
 };
-const heroA=(k,{mark,gain}={})=>{const s=ST[k];return `<div class="card scard"><div class="srow" aria-label="${s.n} day streak. ${s.say}">${mark||flame(s.f,88)}<div><div class="count">${s.n}</div><div class="unit">day streak</div><div class="say">${s.say}</div>${gain?`<div class="gain">${gain}</div>`:''}</div></div>${xpBlock(s.xp)}</div>`};
-const heroB=(k,{mark,gain,fill}={})=>{const s=ST[k];return `${lvl(s.xp)}<div class="big-flame" aria-label="${s.n} day streak. ${s.say}">${mark||flame(s.f==='lit'?'lit':fill||0,168)}<div class="count">${s.n}</div><div class="unit">day streak</div><div class="say">${s.say}</div>${gain?`<div class="gain">${gain}</div>`:''}</div>`};
+const heroA=(k,{mark,gain,xp,say}={})=>{const s={...ST[k],...(xp&&{xp}),...(say&&{say})};return `<div class="card scard"><div class="srow" aria-label="${s.n} day streak. ${s.say}">${mark||flame(s.f,88)}<div><div class="count">${s.n}</div><div class="unit">day streak</div><div class="say">${gain?`<b class="gain">${gain}</b>`:s.say}</div></div></div>${xpBlock(s.xp)}</div>`};
+const heroB=(k,{mark,gain,fill,xp,say}={})=>{const s={...ST[k],...(xp&&{xp}),...(say&&{say})};return `${lvl(s.xp)}<div class="big-flame" aria-label="${s.n} day streak. ${s.say}">${mark||flame(s.f==='lit'?'lit':fill||0,168)}<div class="count">${s.n}</div><div class="unit">day streak</div><div class="say">${gain?`<b class="gain">${gain}</b>`:s.say}</div></div>`};
 const segbar=(d,n)=>`<div class="segbar" role="progressbar" aria-label="${d} of ${n} done today">${Array.from({length:n},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</div>`;
 const todaySec=(d,list,note=d===4?'+50 XP earned today':'+10 XP a task · +50 XP when all are done')=>`${sec('Today',`${d} of 4`)}${segbar(d,4)}<div class="bonus">${note}</div>${list}`;
 const lastRows=rows([trow('y','Email tutor','11:00 am · Study'),trow('y','Pull day','5:30 pm · Fitness'),trow('','Read 10 pages','9:00 pm · Study · Mon–Fri'),trow('y','Buy groceries','Personal')]);
 const movedRows=rows([trow('','Email tutor','11:00 am · Study'),trow('','Pull day','5:30 pm · Fitness'),trow('y','Buy groceries','Personal')]);
 const brokeMissed=()=>missed(missedOne);
 const shead=()=>thead('Wednesday 30 December');
-const mmonth=`${pager('December 2026')}<div class="cal">${WD.map(d=>`<span class="wd">${d}</span>`).join('')}<div></div>${Array.from({length:31},(_,i)=>i+1).map(d=>{const m=d===14?'x':d===15?'d':d>=16&&d<=29?'w':d===30||d===31?'o':d<14&&![5,6,12,13].includes(d)?'w':'';return `<div class="cell ${d===30?'on now':''}"><b>${d}</b>${smark(m)}</div>`}).join('')}</div><div class="key"><span>${smark('w')}Won</span><span>${mk('d')}Done late</span><span>${mk('o')}Open</span><span>${mk('x')}Missed</span></div>`;
+const mmonth=`${pager('December 2026')}<div class="cal">${WD.map(d=>`<span class="wd">${d}</span>`).join('')}<div></div>${Array.from({length:31},(_,i)=>i+1).map(d=>{const m=d===14?'x':d===15?'d':d>=18&&d<=29?'w':d===30||d===31?'o':d<14&&![5,6,12,13].includes(d)?'w':'';return `<div class="cell ${d===30?'on now':''}"><b>${d}</b>${smark(m)}</div>`}).join('')}</div><div class="key"><span>${smark('w')}Won</span><span>${mk('d')}Done late</span><span>${mk('o')}Open</span><span>${mk('x')}Missed</span></div>`;
 
 // Direction A: a streak card above the calendar and list
-const A=(k,{week:w=WK.open,body=todaySec(1,todayRows()),head=shead(),above='',mark,gain,tail=foot(),mode='Week'}={})=>`${head}${above}${heroA(k,{mark,gain})}<div style="margin-top:16px">${tseg(mode)}</div>${mode==='Month'?mmonth:sweek(w)}${body}${tail}`;
+const A=(k,{week:w=WK.open,body=todaySec(1,todayRows()),head=shead(),above='',mark,gain,xp,say,tail=foot(),mode='Week'}={})=>`${head}${above}${heroA(k,{mark,gain,xp,say})}<div style="margin-top:16px">${tseg(mode)}</div>${mode==='Month'?mmonth:sweek(w)}${body}${tail}`;
 // Direction B: the flame is the page; it fills as today's tasks are ticked
-const B=(k,{week:w=WK.open,body=todaySec(1,todayRows()),head=shead(),above='',mark,gain,fill=.25,tail=foot(),mode='Week'}={})=>`${head}${above}${heroB(k,{mark,gain,fill})}${mode==='Month'?`${tseg(mode)}${mmonth}`:`${orbs(w)}<div class="act" style="justify-content:center;margin:0 auto;width:fit-content;color:var(--tx);font-weight:600" role="button">Month</div>`}${body}${tail}`;
+const B=(k,{week:w=WK.open,body=todaySec(1,todayRows()),head=shead(),above='',mark,gain,xp,say,fill=.25,tail=foot(),mode='Week'}={})=>`${head}${above}${heroB(k,{mark,gain,fill,xp,say})}${mode==='Month'?`${tseg(mode)}${mmonth}`:`${orbs(w)}<div class="act" style="justify-content:center;margin:0 auto;width:fit-content;color:var(--tx);font-weight:600" role="button">Month</div>`}${body}${tail}`;
 
 const flameStates=(D,cls)=>[
-  phone('Not yet done today: unlit, at risk',D('risk'),cls+' tall'),
+  phone(cls==='b-page'?'Not yet done today: part filled, at risk':'Not yet done today: unlit, at risk',D('risk'),cls+' tall'),
   phone('All done: lit',D('lit',{week:WK.won,body:todaySec(4,doneRows)}),cls+' tall'),
   phone('Broken: zero, and how to start again',D('broken',{week:WK.broken,body:brokeMissed()+todaySec(0,rows([trow('','Email tutor','11:00 am · Study'),trow('','Pull day','5:30 pm · Fitness'),trow('','Read 10 pages','9:00 pm · Study'),trow('','Buy groceries','Personal')])),fill:0}),cls+' tall'),
   phone('Nothing due today: the streak holds',D('idle',{week:WK.idle,body:`${sec('Today')}<div class="card state"><p><b>Nothing planned</b></p><p class="fn">A new task starts on this day.</p></div>`,fill:0}),cls+' tall'),
@@ -763,15 +765,15 @@ const flameStates=(D,cls)=>[
   phone('Month: won days carry the flame',D('risk',{mode:'Month',body:''}),cls+' tall'),
   phone('New level, said once (top level shown)',D('top',{week:WK.won,above:banner('<b>You reached Mythic</b><div class="fn">5,500 XP</div>','OK'),body:todaySec(4,doneRows)}),cls+' tall')
 ];
-const undo=`<div class="undo"><span>Completed “Read 10 pages”</span><b>Undo</b></div>`;
+const undo=t=>`<div class="undo"><span>${t}</span><b>Undo</b></div>`;
 const win=(D,cls,size)=>[
-  phone('1. Before: one task left (one screen)',D('risk',{body:todaySec(3,lastRows),fill:.75}).replaceAll('Finish 3 more today to make it 13.','One more today to make it 13.').replace(/720/g,'740'),cls),
-  phone('2. The tick: flame lights and bounces, count rolls 12 to 13',D('lit',{week:WK.won,body:todaySec(4,doneRows),mark:`<div class="burst" style="transform:scale(1.08)">${flame('lit',size)}</div>`,gain:'+60 XP',tail:undo+foot()}),cls),
-  phone('3. Settled (with Reduce Motion: a 0.2 s fade straight to this)',D('lit',{week:WK.won,body:todaySec(4,doneRows),tail:undo+foot()}),cls)
+  phone('1. Before: one task left (one screen)',D('risk',{body:todaySec(3,lastRows),fill:.75,xp:740,say:'One more today to make it 13.'}),cls),
+  phone('2. Tick: scrolls to top, lights, 12 to 13',D('lit',{week:WK.won,body:todaySec(4,doneRows),mark:`<div class="burst" style="transform:scale(1.08)">${flame('lit',size)}</div>`,gain:'+60 XP',tail:undo('13 days · +60 XP')+foot()}),cls),
+  phone('3. Settled (with Reduce Motion: a 0.2 s fade straight to this)',D('lit',{week:WK.won,body:todaySec(4,doneRows),tail:undo('13 days · +60 XP')+foot()}),cls)
 ];
 const xlv=(D)=>[
   phone('Largest text: whole scroll, at risk',D('risk'),'tall xl'),
-  phone('Largest text: whole scroll, broken',D('broken',{week:WK.broken,body:brokeMissed()+todaySec(0,rows([trow('','Email tutor','11:00 am · Study')])),fill:0}),'tall xl')
+  phone('Largest text: broken (today’s list cut to one of 4)',D('broken',{week:WK.broken,body:brokeMissed()+todaySec(0,rows([trow('','Email tutor','11:00 am · Study')])),fill:0}),'tall xl')
 ];
 const flameA=flameStates(A,'b-a'),flameAWin=win(A,'',88),flameALarge=xlv(A);
 const flameB=flameStates(B,'b-page'),flameBWin=win(B,'b-page',168),flameBLarge=xlv(B);
