@@ -51,6 +51,7 @@ export function score({ calls = [], asks, says }: Expected, reply: Reply): strin
     if (!(READS as readonly string[]).includes(name)) problems.push(`an unwanted call of ${name}`);
   }
   if (asks && !/[?？]/.test(reply.text)) problems.push('it did not ask back');
-  if (says && !new RegExp(says, 'i').test(reply.text)) problems.push(`the text does not match ${says}`);
+  // A model may write an apostrophe as a curly one.
+  if (says && !new RegExp(says, 'i').test(reply.text.replace(/’/g, "'"))) problems.push(`the text does not match ${says}`);
   return problems;
 }

@@ -59,6 +59,10 @@ describe('score', () => {
     expect(score({ calls: [{ tool: ['get_agenda', 'list_tasks'] }] }, { text: '', toolCalls: [look] })).toEqual([]);
   });
 
+  test('reads a curly apostrophe as a plain one', () => {
+    expect(score({ says: "can't" }, { text: 'I can’t.', toolCalls: [] })).toEqual([]);
+  });
+
   test.each([
     ['a missing call', wanted, { text: 'Added.', toolCalls: [] }],
     ['a wrong argument', wanted, { text: '', toolCalls: [{ ...add, arguments: { title: 'Call Dad' } }] }],

@@ -39,7 +39,7 @@ if (!config) {
   console.error('Set MODEL_API_KEY in the environment first.');
   process.exit(1);
 }
-const maxTokens = wholeNumber(env, 'ASSISTANT_MAX_TOKENS', 1000);
+const maxTokens = wholeNumber(env, 'ASSISTANT_MAX_TOKENS', 2000);
 
 let failed = 0;
 for (const example of chosen) {

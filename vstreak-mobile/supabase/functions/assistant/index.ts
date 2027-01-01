@@ -31,7 +31,7 @@ serveUser(async (req, admin, userId) => {
       return data as number | null;
     },
     ask: (messages, tools) =>
-      requestTools(model, { messages, tools, maxTokens: wholeNumber(env, 'ASSISTANT_MAX_TOKENS', 1000), timeoutMs: 45_000 }),
+      requestTools(model, { messages, tools, maxTokens: wholeNumber(env, 'ASSISTANT_MAX_TOKENS', 2000), timeoutMs: 45_000 }),
     newId: () => crypto.randomUUID(),
     log: (code) => console.error(`assistant: ${code}`),
   });
