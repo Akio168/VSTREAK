@@ -1,6 +1,6 @@
 # Assistant: connection and voice
 
-Status: draft for the owner's review. Follows `2026-12-31-assistant-design.md`, which this changes only where section 7 says so.
+Status: approved by the owner on 2 January 2027. Mockup: `docs/design/ink-modules-mockup.html`, groups `aNotice` to `aVoiceLarge`. Follows `2026-12-31-assistant-design.md`, which this changes only where section 7 says so.
 
 ## 1. Scope and order
 
@@ -82,9 +82,13 @@ A spoken "yes" never confirms anything. Questions are answered by tapping.
 
 Deploying the function; paid runs against the model; installing the speech packages; a new test build.
 
-## 9. Decisions for the owner
+## 9. Decisions
 
-| # | Question | Proposed |
+| # | Question | Decision |
 |---|---|---|
-| 1 | After "Hey Streak", send by itself or wait for a tap? | By itself after a short pause. With the mic button it waits |
+| 1 | After "Hey Streak", send by itself or wait for a tap? | By itself after 3 seconds. Cancel keeps the words. With the mic button it waits |
 | 2 | Daily limit | 100 model calls |
+| 3 | Where is the mic? | Inside the text field |
+| 4 | "Not now" on the notice | Closes the assistant |
+| 5 | "Hey Streak" before the notice is accepted | Off |
+| 6 | Send by itself while TalkBack is on | No |
