@@ -224,6 +224,86 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .thread{position:absolute;left:0;right:0;top:112px;bottom:94px;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;justify-content:flex-end}
 .tall .thread,.short .thread{position:static;display:block;padding:0}
 .xl .acard .li .pill{margin-left:0}
+/* Voice: a column, so a growing field or a status strip never covers the thread */
+.phone.vx{display:flex;flex-direction:column;padding:56px 0 0}
+.vx>.nav{margin:0 16px 12px;flex:none}
+.vx .vbody{flex:1;min-height:0;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.vx .vbody.top-aligned{justify-content:flex-start}
+.vx.short,.vx.tall{height:auto;min-height:844px;padding-bottom:0}
+.vx.short .vbody,.vx.tall .vbody{min-height:auto}
+.dock{flex:none;padding-bottom:34px}
+.dock .composer{position:static;padding-bottom:0}
+.composer .in.vin{padding:0 0 0 16px;gap:4px;align-items:flex-end}
+.vin>span:not(.mic){flex:1;min-width:0;align-self:center;padding:8px 0}
+.mic{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none;color:var(--tx)}
+.mic.live{background:var(--ac);color:var(--on)}
+.mic.na{color:var(--mu)}
+.strip{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 20px 0}
+.strip>span:first-of-type{flex:1;min-width:0}
+.strip svg{flex:none}
+.strip .pill{color:var(--tx)}
+.strip.fnote{color:var(--mu);font-size:calc(13px*var(--k))}
+.drain{height:3px;border-radius:2px;background:var(--s2);margin:4px 20px 0}
+.drain i{display:block;height:100%;border-radius:2px;background:var(--tx)}
+.xl .strip{flex-wrap:wrap}
+.xl .strip>span:first-of-type{flex-basis:100%}
+/* The data notice */
+.facts{display:flex;flex-direction:column;gap:20px;margin-top:24px}
+.fact{display:flex;gap:16px}
+.fact>svg{flex:none;margin-top:2px}
+.fact p{color:var(--mu);margin-top:2px}
+.xl .fact>svg{display:none}
+.m .ntitle{font-size:calc(28px*min(var(--k),1.6));font-weight:700;letter-spacing:-.4px;line-height:1.2;text-align:center}
+.foot{flex:none;padding:12px 20px 34px}
+.plain{min-height:44px;margin-top:8px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.group-note{margin:8px 4px 16px;color:var(--mu);font-size:calc(13px*var(--k))}
+/* Tasks redesign: --streak is warm and means the streak, nothing else */
+:root,.dark{--streak:#ff7a2f}
+.light{--streak:#c2410c}
+.fl{fill:none;stroke:none;flex:none}
+.fl .out{fill:none;stroke:var(--mu);stroke-width:1.4}
+.fl .hot{fill:var(--streak)}
+.fl .core{fill:var(--s1)}
+.b-page .fl .core{fill:var(--bg)}
+.scard{display:flex;flex-direction:column;gap:16px}
+.srow{display:flex;align-items:center;gap:16px}
+.srow>div{flex:1;min-width:0}
+.srow>.burst{flex:none}
+.m .count{font-size:calc(56px*min(var(--k),1.35));font-weight:700;letter-spacing:-1.5px;line-height:1.05}
+.m .unit{font-size:calc(17px*var(--k));font-weight:600}
+.m .say{font-size:calc(15px*var(--k));color:var(--mu)}
+.xp{border-top:1px solid var(--line);padding-top:14px}
+.xp>div:first-child{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
+.xp .meter{height:8px;margin-top:8px}
+.xp .meter i,.segbar i.on{background:var(--tx)}
+.segbar{display:flex;gap:4px;margin:0 4px 6px}
+.segbar i{flex:1;height:8px;border-radius:4px;background:var(--s2)}
+.bonus{margin:0 4px 10px;color:var(--mu);font-size:calc(13px*var(--k))}
+.mk.w{color:var(--streak)}.mk.w .fl .hot{fill:currentColor}.mk .fl .core{display:none}
+.cell.on .mk.w{color:var(--on)}
+.xl .srow{flex-direction:column;text-align:center;gap:8px}
+.xl .srow>div{flex:none;width:100%}
+/* Direction B */
+.lvl{display:flex;align-items:center;gap:12px;margin:-6px 0 8px;font-size:calc(13px*var(--k));flex-wrap:wrap}
+.lvl .meter{flex:1;min-width:80px;height:8px;margin:0}
+.lvl .meter i{background:var(--tx)}
+.big-flame{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;margin-bottom:18px}
+.big-flame .say{padding:0 12px}
+.orbs{display:flex;justify-content:space-between;margin-bottom:8px}
+.orb{display:flex;flex-direction:column;align-items:center;gap:4px;width:44px;color:var(--mu);font-size:calc(12px*min(var(--k),1.35));font-weight:600}
+.orb i{width:44px;height:44px;border-radius:22px;background:var(--s2);display:grid;place-items:center;font-style:normal;color:var(--tx);font-size:calc(15px*min(var(--k),1.35))}
+.orb i.now{box-shadow:inset 0 0 0 1.5px var(--mu)}
+.orb i.sel{background:var(--ac);color:var(--on)}
+.orb i.sel .mk{color:var(--on)}
+.orb .mk,.orb .mk svg{width:18px;height:18px}
+.xl .orbs{overflow:hidden}
+/* The winning moment */
+.burst{position:relative;display:grid;place-items:center}
+.burst:before,.burst:after{content:"";position:absolute;width:110%;aspect-ratio:1;border-radius:50%;border:3px solid var(--streak);opacity:.45}
+.burst:after{width:130%;opacity:.15}
+.gain{font-weight:700;font-size:calc(20px*var(--k))}
+.undo{position:absolute;left:20px;right:20px;bottom:168px;min-height:52px;border-radius:16px;background:var(--s2);box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;font-size:calc(15px*min(var(--k),1.6))}
+.undo b{min-height:44px;display:grid;place-items:center}
 </style>
 <div id="out"></div>
 <script>
@@ -551,8 +631,155 @@ const aLarge=[
   phone('Largest text: conversation, whole scroll',`${anav(true)}<div class="thread">${lunch}${ask('Delete this entry?','gym','Gym pass','S$96 · 26 Dec','Delete entry',true)}</div>${composer()}`,'tall xl'),
   phone('Largest text: not connected',notReady,'short xl')
 ];
-const groups={aEntry,aStart,aTalk,aStates,aLarge,screens,states,forms,other,meal,large,tScreens,tStates,tForms,tMove,tLarge};
-const titles={aEntry:'Assistant: opening it',aStart:'Assistant: not connected, empty, typing',aTalk:'Assistant: conversation and actions',aStates:'Assistant: working and problems',aLarge:'Assistant at the largest text size',screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size',tScreens:'Tasks screen',tStates:'Tasks states',tForms:'Task form',tMove:'Move and settings',tLarge:'Tasks at the largest text size'};
+// ---- Assistant: notice, voice and settings ----
+I.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>';
+I.micoff=I.mic+'<path d="M4 4l16 16"/>';
+I.speaker='<path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>';
+I.info='<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>';
+const fact=(ic,t,p)=>`<div class="fact">${icon(ic,26)}<div><b>${t}</b><p>${p}</p></div></div>`;
+const noticeBody=`<div class="ntitle">Before your first message</div><div class="facts">
+${fact('send','What is sent','Your messages, what the assistant looks up in Money and Tasks, the date, your time zone and currency, and the screen you opened it from.')}
+${fact('info','Who receives it','DeepSeek, a company based in China.')}
+${fact('mic','If you speak','Your phone’s speech service turns speech into text. Its provider may process the audio. VSTREAK stores no audio.')}
+${fact('check','What you control','Chats are not stored. Turn Money or Tasks off in Settings to keep them out.')}</div>`;
+const noticeFoot=`<div class="foot"><div class="btn" role="button">Continue</div><div class="plain" role="button">Not now</div></div>`;
+const notice=`${nav('Close','Assistant')}<div class="vbody top-aligned">${noticeBody}</div>${noticeFoot}`;
+
+// The one control inside the field: mic, listening (tap to finish) or unavailable.
+const micBtn=m=>m==='live'?`<span class="mic live" role="button" aria-label="Stop listening" aria-pressed="true">${icon('mic')}</span>`
+  :m==='off'?`<span class="mic na" role="button" aria-label="Voice input unavailable">${icon('micoff')}</span>`
+  :`<span class="mic" role="button" aria-label="Speak">${icon('mic')}</span>`;
+const vcomposer=({text='',mic='idle',caret=false,send=!!text&&mic!=='live'}={})=>`<div class="composer"><div class="in vin ${text?'typed':''}"><span>${text||'Message'}${caret?'<i class="caret" style="display:inline-block;height:1.1em;margin-left:2px;vertical-align:text-bottom"></i>':''}</span>${micBtn(mic)}</div><div class="send ${send?'':'off'}" role="button" aria-label="Send" aria-disabled="${!send}">${icon('send')}</div></div>`;
+const strip=(text,extra='',cls='')=>`<div class="strip ${cls}" aria-live="polite"><span>${text}</span>${extra}</div>`;
+const listening=strip('Listening. Tap the mic to finish.','','fnote');
+const countdown=(n=3)=>`<div class="strip"><span aria-live="polite">Sending in ${n} s</span><span class="pill" role="button">Cancel</span></div><div class="drain" aria-hidden="true"><i style="width:${n/3*100}%"></i></div>`;
+const voice=(body,input={},above='',{fresh=false,top=false}={})=>`${anav(fresh)}<div class="vbody ${top?'top-aligned':''}">${body}</div><div class="dock">${above}${vcomposer(input)}</div>`;
+const emptyVoice=intro('What can I help with?','It can read and change your money and tasks.')+`<div style="margin-top:16px">${starters([['money','How much can I still spend this month?'],['task','What is due today?']])}</div>`;
+const listen=intro('Listening','Say what you want to do.');
+const words='Add 5.50 for lunch';
+const longWords='Remind me to email my tutor tomorrow at 5 pm about the assignment';
+const v=(label,body,cls='')=>phone(label,body,'vx '+cls);
+const aNotice=[
+  v('Before the first message (spec section 3)',notice),
+  v('Not now: closes, back where you were. The notice shows again next time',`<div style="padding:0 20px">${roots('Wednesday 30 December','Today')}<div class="card">${line('Left this month','S$312','of S$900',35,'--mon')}${line('Tasks','1','of 4 done',25,'--task')}</div></div>${tabs('today')}`)
+];
+const aMic=[
+  v('Idle: mic inside the field',voice(emptyVoice,{},'',{top:true})),
+  v('Listening: words appear as you speak',voice(listen,{text:'Add 5.50 for',mic:'live',caret:true},strip('Tap the mic to finish.','','fnote'),{top:true})),
+  v('Finished: correct the words, then Send',voice(intro('What can I help with?','It can read and change your money and tasks.'),{text:words},'',{top:true})),
+  v('Long request: the field grows, the chat moves up',voice(you(words)+says('Added to Money.')+done('money','Lunch','S$5.50 · Food · Today'),{text:longWords,mic:'live',caret:true},listening,{fresh:true})),
+  v('Nothing heard',voice(emptyVoice,{},strip('Didn’t catch that. Tap the mic to try again.','','fnote'),{top:true})),
+  v('Microphone not allowed yet',voice(emptyVoice,{mic:'off'},strip('Speaking needs the microphone. Typing still works.','<span class="pill" role="button">Allow</span>','fnote'),{top:true})),
+  v('Microphone refused: the way is through Settings',voice(emptyVoice,{mic:'off'},strip('Microphone is off for VSTREAK. Typing still works.','<span class="pill" role="button">Open Settings</span>','fnote'),{top:true})),
+  v('Speech not available on this phone (said on tap)',voice(emptyVoice,{mic:'off'},strip('This phone can’t turn speech into text. You can still type.','','fnote'),{top:true}))
+];
+const aWake=[
+  v('Heard “Hey Streak”: the assistant opens, listening',voice(listen,{mic:'live'},strip('Sends when you pause.','','fnote'),{top:true})),
+  v('A short pause: sends by itself, Cancel until then',voice(emptyVoice,{text:words},countdown(3),{top:true})),
+  v('In a conversation, last second',voice(you('What is due today?')+says('Three tasks are open today: Email tutor, Pull day and Read 10 pages.','Tasks'),{text:words},countdown(1),{fresh:true})),
+  v('Cancelled: nothing sent, the words stay',voice(emptyVoice,{text:words},strip('Not sent.','','fnote'),{top:true})),
+  v('Name heard, then silence',voice(emptyVoice,{},strip('Didn’t catch that. Tap the mic to try again.','','fnote'),{top:true}))
+];
+const reading=`<div class="strip">${icon('speaker')}<span aria-live="off">Reading aloud</span><span class="pill" role="button" aria-label="Stop reading">Stop</span></div>`;
+const aRead=[
+  v('Reading an answer: tap, type, speak or Close also stops it',voice(q1+a1,{},reading,{fresh:true})),
+  v('Reading a question: only a tap on a button answers it',voice(you('Delete the gym pass entry')+ask('Delete this entry?','gym','Gym pass','S$96 · 26 Dec · Health','Delete entry',true),{},reading,{fresh:true}))
+];
+const note=t=>`<div class="group-note">${t}</div>`;
+const group=(money,tasks,hey,read,heyNote='Listens only while VSTREAK is open on screen. Your phone listens for the name itself, and nothing leaves it until the name is heard.',extra='')=>`${sec('Assistant')}<div class="list fields">${sw('Money',money)}${sw('Tasks',tasks)}</div>${note('What the assistant can read and change. Changing either one clears the chat.')}
+<div class="list fields">${sw('“Hey Streak”',hey)}</div>${note(heyNote)}${extra}<div class="list fields">${sw('Read aloud',read)}</div>${note('Speaks answers and questions with your phone’s voice. Off while a screen reader is on.')}`;
+const settingsTop=`${nav('Money','Settings')}<div class="card"><b>Signed in as</b><div class="fn">you@example.com</div></div><div class="list fields">${pick('Body stats','')}${pick('Currency','SGD')}</div>
+<div class="list fields">${sw('Missed task notice',true)}</div>${note('A notification at 9:00 am after a day with tasks left undone.')}<div class="list fields">${sw('Show tasks in phone calendar',false)}</div>${note('Adds a calendar named VSTREAK. Turning this off removes it.')}`;
+const settingsEnd=`${sec('Appearance')}${seg(['System','Light','Dark'],'System')}<div class="btn ghost">Sign out</div><div class="btn danger" style="margin-top:8px">Delete account</div>`;
+const aSettings=[
+  phone('Settings: the new group (voice switches start off)',settingsTop+group(true,true,false,false)+settingsEnd,'short'),
+  phone('“Hey Streak” on, microphone refused',`${nav('Money','Settings')}${group(true,true,true,false,'Microphone is off for VSTREAK, so the name cannot be heard.','<div class="link" role="link" style="margin:-12px 4px 12px">Open Settings</div>')}`,''),
+  v('Money and Tasks both off: the assistant says so',voice(intro('Money and Tasks are off','The assistant can still chat, but cannot read or change anything. Turn them on in Settings.'),{},'',{top:true}))
+];
+const aVoiceLarge=[
+  v('Largest text: about to send',voice(you('What is due today?'),{text:words},countdown(3),{fresh:true})),
+  v('Largest text: microphone refused',voice(intro('What can I help with?',''),{mic:'off'},strip('Microphone is off for VSTREAK. Typing still works.','<span class="pill" role="button">Open Settings</span>','fnote'),{top:true})),
+  v('Largest text: notice, whole scroll',`${nav('Close','Assistant')}<div class="vbody top-aligned">${noticeBody}</div>${noticeFoot}`,'short xl'),
+  phone('Largest text: Settings group, whole scroll',`${nav('Money','Settings')}${group(true,true,false,false)}`,'short xl sheetpage')
+];
+aVoiceLarge[0].cls+=' xl';aVoiceLarge[1].cls+=' xl';
+// ---- Tasks redesign: streak flame, two directions (same week as above; today is Wednesday 30 December) ----
+const FLAME='M12 1.500c.4 3.600 2.800 5.300 4.600 7.600 1.500 1.900 2.700 3.900 2.700 6.400 0 4.200-3.200 7-7.300 7s-7.300-2.800-7.300-7c0-2.300.9-4.200 2.400-5.700.2 1.500.9 2.600 2.100 3.100C8.700 8.800 10 4.800 12 1.500z';
+const CORE='M12.200 12.800c.3 1.700 2.900 2.800 2.900 5.400 0 1.800-1.400 3-3.100 3s-3.100-1.200-3.100-3c0-2.400 2.700-3.200 3.300-5.400z';
+let clip=0;
+// state: lit, dark (not yet), or a number 0..1 of the flame filled
+const flame=(state,size)=>{
+  const part=typeof state==='number',id='fc'+(clip++);
+  const body=state==='lit'?`<path class="hot" d="${FLAME}"/><path class="core" d="${CORE}"/>`
+    :part&&state>0?`<clipPath id="${id}"><rect x="0" y="${22.500-21*state}" width="24" height="24"/></clipPath><path class="hot" clip-path="url(#${id})" d="${FLAME}"/><path class="out" d="${FLAME}"/>`
+    :`<path class="out" d="${FLAME}"/>`;
+  return `<svg class="fl" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+};
+const smark=m=>m==='w'?`<span class="mk w">${flame('lit',14)}</span>`:mk(m);
+// w won (+50 counted), d all done but not won (done late), x broke the streak, o open
+const sweek=(marks,sel=2,head=true)=>`${head?pager('28 Dec – 3 Jan'):''}<div class="cal">${WD.map(d=>`<span class="wd">${d}</span>`).join('')}${weekNums.map((n,i)=>`<div class="cell ${i===sel?'on':''} ${i===2?'now':''}"><b>${n}</b>${smark(marks[i]||'')}</div>`).join('')}</div>`;
+const orbs=(marks,sel=2)=>`<div class="orbs">${weekNums.map((n,i)=>`<div class="orb">${WD[i]}<i class="${i===sel?'sel':i===2?'now':''}">${['w','d','x'].includes(marks[i])?smark(marks[i]):n}</i></div>`).join('')}</div>`;
+const WK={open:['w','w','o','o','o','','o'],won:['w','w','w','o','o','','o'],broken:['w','x','o','o','o','','o'],none:[],idle:['w','w','','o','o','','o']};
+const nf=v=>v.toLocaleString('en-US');
+// Levels from CLAUDE.md
+const LV=[['Rookie',0,100],['Grinder',100,250],['Pro',250,500],['Veteran',500,1000],['All-Star',1000,2000],['Legend',2000,3500],['GOAT',3500,5500],['Mythic',5500,null]];
+const level=xp=>[...LV].reverse().find(l=>xp>=l[1]);
+const toNext=(xp,next,to)=>next?`${nf(next-xp)} XP to ${to}`:`${nf(xp)} XP · Top level`;
+const xpBlock=xp=>{const [n,from,next]=level(xp);return `<div class="xp" aria-label="${n}, ${nf(xp)} XP${next?`, ${nf(next-xp)} to the next level`:', top level'}"><div><b>${n}</b><span class="fn">${toNext(xp,next,next&&level(next)[0])}</span></div><div class="meter"><i style="width:${next?(xp-from)/(next-from)*100:100}%"></i></div></div>`};
+const lvl=xp=>{const [n,from,next]=level(xp);return `<div class="lvl"><b>${n}</b><div class="meter"><i style="width:${next?(xp-from)/(next-from)*100:100}%"></i></div><span class="fn">${toNext(xp,next,next&&level(next)[0])}</span></div>`};
+const ST={
+  risk:{n:12,f:'dark',xp:720,say:'Finish 3 more today to make it 13.'},
+  lit:{n:13,f:'lit',xp:800,say:'Done for today. See you tomorrow.'},
+  broken:{n:0,f:'dark',xp:720,say:'Yesterday ended your streak. Finish today’s 4 tasks to start again.'},
+  idle:{n:12,f:'dark',xp:720,say:'Nothing due today. Your streak stays at 12.'},
+  moved:{n:12,f:'dark',xp:720,say:'A task was moved today, so no +50. Finish the rest to keep your 12.'},
+  empty:{n:0,f:'dark',xp:0,say:'Add your first task to start a streak.'},
+  top:{n:41,f:'lit',xp:5520,say:'Done for today. See you tomorrow.'}
+};
+const heroA=(k,{mark,gain,xp,say}={})=>{const s={...ST[k],...(xp&&{xp}),...(say&&{say})};return `<div class="card scard"><div class="srow" aria-label="${s.n} day streak. ${s.say}">${mark||flame(s.f,88)}<div><div class="count">${s.n}</div><div class="unit">day streak</div><div class="say">${gain?`<b class="gain">${gain}</b>`:s.say}</div></div></div>${xpBlock(s.xp)}</div>`};
+const heroB=(k,{mark,gain,fill,xp,say}={})=>{const s={...ST[k],...(xp&&{xp}),...(say&&{say})};return `${lvl(s.xp)}<div class="big-flame" aria-label="${s.n} day streak. ${s.say}">${mark||flame(s.f==='lit'?'lit':fill||0,168)}<div class="count">${s.n}</div><div class="unit">day streak</div><div class="say">${gain?`<b class="gain">${gain}</b>`:s.say}</div></div>`};
+const segbar=(d,n)=>`<div class="segbar" role="progressbar" aria-label="${d} of ${n} done today">${Array.from({length:n},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</div>`;
+const todaySec=(d,list,note=d===4?'+50 XP earned today':'+10 XP a task · +50 XP when all are done')=>`${sec('Today',`${d} of 4`)}${segbar(d,4)}<div class="bonus">${note}</div>${list}`;
+const lastRows=rows([trow('y','Email tutor','11:00 am · Study'),trow('y','Pull day','5:30 pm · Fitness'),trow('','Read 10 pages','9:00 pm · Study · Mon–Fri'),trow('y','Buy groceries','Personal')]);
+const movedRows=rows([trow('','Email tutor','11:00 am · Study'),trow('','Pull day','5:30 pm · Fitness'),trow('y','Buy groceries','Personal')]);
+const brokeMissed=()=>missed(missedOne);
+const shead=()=>thead('Wednesday 30 December');
+const mmonth=`${pager('December 2026')}<div class="cal">${WD.map(d=>`<span class="wd">${d}</span>`).join('')}<div></div>${Array.from({length:31},(_,i)=>i+1).map(d=>{const m=d===14?'x':d===15?'d':d>=18&&d<=29?'w':d===30||d===31?'o':d<14&&![5,6,12,13].includes(d)?'w':'';return `<div class="cell ${d===30?'on now':''}"><b>${d}</b>${smark(m)}</div>`}).join('')}</div><div class="key"><span>${smark('w')}Won</span><span>${mk('d')}Done late</span><span>${mk('o')}Open</span><span>${mk('x')}Missed</span></div>`;
+
+// Direction A: a streak card above the calendar and list
+const A=(k,{week:w=WK.open,body=todaySec(1,todayRows()),head=shead(),above='',mark,gain,xp,say,tail=foot(),mode='Week'}={})=>`${head}${above}${heroA(k,{mark,gain,xp,say})}<div style="margin-top:16px">${tseg(mode)}</div>${mode==='Month'?mmonth:sweek(w)}${body}${tail}`;
+// Direction B: the flame is the page; it fills as today's tasks are ticked
+const B=(k,{week:w=WK.open,body=todaySec(1,todayRows()),head=shead(),above='',mark,gain,xp,say,fill=.25,tail=foot(),mode='Week'}={})=>`${head}${above}${heroB(k,{mark,gain,fill,xp,say})}${mode==='Month'?`${tseg(mode)}${mmonth}`:`${orbs(w)}<div class="act" style="justify-content:center;margin:0 auto;width:fit-content;color:var(--tx);font-weight:600" role="button">Month</div>`}${body}${tail}`;
+
+const flameStates=(D,cls)=>[
+  phone(cls==='b-page'?'Not yet done today: part filled, at risk':'Not yet done today: unlit, at risk',D('risk'),cls+' tall'),
+  phone('All done: lit',D('lit',{week:WK.won,body:todaySec(4,doneRows)}),cls+' tall'),
+  phone('Broken: zero, and how to start again',D('broken',{week:WK.broken,body:brokeMissed()+todaySec(0,rows([trow('','Email tutor','11:00 am · Study'),trow('','Pull day','5:30 pm · Fitness'),trow('','Read 10 pages','9:00 pm · Study'),trow('','Buy groceries','Personal')])),fill:0}),cls+' tall'),
+  phone('Nothing due today: the streak holds',D('idle',{week:WK.idle,body:`${sec('Today')}<div class="card state"><p><b>Nothing planned</b></p><p class="fn">A new task starts on this day.</p></div>`,fill:0}),cls+' tall'),
+  phone('A task moved today: no +50',D('moved',{body:`${sec('Today','1 of 3')}${segbar(1,3)}<div class="bonus">+10 XP a task · no +50 today</div>${movedRows}`,fill:.33}),cls+' tall'),
+  phone('No tasks yet',D('empty',{week:WK.none,body:'',fill:0}),cls),
+  phone('Loading: no count, level or zeros',`${thead('')}<div class="card state"><div class="spin"></div><p class="fn">Loading…</p></div>${foot()}`,cls),
+  phone('Failed, nothing saved on the phone',`${thead('')}<div class="card state"><p><b>Couldn't load your tasks</b></p><p class="fn">Check your connection and try again.</p><div class="btn ghost" style="margin-top:20px">Try again</div></div>${foot()}`,cls),
+  phone('Offline, changes waiting',D('risk',{above:'<div class="note" style="margin:-6px 4px 12px">1 change waiting for connection</div>',body:todaySec(1,todayRows({pending:true}))}),cls+' tall'),
+  phone('Refresh failed, saved tasks kept',D('risk',{above:banner('<span class="fn">Couldn\'t refresh. Showing what is saved.</span>','Retry')}),cls+' tall'),
+  phone('Month: won days carry the flame',D('risk',{mode:'Month',body:''}),cls+' tall'),
+  phone('New level, said once (top level shown)',D('top',{week:WK.won,above:banner('<b>You reached Mythic</b><div class="fn">5,500 XP</div>','OK'),body:todaySec(4,doneRows)}),cls+' tall')
+];
+const undo=t=>`<div class="undo"><span>${t}</span><b>Undo</b></div>`;
+const win=(D,cls,size)=>[
+  phone('1. Before: one task left (one screen)',D('risk',{body:todaySec(3,lastRows),fill:.75,xp:740,say:'One more today to make it 13.'}),cls),
+  phone('2. Tick: scrolls to top, lights, 12 to 13',D('lit',{week:WK.won,body:todaySec(4,doneRows),mark:`<div class="burst" style="transform:scale(1.08)">${flame('lit',size)}</div>`,gain:'+60 XP',tail:undo('13 days · +60 XP')+foot()}),cls),
+  phone('3. Settled (with Reduce Motion: a 0.2 s fade straight to this)',D('lit',{week:WK.won,body:todaySec(4,doneRows),tail:undo('13 days · +60 XP')+foot()}),cls)
+];
+const xlv=(D)=>[
+  phone('Largest text: whole scroll, at risk',D('risk'),'tall xl'),
+  phone('Largest text: broken (today’s list cut to one of 4)',D('broken',{week:WK.broken,body:brokeMissed()+todaySec(0,rows([trow('','Email tutor','11:00 am · Study')])),fill:0}),'tall xl')
+];
+const flameA=flameStates(A,'b-a'),flameAWin=win(A,'',88),flameALarge=xlv(A);
+const flameB=flameStates(B,'b-page'),flameBWin=win(B,'b-page',168),flameBLarge=xlv(B);
+flameBLarge.forEach(p=>p.cls+=' b-page');
+const groups={flameA,flameAWin,flameALarge,flameB,flameBWin,flameBLarge,aNotice,aMic,aWake,aRead,aSettings,aVoiceLarge,aEntry,aStart,aTalk,aStates,aLarge,screens,states,forms,other,meal,large,tScreens,tStates,tForms,tMove,tLarge};
+const titles={flameA:'Tasks A: streak card',flameAWin:'Tasks A: the last tick',flameALarge:'Tasks A: largest text',flameB:'Tasks B: the filling flame',flameBWin:'Tasks B: the last tick',flameBLarge:'Tasks B: largest text',aNotice:'Assistant: the data notice',aMic:'Assistant: the mic',aWake:'Assistant: “Hey Streak”',aRead:'Assistant: read aloud',aSettings:'Assistant: Settings',aVoiceLarge:'Assistant voice at the largest text size',aEntry:'Assistant: opening it',aStart:'Assistant: not connected, empty, typing',aTalk:'Assistant: conversation and actions',aStates:'Assistant: working and problems',aLarge:'Assistant at the largest text size',screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size',tScreens:'Tasks screen',tStates:'Tasks states',tForms:'Task form',tMove:'Move and settings',tLarge:'Tasks at the largest text size'};
 const moneyGroup=(m,k)=>`<h1>${titles[k]}</h1><div class="row" style="align-items:flex-start">${groups[k].map(p=>`<div><h3>${p.label}</h3><div class="phone m ${m} ${p.cls}">${p.body}</div></div>`).join('')}</div>`;
 const q=new URLSearchParams(location.search),only=q.get('theme'),show=q.get('show');
 out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1>`+(show?'':`<div class="row" style="align-items:flex-start">${[todayFull,tasks].map(s=>`<div class="phone ${m} ${s===tasks?'m tall':'tall'}">${s}</div>`).join('')}</div>`)+(show?show.split(','):Object.keys(groups)).map(k=>moneyGroup(m,k)).join('')).join('');

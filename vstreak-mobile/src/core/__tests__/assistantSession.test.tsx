@@ -2,13 +2,18 @@ import { act, render } from '@testing-library/react-native';
 import { onlineManager } from '@tanstack/react-query';
 import { Text } from 'react-native';
 import { AssistantProvider, type AssistantSources } from '@/core/assistant/AssistantProvider';
-import { assistantClient } from '@/core/assistant/client';
 import { ToolSources, type Tools } from '@/core/assistant/ToolSources';
 import type { AssistantClient, AssistantRequest, ModuleTool, ModuleTools } from '@/core/assistant/types';
 import { useAssistant } from '@/core/assistant/useAssistant';
 
 let mockUser: string | undefined;
-jest.mock('@/core/auth/AuthProvider', () => ({ useAuth: () => ({ session: mockUser ? { user: { id: mockUser } } : null }) }));
+jest.mock('@/core/auth/AuthProvider', () => ({
+  useAuth: () => ({ status: mockUser ? 'signedIn' : 'signedOut', session: mockUser ? { user: { id: mockUser } } : null }),
+}));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+jest.mock('@/core/supabase/client', () => ({ supabase: { functions: { invoke: jest.fn() } } }));
 let mockProfile: { timezone: string; currency?: string } | undefined;
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: mockProfile }) }));
 
@@ -27,7 +32,7 @@ const source = (id: string, over: Partial<ModuleTools> = {}): AssistantSources[n
   id,
   assistant: {
     suggestions: [],
-    start: { label: id, icon: { ion: 'add' }, route: `/${id}` },
+    icon: { ion: 'add' },
     Tools: ({ children }) => {
       mounted(id);
       return <>{children({ ready: true, failed: false, retry: jest.fn(), tools: [tool(`${id}_tool`)], ...over })}</>;
@@ -49,7 +54,7 @@ beforeEach(() => {
 });
 afterEach(() => onlineManager.setOnline(true));
 
-async function start(sources: AssistantSources, client?: AssistantClient | null) {
+async function start(sources: AssistantSources, client?: AssistantClient) {
   const tree = (open: boolean) => (
     <AssistantProvider sources={sources} client={client}>
       <Conversation />
@@ -76,18 +81,6 @@ function askingClient(name = 'a_tool') {
   };
   return { client, requests };
 }
-
-test('there is no backend yet, so no module loads anything and nothing can be sent', async () => {
-  expect(assistantClient).toBeNull();
-  await start([source('a')]);
-  expect(mounted).not.toHaveBeenCalled();
-  expect(tools).toMatchObject({ ready: false, failed: false, tools: [] });
-  expect(assistant.connected).toBe(false);
-  await act(async () => {
-    expect(assistant.send('hello')).toBe(false);
-  });
-  expect(assistant.state.messages).toEqual([]);
-});
 
 test('joins the tools of all modules and says whose they are', async () => {
   await start([source('a'), source('b')], askingClient().client);

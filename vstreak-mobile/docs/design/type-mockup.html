@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>VSTREAK type comparison</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Manrope:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+  :root { --bg:#000; --card:#17171a; --text:#fff; --muted:#a1a1aa; --line:#2a2a2e; --page:#6b6b70; --fill:#fff; --on:#000; }
+  [data-theme=light] { --bg:#f2f2f7; --card:#fff; --text:#000; --muted:#62626a; --line:#e4e4e9; --page:#c9c9ce; --fill:#000; --on:#fff; }
+  body { margin:0; padding:20px; background:var(--page); font-family:system-ui,sans-serif; display:flex; gap:20px; flex-wrap:wrap; }
+  h2 { font:600 15px system-ui,sans-serif; color:#fff; margin:0 0 8px; }
+  [data-theme=light] h2 { color:#000; }
+  .phone { width:360px; background:var(--bg); color:var(--text); border-radius:40px; padding:32px 20px; font-variant-numeric:tabular-nums; }
+  .eyebrow { color:var(--muted); font-size:13px; font-weight:600; }
+  h1 { font-size:34px; font-weight:700; letter-spacing:-.6px; margin:0 0 16px; line-height:1.2; }
+  .card { background:var(--card); border-radius:20px; padding:16px; margin-bottom:12px; }
+  .big { font-size:56px; font-weight:700; line-height:1; letter-spacing:-1px; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .head { font-size:17px; font-weight:600; }
+  .sub { font-size:15px; color:var(--muted); line-height:1.4; }
+  .foot { font-size:13px; color:var(--muted); }
+  .stat { font-size:22px; font-weight:600; }
+  .bar { height:6px; border-radius:3px; background:var(--line); margin-top:10px; }
+  .bar i { display:block; height:100%; width:62%; border-radius:3px; background:var(--fill); }
+  .task { padding:10px 0; border-top:1px solid var(--line); }
+  .task:first-child { border-top:0; padding-top:0; }
+  .task:last-child { padding-bottom:0; }
+  .button { background:var(--fill); color:var(--on); text-align:center; font-size:17px; font-weight:600; border-radius:24px; padding:14px; }
+</style>
+<body>
+<script>
+  const theme = new URLSearchParams(location.search).get('theme') || 'dark';
+  document.documentElement.dataset.theme = theme;
+  const screen = `
+    <div class="eyebrow">Wednesday 30 December</div>
+    <h1>Tasks</h1>
+    <div class="card"><div class="big">12</div><div class="head">day streak</div>
+      <div class="sub">Finish 3 more today to make it 13.</div></div>
+    <div class="card"><div class="row"><span class="head">Veteran</span><span class="foot">280 XP to All-Star</span></div><div class="bar"><i></i></div></div>
+    <div class="card"><div class="row"><span class="sub">Left this month</span><span class="stat">S$1,312.40</span></div>
+      <div class="row"><span class="sub">Best set this week</span><span class="stat">102.5 kg × 8</span></div></div>
+    <div class="card">
+      <div class="task"><div class="head">Email tutor</div><div class="foot">11:00 am · Study · Reminder</div></div>
+      <div class="task"><div class="head">MIT Algorithm Problem Solving Lecture 3</div><div class="foot">9:00 pm · Study · Mon–Fri</div></div></div>
+    <div class="button">+ New task</div>`;
+  const fonts = [
+    ['A. Today (phone default)', 'system-ui, sans-serif'],
+    ['B. Plus Jakarta Sans', "'Plus Jakarta Sans'"],
+    ['C. Manrope', "'Manrope'"],
+    ['D. Outfit', "'Outfit'"],
+    ['E. Inter', "'Inter'"],
+  ];
+  document.body.innerHTML = fonts.map(([name, family]) =>
+    `<section><h2>${name}</h2><div class="phone" style="font-family:${family}">${screen}</div></section>`).join('');
+</script>

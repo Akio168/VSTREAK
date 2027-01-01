@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react-native';
-import { boldWeight, createStyles, palettes, useTheme } from '@/ui/theme';
+import { createStyles, palettes, useTheme } from '@/ui/theme';
 
 const mockScheme = jest.fn();
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({ __esModule: true, default: () => mockScheme() }));
@@ -48,14 +48,6 @@ test.each(['light', 'dark'] as const)('%s text colours reach 4.5:1 on every surf
 test.each(['light', 'dark'] as const)('%s data colours reach 3:1 as marks on every surface', (scheme) => {
   const c = palettes[scheme];
   for (const surface of [c.background, c.card, c.fill]) {
-    for (const mark of [c.calories, c.protein, c.muscle, c.money]) expect(contrast(mark, surface)).toBeGreaterThanOrEqual(3);
+    for (const mark of [c.calories, c.protein, c.muscle, c.money, c.streak]) expect(contrast(mark, surface)).toBeGreaterThanOrEqual(3);
   }
-});
-
-// Some Android system fonts (seen on Xiaomi HyperOS) draw weight 700 with the regular face.
-test.each([
-  ['ios', '700'],
-  ['android', '600'],
-])('bold text on %s uses weight %s', (os, weight) => {
-  expect(boldWeight(os)).toBe(weight);
 });

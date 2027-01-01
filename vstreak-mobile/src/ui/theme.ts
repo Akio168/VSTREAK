@@ -1,31 +1,33 @@
-import { Platform, StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
 /**
- * Weight for titles and headings. Some Android system fonts (seen on Xiaomi HyperOS, Android 15)
- * draw 700 with the regular face, while 600 renders bold.
+ * Plus Jakarta Sans, loaded by `useAppFonts`. One family per weight: Android cannot choose a weight within a loaded
+ * family, so styles name the family and never set `fontWeight`.
  */
-export const boldWeight = (os: string) => (os === 'android' ? ('600' as const) : ('700' as const));
-
-const bold = boldWeight(Platform.OS);
+export const fonts = {
+  regular: 'PlusJakartaSans_400Regular',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+} as const;
 
 export const theme = {
   // `gutter` is the margin at both sides of a screen and the padding of a large card.
   spacing: { xs: 4, sm: 8, md: 16, gutter: 20, lg: 24, xl: 32 },
   radius: { sm: 12, tile: 14, md: 16, lg: 22 },
   font: {
-    display: { fontSize: 56, fontWeight: bold },
-    largeTitle: { fontSize: 34, fontWeight: bold, letterSpacing: -0.6 },
-    title: { fontSize: 28, fontWeight: bold },
-    heading: { fontSize: 20, fontWeight: bold },
-    headline: { fontSize: 17, fontWeight: '600' as const },
-    body: { fontSize: 17, fontWeight: '400' as const },
-    label: { fontSize: 15, fontWeight: '600' as const },
-    subhead: { fontSize: 15, fontWeight: '400' as const },
+    display: { fontSize: 56, fontFamily: fonts.bold },
+    largeTitle: { fontSize: 34, fontFamily: fonts.bold, letterSpacing: -0.6 },
+    title: { fontSize: 28, fontFamily: fonts.bold },
+    heading: { fontSize: 20, fontFamily: fonts.bold },
+    headline: { fontSize: 17, fontFamily: fonts.semibold },
+    body: { fontSize: 17, fontFamily: fonts.regular },
+    label: { fontSize: 15, fontFamily: fonts.semibold },
+    subhead: { fontSize: 15, fontFamily: fonts.regular },
     /** A figure beside a ring or in a row of figures. */
-    stat: { fontSize: 22, fontWeight: '600' as const, letterSpacing: -0.3, fontVariant: ['tabular-nums' as const] },
-    footnote: { fontSize: 13, fontWeight: '400' as const },
-    caption: { fontSize: 12, fontWeight: '400' as const },
-    number: { fontSize: 28, fontWeight: '600' as const, fontVariant: ['tabular-nums' as const] },
+    stat: { fontSize: 22, fontFamily: fonts.semibold, letterSpacing: -0.3, fontVariant: ['tabular-nums' as const] },
+    footnote: { fontSize: 13, fontFamily: fonts.regular },
+    caption: { fontSize: 12, fontFamily: fonts.regular },
+    number: { fontSize: 28, fontFamily: fonts.semibold, fontVariant: ['tabular-nums' as const] },
   },
 } as const;
 
@@ -53,6 +55,8 @@ export type Palette = {
   money: string;
   /** Done marks and ticks of tasks, and nothing else. */
   task: string;
+  /** The day streak and nothing else. */
+  streak: string;
   /** Backdrop and text of exercise demos. The same in both appearances, because the images have this backdrop. */
   demoBackground: string;
   demoText: string;
@@ -80,6 +84,7 @@ export const palettes: Record<Scheme, Palette> = {
     muscle: '#FF5A4F',
     money: '#35D07F',
     task: '#7AA2FF',
+    streak: '#FF7A2F',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#6C6C74', '#96605D', '#BF4A42', '#E8463B', '#FF7A6B'],
@@ -102,6 +107,7 @@ export const palettes: Record<Scheme, Palette> = {
     muscle: '#C4231B',
     money: '#12804A',
     task: '#2F5FC4',
+    streak: '#C2410C',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#E5E5EA', '#FFD2CE', '#FF968E', '#F2483D', '#B80F12'],

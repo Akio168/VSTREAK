@@ -1,18 +1,18 @@
 # Assistant: connection and voice
 
-Status: draft for the owner's review. Follows `2026-12-31-assistant-design.md`, which this changes only where section 7 says so.
+Status: approved by the owner on 2 January 2027. Mockup: `docs/design/ink-modules-mockup.html`, groups `aNotice` to `aVoiceLarge`. Follows `2026-12-31-assistant-design.md`, which this changes only where section 7 says so.
 
 ## 1. Scope and order
 
 | Step | Delivers |
 |---|---|
 | 1 | The assistant answers and acts, by text |
-| 2 | Mic button and read-aloud |
+| 2 | Record lookups and lasting facts (`2027-01-02-assistant-memory-design.md`), then mic button and read-aloud |
 | 3 | "Hey Streak" while the app is open |
 | 4 | Polish of the screens, judged on real conversations |
-| 5 | Gym and Food actions (separate spec) |
+| 5 | Gym and Food actions that change data (separate spec) |
 
-Each step works on its own. Until step 5 the assistant acts on Money and Tasks only. Android first.
+Each step works on its own. Until step 5 the assistant changes only Money and Tasks. Android first.
 
 ## 2. Server
 
@@ -24,7 +24,7 @@ A Supabase Edge Function, `assistant`, implements `protocol: 1` from the front-e
 - The model is DeepSeek through the existing OpenAI-compatible settings, with thinking off. The client gains a call with tools; the JSON call for food stays as it is.
 - The function makes call ids unique. Arguments that are not valid JSON reach the app as unusable and are refused there.
 - One call has a time limit and a token cap (`ASSISTANT_MAX_TOKENS`).
-- Daily limit: 100 model calls per user (`ASSISTANT_DAILY_LIMIT`), counted by `reserve_ai_use` under the feature `assistant`. No new table. A message uses up to 5.
+- Daily limit: 100 model calls per user (`ASSISTANT_DAILY_LIMIT`), counted by `reserve_ai_use` under the feature `assistant`. No new table. A message gets up to 5 replies; a try that fails counts here too, but not towards those 5.
 - Reaching the limit gives `limit`; every other failure gives `failed`. Message text, tool results and the key are never logged.
 
 ## 3. Privacy
@@ -82,9 +82,13 @@ A spoken "yes" never confirms anything. Questions are answered by tapping.
 
 Deploying the function; paid runs against the model; installing the speech packages; a new test build.
 
-## 9. Decisions for the owner
+## 9. Decisions
 
-| # | Question | Proposed |
+| # | Question | Decision |
 |---|---|---|
-| 1 | After "Hey Streak", send by itself or wait for a tap? | By itself after a short pause. With the mic button it waits |
+| 1 | After "Hey Streak", send by itself or wait for a tap? | By itself after 3 seconds. Cancel keeps the words. With the mic button it waits |
 | 2 | Daily limit | 100 model calls |
+| 3 | Where is the mic? | Inside the text field |
+| 4 | "Not now" on the notice | Closes the assistant |
+| 5 | "Hey Streak" before the notice is accepted | Off |
+| 6 | Send by itself while TalkBack is on | No |

@@ -39,7 +39,8 @@ jest.mock('@/core/reminders/reminders', () => ({
 }));
 jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/ui/useLargeText', () => ({ useLargeText: () => false }));
-jest.mock('@/ui/useReduceMotion', () => ({ useReduceMotion: () => false }));
+let mockReduce = false;
+jest.mock('@/ui/useReduceMotion', () => ({ useReduceMotion: () => mockReduce }));
 // Wednesday 30 December 2026, 2 pm UTC.
 jest.mock('@/core/useToday', () => ({ useToday: () => ({ today: '2026-12-30', nowMs: Date.parse('2026-12-30T14:00:00Z') }) }));
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezone: 'UTC' } }) }));
@@ -67,7 +68,7 @@ jest.mock('@/modules/tasks/hooks/useTaskActions', () => ({ useTaskActions: () =>
 jest.mock('@/core/offline/syncStatus', () => ({ useSyncStatus: () => ({ pending: mockPaused, paused: mockPaused }) }));
 jest.mock('@/modules/tasks/components/useWaitingTasks', () => ({ useWaitingTasks: () => new Set(['groceries']) }));
 
-const wrote = { ok: true, value: {}, writes: [{ table: 'task_days', row: { user_id: 'u' } }], undo: [] };
+const wrote = { ok: true, value: { tasks: [], removed: [], days: [], xp: [] }, writes: [{ table: 'task_days', row: { user_id: 'u' } }], undo: [] };
 const nothing = { ok: true, value: {}, writes: [], undo: [] };
 const level = { name: 'Veteran', from: 500, next: 1000 };
 const state = (over: Partial<TaskState> = {}): TaskState => ({
@@ -93,6 +94,7 @@ beforeEach(async () => {
   mockReminders.permission.mockResolvedValue('granted');
   mockReminders.ask.mockResolvedValue(true);
   mockWorkouts = false;
+  mockReduce = false;
   mockPaused = 0;
   mockState = state();
   mockProgress = { xp: 600, level, streak: 12 };
@@ -103,7 +105,10 @@ beforeEach(async () => {
 describe('Tasks screen', () => {
   test('shows the level, the missed task and the day’s tasks with what is overdue, repeats and waits', async () => {
     await render(<TasksHome />);
-    expect(screen.getByText('Veteran · 12-day streak')).toBeTruthy();
+    expect(screen.getByText('Wednesday 30 December')).toBeTruthy();
+    expect(screen.getByLabelText('Veteran, 600 XP, 400 to the next level')).toBeTruthy();
+    expect(screen.getByLabelText('12 day streak. 1 of 3 done today. Finish 2 more today to make it 13.')).toBeTruthy();
+    expect(screen.getByText('+10 XP a task · +50 XP when all are done')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Submit assignment, Yesterday, 6:00 pm, General' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Email tutor, 11:00 am, Overdue, Study' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Read, 9:00 pm, General, Mon–Fri, Reminder' })).toBeTruthy();
@@ -139,6 +144,74 @@ describe('Tasks screen', () => {
     await view.rerender(<TasksHome />);
     await first();
     expect(mockActions.completeTask.mock.calls).toEqual([[name, date]]);
+  });
+
+  // Email and Read are done and the assignment of yesterday is gone: one tick is left, and it wins today.
+  const lastTick = () => {
+    const tasks = state().tasks.filter((t) => t.id !== 'assignment');
+    const before = [day('groceries', '2026-12-30', 'done'), day('read', '2026-12-30', 'done')];
+    const earlier = Array.from({ length: 12 }, (_, i) => `2026-12-${18 + i}`);
+    mockState = state({ tasks, days: before, wonDays: earlier });
+    mockProgress = { xp: 720, level, streak: 12 };
+    const xp = [
+      { source: 'task', refId: 'email:2026-12-30', localDate: '2026-12-30' },
+      { source: 'day', refId: '2026-12-30', localDate: '2026-12-30' },
+    ];
+    mockActions.completeTask.mockImplementation(() => {
+      mockState = state({ tasks, days: [...before, day('email', '2026-12-30', 'done')], wonDays: [...earlier, '2026-12-30'] });
+      mockProgress = { xp: 780, level, streak: 13 };
+      return { ...wrote, value: { tasks: [], removed: [], days: [day('email', '2026-12-30', 'done')], xp } };
+    });
+  };
+
+  test('the last tick lights the flame, says what it earned, and settles', async () => {
+    jest.useFakeTimers();
+    lastTick();
+    const view = await render(<TasksHome />);
+    expect(screen.getByTestId('flame-unlit')).toBeTruthy();
+    await tick('Email tutor');
+    await view.rerender(<TasksHome />);
+    expect(screen.getByText('+60 XP')).toBeTruthy();
+    expect(screen.getByTestId('burst')).toBeTruthy();
+    expect(screen.getByText('13 days · +60 XP')).toBeTruthy();
+    await act(async () => jest.advanceTimersByTime(2000));
+    expect(screen.queryByTestId('burst')).toBeNull();
+    expect(screen.queryByText('+60 XP')).toBeNull();
+    expect(screen.getByText('Done for today. See you tomorrow.')).toBeTruthy();
+    expect(screen.getByText('+50 XP earned today')).toBeTruthy();
+    jest.useRealTimers();
+  });
+
+  test('with Reduce Motion the last tick goes straight to the lit flame', async () => {
+    mockReduce = true;
+    lastTick();
+    const view = await render(<TasksHome />);
+    await tick('Email tutor');
+    await view.rerender(<TasksHome />);
+    expect(screen.queryByTestId('burst')).toBeNull();
+    expect(screen.queryByText('+60 XP')).toBeNull();
+    expect(screen.getByText('Done for today. See you tomorrow.')).toBeTruthy();
+    expect(screen.getByText('13 days · +60 XP')).toBeTruthy();
+  });
+
+  test('a day with a moved task fills the flame and does not light it', async () => {
+    mockState = state({ days: [...['email', 'groceries'].map((id) => day(id, '2026-12-30', 'done')), day('read', '2026-12-30', 'moved')] });
+    await render(<TasksHome />);
+    expect(screen.queryByTestId('flame-lit')).toBeNull();
+    expect(screen.getByTestId('flame-fill', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('A task was moved today, so no +50. Your streak stays at 12.')).toBeTruthy();
+    expect(screen.getByText('+10 XP a task · no +50 today')).toBeTruthy();
+  });
+
+  test('a won day of the week shows its flame, also in the month', async () => {
+    mockState = state({ wonDays: ['2026-12-28'] });
+    await render(<TasksHome />);
+    expect(screen.getByRole('button', { name: 'Monday 28 December, Won' })).toBeTruthy();
+    await press('Month');
+    expect(screen.getByRole('button', { name: 'Monday 28 December, Won' })).toBeTruthy();
+    expect(screen.getByText('Won')).toBeTruthy();
+    await press('Week');
+    expect(screen.getByRole('button', { name: 'Month' })).toBeTruthy();
   });
 
   test('a day with everything skipped is not all done', async () => {
@@ -209,9 +282,11 @@ describe('Tasks screen', () => {
 
   test('no tasks yet', async () => {
     mockState = state({ tasks: [], days: [] });
+    mockProgress = { xp: 0, level: { name: 'Rookie', from: 0, next: 100 }, streak: 0 };
     await render(<TasksHome />);
-    expect(screen.getByText('No tasks yet')).toBeTruthy();
+    expect(screen.getByText('Add your first task to start a streak.')).toBeTruthy();
     expect(screen.queryByText('Missed')).toBeNull();
+    expect(screen.queryByText('Today')).toBeNull();
   });
 
   test('loading shows no level, marks or empty state', async () => {
@@ -219,9 +294,16 @@ describe('Tasks screen', () => {
     mockProgress = undefined;
     await render(<TasksHome />);
     expect(screen.getByText('Loading…')).toBeTruthy();
-    expect(screen.queryByText('No tasks yet')).toBeNull();
+    expect(screen.queryByText('day streak')).toBeNull();
     expect(screen.queryByText(/Veteran/)).toBeNull();
     expect(screen.queryByTestId(/^mark-/)).toBeNull();
+  });
+
+  test('saved tasks wait for the XP, so that the flame does not push them down', async () => {
+    mockProgress = undefined;
+    await render(<TasksHome />);
+    expect(screen.getByText('Loading…')).toBeTruthy();
+    expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
   test('a failed first load offers to try again, and saved tasks are kept with a notice', async () => {

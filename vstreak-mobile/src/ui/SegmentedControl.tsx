@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/ui/Text';
-import { createStyles, theme } from '@/ui/theme';
+import { createStyles, fonts, theme } from '@/ui/theme';
 
 type Props<T extends string> = {
   options: readonly { value: T; label: string }[];
@@ -71,6 +71,6 @@ const useStyles = createStyles(({ colors }) => ({
   },
   selected: { backgroundColor: colors.tintFill },
   label: { textAlign: 'center' },
-  selectedLabel: { fontWeight: '600' },
+  selectedLabel: { fontFamily: fonts.semibold },
   pressed: { opacity: 0.6 },
 }));

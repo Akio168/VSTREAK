@@ -76,7 +76,7 @@ const useStyles = createStyles(({ colors }) => ({
   input: {
     minHeight: 48,
     borderRadius: 10,
-    fontSize: theme.font.body.fontSize,
+    ...theme.font.body,
     paddingHorizontal: theme.spacing.md,
     color: colors.text,
     backgroundColor: colors.fill,

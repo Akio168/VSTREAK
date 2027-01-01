@@ -1,6 +1,6 @@
 import { HeaderHeightContext } from 'expo-router/react-navigation';
-import { useContext, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useContext, useState, type ReactNode, type Ref } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { createStyles, theme } from '@/ui/theme';
 import { useScreenEdges } from '@/ui/useScreenEdges';
@@ -19,9 +19,11 @@ type Props = {
   home?: boolean;
   /** For a screen that knows better, such as one that hides the tab bar. */
   edges?: readonly Edge[];
+  /** For a screen that scrolls itself. */
+  scrollRef?: Ref<ScrollViewInstance>;
 };
 
-export function Screen({ children, keyboard = false, footer, liftFooter = false, floating, home = false, edges }: Props) {
+export function Screen({ children, keyboard = false, footer, liftFooter = false, floating, home = false, edges, scrollRef }: Props) {
   const styles = useStyles();
   const ownEdges = useScreenEdges();
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
@@ -31,6 +33,7 @@ export function Screen({ children, keyboard = false, footer, liftFooter = false,
   const [floatingHeight, setFloatingHeight] = useState(0);
   const content = (
     <ScrollView
+      ref={scrollRef}
       testID="screen-scroll"
       contentContainerStyle={[
         styles.content,

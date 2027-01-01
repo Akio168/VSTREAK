@@ -53,7 +53,7 @@ const useStyles = createStyles(({ colors }) => ({
     alignSelf: 'stretch',
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: theme.spacing.xs,
-    fontSize: theme.font.body.fontSize,
+    ...theme.font.body,
     color: colors.text,
   },
   clear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

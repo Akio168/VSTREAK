@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import type { ExerciseDemo } from '@/modules/gym/demos/demo';
 import { Text } from '@/ui/Text';
-import { createStyles } from '@/ui/theme';
+import { createStyles, fonts } from '@/ui/theme';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
 const CYCLE_MS = 2400;
@@ -106,6 +106,6 @@ const useStyles = createStyles(({ colors }) => ({
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.62)',
   },
-  controlText: { color: '#FFFFFF', fontWeight: '600' },
+  controlText: { color: '#FFFFFF', fontFamily: fonts.semibold },
   pressed: { opacity: 0.6 },
 }));

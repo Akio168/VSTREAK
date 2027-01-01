@@ -1,4 +1,4 @@
-import { readModelConfig, requestJson, type ModelConfig } from '../functions/_shared/modelClient';
+import { readModelConfig, requestJson, requestTools, type ModelConfig } from '../functions/_shared/modelClient';
 
 const envOf = (values: Record<string, string>) => (name: string) => values[name];
 
@@ -90,5 +90,77 @@ describe('requestJson', () => {
       throw new Error('offline');
     }) as unknown as typeof fetch;
     expect(await requestJson(config, request, lost)).toEqual({ ok: false, reason: 'network' });
+  });
+});
+
+describe('requestTools', () => {
+  const tool = { name: 'get_progress', description: 'XP.', parameters: { type: 'object', properties: {} } };
+  const toolRequest = { messages: [{ role: 'user' as const, content: 'hi' }], tools: [tool], maxTokens: 10, timeoutMs: 1000 };
+  const call = { id: 'x', type: 'function', function: { name: 'get_progress', arguments: '{}' } };
+  const choice = (message: unknown, finish = 'tool_calls') => reply(200, { choices: [{ finish_reason: finish, message }] });
+
+  test('sends the tools as functions', async () => {
+    const fetchFn = fetchOf(choice({ content: 'Hello' }, 'stop'));
+    expect(await requestTools(config, toolRequest, fetchFn)).toEqual({ ok: true, text: 'Hello', toolCalls: [] });
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe('https://model.test/chat/completions');
+    expect(init.headers.Authorization).toBe('Bearer k');
+    expect(JSON.parse(init.body)).toEqual({
+      model: 'm',
+      messages: toolRequest.messages,
+      tools: [{ type: 'function', function: tool }],
+      max_tokens: 10,
+      temperature: 0,
+      stream: false,
+    });
+  });
+
+  test('leaves the tools out when there are none', async () => {
+    const fetchFn = fetchOf(choice({ content: 'Hello' }, 'stop'));
+    await requestTools(config, { ...toolRequest, tools: [] }, fetchFn);
+    expect(JSON.parse(fetchFn.mock.calls[0][1].body)).not.toHaveProperty('tools');
+  });
+
+  test.each(['tool_calls', 'stop'])('reads the calls of an answer that ends with %s', async (finish) => {
+    const fetchFn = fetchOf(choice({ content: null, tool_calls: [call] }, finish));
+    expect(await requestTools(config, toolRequest, fetchFn)).toEqual({
+      ok: true,
+      text: '',
+      toolCalls: [{ name: 'get_progress', arguments: '{}' }],
+    });
+  });
+
+  test('a call without a readable name or arguments keeps its place', async () => {
+    const fetchFn = fetchOf(choice({ tool_calls: [{}, { function: { name: 5, arguments: { a: 1 } } }] }));
+    expect(await requestTools(config, toolRequest, fetchFn)).toMatchObject({
+      toolCalls: [
+        { name: '', arguments: '' },
+        { name: '', arguments: '' },
+      ],
+    });
+  });
+
+  test.each([
+    ['cut off', choice({ content: 'Hel' }, 'length')],
+    ['cut off in a call', choice({ tool_calls: [call] }, 'length')],
+    ['filtered', choice({ content: 'x' }, 'content_filter')],
+    ['empty', choice({ content: '  ' }, 'stop')],
+    ['without a message', reply(200, { choices: [{ finish_reason: 'stop' }] })],
+    ['without choices', reply(200, {})],
+  ])('an answer that is %s is incomplete', async (_name, response) => {
+    expect(await requestTools(config, toolRequest, fetchOf(response))).toEqual({ ok: false, reason: 'incomplete' });
+  });
+
+  test('an error status is reported without the body', async () => {
+    const result = await requestTools(config, toolRequest, fetchOf(reply(429, { error: { message: 'secret-detail' } })));
+    expect(result).toEqual({ ok: false, reason: 'http', status: 429 });
+  });
+
+  test('no answer in time', async () => {
+    const hangs = ((_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+      })) as unknown as typeof fetch;
+    expect(await requestTools(config, { ...toolRequest, timeoutMs: 10 }, hangs)).toEqual({ ok: false, reason: 'timeout' });
   });
 });

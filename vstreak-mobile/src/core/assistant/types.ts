@@ -1,5 +1,4 @@
 import type { ComponentType, ReactNode } from 'react';
-import type { ModuleAction } from '@/core/modules/registry';
 import type { IconSpec } from '@/ui/Icon';
 
 // What the app and the backend send each other.
@@ -74,8 +73,8 @@ export type ModuleTools = { ready: boolean; failed: boolean; retry: () => void; 
 
 export type ModuleAssistant = {
   suggestions: readonly string[];
-  /** Offered while the assistant is not connected. */
-  start: ModuleAction;
+  /** Beside each suggestion. */
+  icon: IconSpec;
   /** Loads the module's data and hands its tools down. */
   Tools: ComponentType<{ children: (module: ModuleTools) => ReactNode }>;
 };

@@ -196,5 +196,5 @@ const useStyles = createStyles(({ colors }) => ({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.separator,
   },
-  title: { minHeight: 48, fontSize: theme.font.body.fontSize, color: colors.text, paddingHorizontal: theme.spacing.md },
+  title: { minHeight: 48, ...theme.font.body, color: colors.text, paddingHorizontal: theme.spacing.md },
 }));

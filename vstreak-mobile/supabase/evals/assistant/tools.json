@@ -1,0 +1,530 @@
+[
+  {
+    "name": "log_entry",
+    "description": "Adds an expense or an income in the person's currency. Without a date it is for today.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "expense",
+            "income"
+          ]
+        },
+        "amount": {
+          "type": "string",
+          "description": "A positive amount without a currency symbol, for example \"5.50\"."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "food",
+            "transport",
+            "health",
+            "study",
+            "shopping",
+            "bills",
+            "other",
+            "salary",
+            "allowance"
+          ],
+          "description": "For an expense: food, transport, health, study, shopping, bills, other. For income: salary, allowance, other."
+        },
+        "title": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "kind",
+        "amount",
+        "category"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "edit_entry",
+    "description": "Changes the given fields of an entry. The amount is in the currency of the entry.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id from list_entries."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "expense",
+            "income"
+          ]
+        },
+        "amount": {
+          "type": "string",
+          "description": "A positive amount without a currency symbol, for example \"5.50\"."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "food",
+            "transport",
+            "health",
+            "study",
+            "shopping",
+            "bills",
+            "other",
+            "salary",
+            "allowance"
+          ],
+          "description": "For an expense: food, transport, health, study, shopping, bills, other. For income: salary, allowance, other."
+        },
+        "title": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete_entry",
+    "description": "Deletes an entry.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id from list_entries."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "set_budget",
+    "description": "Sets the monthly budget in the person's currency, or removes it with null.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A positive amount without a currency symbol, for example \"5.50\"."
+        }
+      },
+      "required": [
+        "amount"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_spending_summary",
+    "description": "Income, spending, budget and categories of this month, the last 6 months or the last 12.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "period": {
+          "type": "string",
+          "enum": [
+            "month",
+            "sixMonths",
+            "year"
+          ]
+        }
+      },
+      "required": [
+        "period"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_entries",
+    "description": "Entries of the last 12 months, newest first, at most 50. All filters are optional.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "expense",
+            "income"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "food",
+            "transport",
+            "health",
+            "study",
+            "shopping",
+            "bills",
+            "other",
+            "salary",
+            "allowance"
+          ],
+          "description": "For an expense: food, transport, health, study, shopping, bills, other. For income: salary, allowance, other."
+        },
+        "text": {
+          "type": "string",
+          "description": "Part of the title or of the category's name."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "add_task",
+    "description": "Adds a task. Without a date it is for today, without a category it is general.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "general",
+            "study",
+            "coding",
+            "fitness",
+            "work",
+            "personal"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The day, or the first day of a repeating task. Today or later."
+        },
+        "time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "time",
+          "description": "HH:MM, 24 hours. Null for no time."
+        },
+        "repeat": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "description": "The weekdays it repeats on. Null for once."
+        },
+        "remindBefore": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Minutes before its time to remind. Needs a time. Null for no reminder."
+        },
+        "tickOnWorkout": {
+          "type": "boolean",
+          "description": "Tick it when a workout is finished that day."
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "complete_task",
+    "description": "Ticks a task on a day, today when none is given.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id from list_tasks or get_agenda."
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "reopen_task",
+    "description": "Takes back the tick of a task on a day, today when none is given.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id from list_tasks or get_agenda."
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "edit_task",
+    "description": "Changes the given fields of a task. A new repeat or first day of a repeating task keeps its past days.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id from list_tasks or get_agenda."
+        },
+        "title": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "general",
+            "study",
+            "coding",
+            "fitness",
+            "work",
+            "personal"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The day, or the first day of a repeating task. Today or later."
+        },
+        "time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "time",
+          "description": "HH:MM, 24 hours. Null for no time."
+        },
+        "repeat": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "description": "The weekdays it repeats on. Null for once."
+        },
+        "remindBefore": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Minutes before its time to remind. Needs a time. Null for no reminder."
+        },
+        "tickOnWorkout": {
+          "type": "boolean",
+          "description": "Tick it when a workout is finished that day."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "move_task",
+    "description": "Moves a task to today or a later day. For a repeating task, give the missed day that is moved. Without a time it keeps its own.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id from list_tasks or get_agenda."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it is on now."
+        },
+        "toDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "toTime": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "time",
+          "description": "HH:MM, 24 hours. Null for no time."
+        }
+      },
+      "required": [
+        "id",
+        "toDate"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "skip_task",
+    "description": "Skips the missed days of a task.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id from list_tasks or get_agenda."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete_task",
+    "description": "Deletes a task. A repeating task loses its coming days and keeps its past ones.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id from list_tasks or get_agenda."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_agenda",
+    "description": "The tasks of each day, today when no days are given, at most 31 days and 50 rows, and what was missed lately.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_tasks",
+    "description": "Tasks by first day, the latest 50. All filters are optional; the dates keep tasks with a day between them.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Part of the title."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "general",
+            "study",
+            "coding",
+            "fitness",
+            "work",
+            "personal"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_progress",
+    "description": "XP, level and day streak.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  }
+]

@@ -1,6 +1,8 @@
-import { headerTitleWeight } from '@/ui/headerOptions';
+import { headerOptions } from '@/ui/headerOptions';
+import { fonts, palettes } from '@/ui/theme';
 
-test('header titles are semibold on iOS, and 700 on Android where 600 looks regular', () => {
-  expect(headerTitleWeight('ios')).toBe('600');
-  expect(headerTitleWeight('android')).toBe('700');
+test('the native header is set in the app font', () => {
+  const options = headerOptions(palettes.light);
+  expect(options.headerTitleStyle.fontFamily).toBe(fonts.semibold);
+  expect(options.headerBackTitleStyle.fontFamily).toBe(fonts.regular);
 });

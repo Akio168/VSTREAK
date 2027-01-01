@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { View, type ScrollViewInstance } from 'react-native';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { addDays, longDate, resolveTimeZone } from '@/core/dates';
 import { href } from '@/core/href';
@@ -24,6 +24,7 @@ import {
 import { MissedList } from '@/modules/tasks/components/MissedList';
 import { MoveSheet } from '@/modules/tasks/components/MoveSheet';
 import { clearNotice, report } from '@/modules/tasks/components/notice';
+import { StreakFlame } from '@/modules/tasks/components/StreakFlame';
 import { TaskRow, type MetaPart } from '@/modules/tasks/components/TaskRow';
 import { UndoBar } from '@/modules/tasks/components/UndoBar';
 import { useLevelNews } from '@/modules/tasks/components/useLevelNews';
@@ -33,7 +34,8 @@ import { useTaskActions } from '@/modules/tasks/hooks/useTaskActions';
 import { useTasksLoad } from '@/modules/tasks/hooks/useTasksLoad';
 import { useTaskState } from '@/modules/tasks/hooks/useTaskState';
 import { missedTasks } from '@/modules/tasks/missed';
-import { HISTORY_DAYS, marksFor, occurrencesOn } from '@/modules/tasks/occurrences';
+import { HISTORY_DAYS, occurrencesOn } from '@/modules/tasks/occurrences';
+import { bonusText, flameFill, streakLine, todaySummary, weekMarks, winOf } from '@/modules/tasks/todayStreak';
 import type { Missed, Occurrence } from '@/modules/tasks/types';
 import { Card } from '@/ui/Card';
 import { FloatingButton } from '@/ui/FloatingButton';
@@ -48,6 +50,7 @@ import { SectionHeader } from '@/ui/SectionHeader';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Text } from '@/ui/Text';
 import { createStyles, theme } from '@/ui/theme';
+import { useReduceMotion } from '@/ui/useReduceMotion';
 
 const MODES: readonly { value: CalendarMode; label: string }[] = [
   { value: 'week', label: 'Week' },
@@ -55,6 +58,8 @@ const MODES: readonly { value: CalendarMode; label: string }[] = [
 ];
 // A second press this soon is the same press: not an untick, and not a tick of what moved under the finger.
 const TWICE_MS = 500;
+// How long the winning moment lasts before it settles.
+const WIN_MS = 1800;
 
 export function TasksHome() {
   const styles = useStyles();
@@ -76,6 +81,15 @@ export function TasksHome() {
   const [moving, setMoving] = useState<Missed | null>(null);
   const pressed = useRef(new Map<string, number>());
   const heldUntil = useRef(0);
+  const [win, setWin] = useState<{ gain: number } | null>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const reduceMotion = useReduceMotion();
+
+  useEffect(() => {
+    if (!win) return;
+    const timer = setTimeout(() => setWin(null), WIN_MS);
+    return () => clearTimeout(timer);
+  }, [win]);
 
   const selected = picked ?? today;
   const first = today ? addDays(today, -HISTORY_DAYS) : null;
@@ -99,12 +113,25 @@ export function TasksHome() {
     const now = Date.now();
     if (now < heldUntil.current || now - (pressed.current.get(key) ?? 0) < TWICE_MS) return;
     pressed.current.set(key, now);
-    if (done) report(reopenTask(taskId, localDate), `Unticked “${title}”`);
-    else report(completeTask(taskId, localDate), `Completed “${title}”`);
+    if (done) {
+      report(reopenTask(taskId, localDate), `Unticked “${title}”`);
+      return;
+    }
+    const result = completeTask(taskId, localDate);
+    const won = result.ok && state && today ? winOf(state, result.value, today) : null;
+    if (!won) {
+      report(result, `Completed “${title}”`);
+      return;
+    }
+    report(result, `${won.days} ${won.days === 1 ? 'day' : 'days'} · +${won.gain} XP`);
+    setWin({ gain: won.gain });
+    scroll.current?.scrollTo({ y: 0, animated: reduceMotion === false });
   };
 
   const ready = state && today && selected && first;
-  const marks = ready ? marksFor(calendarRows(mode, selected).flat().filter((d) => d !== null), state.tasks, state.days, today) : {};
+  const marks = ready ? weekMarks(state, calendarRows(mode, selected).flat().filter((d) => d !== null), today) : {};
+  const summary = ready ? todaySummary(state, today) : null;
+  const fill = summary ? flameFill(summary) : 0;
   const occurrences = ready ? occurrencesOn(selected, state.tasks, state.days) : [];
   const missed = ready ? missedTasks(state.tasks, state.days, today) : [];
   const none = !!ready && state.tasks.length === 0 && occurrences.length === 0;
@@ -127,16 +154,15 @@ export function TasksHome() {
     return parts;
   };
 
-  const eyebrow = progress
-    ? [progress.level.name, progress.streak > 0 ? `${progress.streak}-day streak` : null].filter(Boolean).join(' · ')
-    : ' ';
-
   const previous = ready ? pageTo(mode, selected, -1, first) : null;
+  // The XP comes on its own. Waiting for it keeps the flame from pushing the list down under a finger.
+  const loading = !ready || (!progress && !load.failed);
 
   return (
     <>
       <Screen
         home
+        scrollRef={scroll}
         floating={
           <View style={styles.floating} pointerEvents="box-none">
             <UndoBar />
@@ -148,7 +174,7 @@ export function TasksHome() {
           </View>
         }
       >
-        <ScreenHeader eyebrow={eyebrow} title="Tasks" onProfile={() => open('/settings')} onAssistant={() => open('/assistant?from=tasks')} />
+        <ScreenHeader eyebrow={loading ? ' ' : longDate(today)} title="Tasks" onProfile={() => open('/settings')} onAssistant={() => open('/assistant?from=tasks')} />
         {paused > 0 ? <SyncIndicator /> : null}
         {state && (load.outdated || load.failed) ? <OutdatedNotice retry={load.retry} /> : null}
         {news ? (
@@ -160,32 +186,38 @@ export function TasksHome() {
             <LinkButton title="OK" onPress={dismiss} />
           </Card>
         ) : null}
-        <SegmentedControl label="Calendar" options={MODES} value={mode} onChange={setMode} />
-        {today && selected && first ? (
-          <Calendar
-            mode={mode}
-            selected={selected}
-            today={today}
-            first={first}
-            marks={marks}
-            onSelect={select}
-            onPrevious={previous ? () => select(previous) : null}
-            onNext={() => select(pageTo(mode, selected, 1, first)!)}
-          />
-        ) : null}
-
-        {!ready ? (
+        {loading ? (
           <LoadState failed={load.failed} what="tasks" retry={load.retry} />
-        ) : none ? (
-          <Card style={styles.empty}>
-            <Text variant="headline" style={styles.center}>
-              No tasks yet
-            </Text>
-            <Text variant="footnote" tone="muted" style={styles.center}>
-              Add your first task to start a streak.
-            </Text>
-          </Card>
         ) : (
+          <>
+            {progress && summary ? (
+              <StreakFlame
+                streak={progress.streak}
+                xp={progress.xp}
+                level={progress.level}
+                fill={fill}
+                line={streakLine(summary, progress.streak, state.tasks.length > 0)}
+                progress={summary.total > 0 ? `${summary.done} of ${summary.total} done today` : null}
+                win={fill === 'lit' ? win : null}
+              />
+            ) : null}
+            <View style={styles.section}>
+              {mode === 'month' ? <SegmentedControl label="Calendar" options={MODES} value={mode} onChange={setMode} /> : null}
+              <Calendar
+                mode={mode}
+                selected={selected}
+                today={today}
+                first={first}
+                marks={marks}
+                onSelect={select}
+                onPrevious={previous ? () => select(previous) : null}
+                onNext={() => select(pageTo(mode, selected, 1, first)!)}
+              />
+              {mode === 'week' ? <LinkButton title="Month" centered onPress={() => setMode('month')} /> : null}
+            </View>
+          </>
+        )}
+        {!loading && !none ? (
           <>
             {missed.length > 0 ? (
               <MissedList
@@ -204,7 +236,16 @@ export function TasksHome() {
               />
             ) : null}
             <View style={styles.section}>
-              <SectionHeader title={selected === today ? 'Today' : longDate(selected)} note={allDone ? 'All done' : undefined} />
+              {/* Today's progress is the flame's to show. */}
+              <SectionHeader
+                title={selected === today ? 'Today' : longDate(selected)}
+                note={allDone && selected !== today ? 'All done' : undefined}
+              />
+              {selected === today && summary && summary.total > 0 ? (
+                <Text variant="footnote" tone="muted" style={styles.note}>
+                  {bonusText(summary)}
+                </Text>
+              ) : null}
               {occurrences.length > 0 ? (
                 <List>
                   {occurrences.map((o) => (
@@ -240,7 +281,7 @@ export function TasksHome() {
               ) : null}
             </View>
           </>
-        )}
+        ) : null}
       </Screen>
       {moving && today ? <MoveSheet missed={moving} today={today} onClose={() => setMoving(null)} /> : null}
     </>

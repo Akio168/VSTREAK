@@ -1,4 +1,4 @@
-import { readBody } from '../functions/estimate-food/body';
+import { readBody } from '../functions/_shared/body';
 
 const CAP = 10;
 

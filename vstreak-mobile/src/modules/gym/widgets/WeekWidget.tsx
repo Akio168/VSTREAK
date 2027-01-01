@@ -7,7 +7,7 @@ import { duration, groupNames, sentence, setCount, trained } from '@/modules/gym
 import { LoadingCard } from '@/modules/gym/widgets/LoadingCard';
 import { Card } from '@/ui/Card';
 import { Text } from '@/ui/Text';
-import { createStyles, theme } from '@/ui/theme';
+import { createStyles, fonts, theme } from '@/ui/theme';
 
 // Seven days share the width, so their text stops growing here. The details below scale fully.
 const MAX_DAY_SCALE = 1.4;
@@ -105,7 +105,7 @@ const useStyles = createStyles(({ colors }) => ({
   // Today keeps an edge while another day is chosen.
   today: { borderColor: colors.textMuted },
   chosen: { backgroundColor: colors.tintFill, borderColor: colors.tintFill },
-  letter: { fontWeight: '600' },
+  letter: { fontFamily: fonts.semibold },
   dot: { width: 6, height: 6, borderRadius: 3 },
   trained: { backgroundColor: colors.muscle },
   pressed: { opacity: 0.6 },

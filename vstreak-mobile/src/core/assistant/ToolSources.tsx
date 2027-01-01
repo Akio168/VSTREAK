@@ -10,19 +10,20 @@ export type Tools = Omit<ModuleTools, 'tools'> & { tools: (ModuleTool & { module
 type Child = { children: (tools: Tools) => ReactNode };
 type Loaded = { id: string; module: ModuleTools };
 
-const NOT_CONNECTED: Tools = { ready: false, failed: false, retry: () => undefined, tools: [] };
+const NOT_LOADED: Tools = { ready: false, failed: false, retry: () => undefined, tools: [] };
 
 /**
  * Loads the tools of every module while the assistant's screen is open. Leaving it aborts the request; a question that
- * waits is prepared again when the screen is back. While there is no backend nothing is loaded.
+ * waits is prepared again when the screen is back.
  */
 export function ToolSources({ screen, children }: Child & { screen: string | null }) {
-  const { sources, client } = useSession();
-  if (!client) return <>{children(NOT_CONNECTED)}</>;
+  const { sources, off } = useSession();
+  // Nothing of a module before it is known whether it is switched off.
+  if (!off) return <>{children(NOT_LOADED)}</>;
   return (
-    <Nest sources={sources} loaded={[]}>
+    <Nest sources={sources.filter(({ id }) => !off.includes(id))} loaded={[]}>
       {(loaded) => (
-        <Publish screen={screen} tools={join(loaded)}>
+        <Publish screen={screen !== null && off.includes(screen) ? null : screen} tools={join(loaded)}>
           {children}
         </Publish>
       )}
