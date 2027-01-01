@@ -45,7 +45,7 @@
         {
           "cameraPermission": "VSTREAK uses the camera to photograph your meals.",
           "photosPermission": "VSTREAK uses the photos you choose to estimate your meals.",
-          "microphonePermission": false
+          "microphonePermission": "VSTREAK listens while you speak to the assistant."
         }
       ],
       [
@@ -53,6 +53,14 @@
         {
           "calendarPermission": "VSTREAK adds a calendar with your tasks and keeps it up to date.",
           "remindersPermission": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "VSTREAK listens while you speak to the assistant.",
+          "speechRecognitionPermission": "VSTREAK turns your speech into text for the assistant.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as", "com.google.android.tts"]
         }
       ]
     ],
