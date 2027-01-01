@@ -7,7 +7,7 @@ import { Text } from '@/ui/Text';
 import { createStyles, fonts, theme, useTheme } from '@/ui/theme';
 import { useReduceMotion } from '@/ui/useReduceMotion';
 
-const SIZE = 168;
+const SIZE = 112;
 // The old count stays this long under the newly lit flame.
 const TURN_MS = 300;
 const FADE_MS = 200;
