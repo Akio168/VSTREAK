@@ -224,6 +224,39 @@ h3{width:390px;font-size:13px;color:#fff;margin-bottom:8px;font-weight:600}
 .thread{position:absolute;left:0;right:0;top:112px;bottom:94px;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;justify-content:flex-end}
 .tall .thread,.short .thread{position:static;display:block;padding:0}
 .xl .acard .li .pill{margin-left:0}
+/* Voice: a column, so a growing field or a status strip never covers the thread */
+.phone.vx{display:flex;flex-direction:column;padding:56px 0 0}
+.vx>.nav{margin:0 16px 12px;flex:none}
+.vx .vbody{flex:1;min-height:0;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.vx .vbody.top-aligned{justify-content:flex-start}
+.vx.short,.vx.tall{height:auto;min-height:844px;padding-bottom:0}
+.vx.short .vbody,.vx.tall .vbody{min-height:auto}
+.dock{flex:none;padding-bottom:34px}
+.dock .composer{position:static;padding-bottom:0}
+.composer .in.vin{padding:0 0 0 16px;gap:4px;align-items:flex-end}
+.vin>span:not(.mic){flex:1;min-width:0;align-self:center;padding:8px 0}
+.mic{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none;color:var(--tx)}
+.mic.live{background:var(--ac);color:var(--on)}
+.mic.na{color:var(--mu)}
+.strip{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 20px 0}
+.strip>span:first-of-type{flex:1;min-width:0}
+.strip svg{flex:none}
+.strip .pill{color:var(--tx)}
+.strip.fnote{color:var(--mu);font-size:calc(13px*var(--k))}
+.drain{height:3px;border-radius:2px;background:var(--s2);margin:4px 20px 0}
+.drain i{display:block;height:100%;border-radius:2px;background:var(--tx)}
+.xl .strip{flex-wrap:wrap}
+.xl .strip>span:first-of-type{flex-basis:100%}
+/* The data notice */
+.facts{display:flex;flex-direction:column;gap:20px;margin-top:24px}
+.fact{display:flex;gap:16px}
+.fact>svg{flex:none;margin-top:2px}
+.fact p{color:var(--mu);margin-top:2px}
+.xl .fact>svg{display:none}
+.m .ntitle{font-size:calc(28px*min(var(--k),1.6));font-weight:700;letter-spacing:-.4px;line-height:1.2;text-align:center}
+.foot{flex:none;padding:12px 20px 34px}
+.plain{min-height:44px;margin-top:8px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.group-note{margin:8px 4px 16px;color:var(--mu);font-size:calc(13px*var(--k))}
 </style>
 <div id="out"></div>
 <script>
@@ -551,8 +584,80 @@ const aLarge=[
   phone('Largest text: conversation, whole scroll',`${anav(true)}<div class="thread">${lunch}${ask('Delete this entry?','gym','Gym pass','S$96 · 26 Dec','Delete entry',true)}</div>${composer()}`,'tall xl'),
   phone('Largest text: not connected',notReady,'short xl')
 ];
-const groups={aEntry,aStart,aTalk,aStates,aLarge,screens,states,forms,other,meal,large,tScreens,tStates,tForms,tMove,tLarge};
-const titles={aEntry:'Assistant: opening it',aStart:'Assistant: not connected, empty, typing',aTalk:'Assistant: conversation and actions',aStates:'Assistant: working and problems',aLarge:'Assistant at the largest text size',screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size',tScreens:'Tasks screen',tStates:'Tasks states',tForms:'Task form',tMove:'Move and settings',tLarge:'Tasks at the largest text size'};
+// ---- Assistant: notice, voice and settings ----
+I.mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>';
+I.micoff=I.mic+'<path d="M4 4l16 16"/>';
+I.speaker='<path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>';
+I.info='<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>';
+const fact=(ic,t,p)=>`<div class="fact">${icon(ic,26)}<div><b>${t}</b><p>${p}</p></div></div>`;
+const noticeBody=`<div class="ntitle">Before your first message</div><div class="facts">
+${fact('send','What is sent','Your messages, what the assistant looks up in Money and Tasks, the date, your time zone and currency, and the screen you opened it from.')}
+${fact('info','Who receives it','DeepSeek, a company based in China.')}
+${fact('mic','If you speak','Your phone’s speech service turns speech into text and may process the audio. VSTREAK stores no audio.')}
+${fact('check','What you control','Chats are not stored. Turn Money or Tasks off in Settings to keep them out.')}</div>`;
+const noticeFoot=`<div class="foot"><div class="btn" role="button">Continue</div><div class="plain" role="button">Not now</div></div>`;
+const notice=`${nav('Close','Assistant')}<div class="vbody top-aligned">${noticeBody}</div>${noticeFoot}`;
+
+// The one control inside the field: mic, listening (tap to finish) or unavailable.
+const micBtn=m=>m==='live'?`<span class="mic live" role="button" aria-label="Stop listening" aria-pressed="true">${icon('mic')}</span>`
+  :m==='off'?`<span class="mic na" role="button" aria-label="Voice input unavailable">${icon('micoff')}</span>`
+  :`<span class="mic" role="button" aria-label="Speak">${icon('mic')}</span>`;
+const vcomposer=({text='',mic='idle',caret=false,send=!!text&&mic!=='live'}={})=>`<div class="composer"><div class="in vin ${text?'typed':''}"><span>${text||'Message'}${caret?'<i class="caret" style="display:inline-block;height:1.1em;margin-left:2px;vertical-align:text-bottom"></i>':''}</span>${micBtn(mic)}</div><div class="send ${send?'':'off'}" role="button" aria-label="Send" aria-disabled="${!send}">${icon('send')}</div></div>`;
+const strip=(text,extra='',cls='')=>`<div class="strip ${cls}" aria-live="polite"><span>${text}</span>${extra}</div>`;
+const listening=strip('Listening. Tap the mic to finish.','','fnote');
+const countdown=(n=3)=>`<div class="strip"><span aria-live="polite">Sending in ${n} s</span><span class="pill" role="button">Cancel</span></div><div class="drain" aria-hidden="true"><i style="width:${n/3*100}%"></i></div>`;
+const voice=(body,input={},above='',{fresh=false,top=false}={})=>`${anav(fresh)}<div class="vbody ${top?'top-aligned':''}">${body}</div><div class="dock">${above}${vcomposer(input)}</div>`;
+const emptyVoice=intro('What can I help with?','It can read and change your money and tasks.')+`<div style="margin-top:16px">${starters([['money','How much can I still spend this month?'],['task','What is due today?']])}</div>`;
+const listen=intro('Listening','Say what you want to do.');
+const words='Add 5.50 for lunch';
+const longWords='Remind me to email my tutor tomorrow at 5 pm about the assignment';
+const v=(label,body,cls='')=>phone(label,body,'vx '+cls);
+const aNotice=[
+  v('Before the first message (spec section 3)',notice),
+  v('Not now: closes, back where you were. The notice shows again next time',`<div style="padding:0 20px">${roots('Wednesday 30 December','Today')}<div class="card">${line('Left this month','S$312','of S$900',35,'--mon')}${line('Tasks','1','of 4 done',25,'--task')}</div></div>${tabs('today')}`)
+];
+const aMic=[
+  v('Idle: mic inside the field',voice(emptyVoice,{},'',{top:true})),
+  v('Listening: words appear as you speak',voice(listen,{text:'Add 5.50 for',mic:'live',caret:true},strip('Tap the mic to finish.','','fnote'),{top:true})),
+  v('Finished: correct the words, then Send',voice(intro('What can I help with?','It can read and change your money and tasks.'),{text:words},'',{top:true})),
+  v('Long request: the field grows, the chat moves up',voice(you(words)+says('Added to Money.')+done('money','Lunch','S$5.50 · Food · Today'),{text:longWords,mic:'live',caret:true},listening,{fresh:true})),
+  v('Nothing heard',voice(emptyVoice,{},strip('Didn’t catch that. Tap the mic to try again.','','fnote'),{top:true})),
+  v('Microphone not allowed yet',voice(emptyVoice,{mic:'off'},strip('Speaking needs the microphone. Typing still works.','<span class="pill" role="button">Allow</span>','fnote'),{top:true})),
+  v('Microphone refused: the way is through Settings',voice(emptyVoice,{mic:'off'},strip('Microphone is off for VSTREAK. Typing still works.','<span class="pill" role="button">Open Settings</span>','fnote'),{top:true})),
+  v('Speech not available on this phone (said on tap)',voice(emptyVoice,{mic:'off'},strip('This phone can’t turn speech into text. You can still type.','','fnote'),{top:true}))
+];
+const aWake=[
+  v('Heard “Hey Streak”: the assistant opens, listening',voice(listen,{mic:'live'},strip('Sends when you pause.','','fnote'),{top:true})),
+  v('A short pause: sends by itself, Cancel until then',voice(emptyVoice,{text:words},countdown(3),{top:true})),
+  v('In a conversation, last second',voice(you('What is due today?')+says('Three tasks are open today: Email tutor, Pull day and Read 10 pages.','Tasks'),{text:words},countdown(1),{fresh:true})),
+  v('Cancelled: nothing sent, the words stay',voice(emptyVoice,{text:words},strip('Not sent.','','fnote'),{top:true})),
+  v('Name heard, then silence',voice(emptyVoice,{},strip('Didn’t catch that. Tap the mic to try again.','','fnote'),{top:true}))
+];
+const reading=`<div class="strip">${icon('speaker')}<span aria-live="off">Reading aloud</span><span class="pill" role="button" aria-label="Stop reading">Stop</span></div>`;
+const aRead=[
+  v('Reading an answer: tap, type, speak or Close also stops it',voice(q1+a1,{},reading,{fresh:true})),
+  v('Reading a question: only a tap on a button answers it',voice(you('Delete the gym pass entry')+ask('Delete this entry?','gym','Gym pass','S$96 · 26 Dec · Health','Delete entry',true),{},reading,{fresh:true}))
+];
+const note=t=>`<div class="group-note">${t}</div>`;
+const group=(money,tasks,hey,read,heyNote='Listens only while VSTREAK is open on screen. Your phone listens for the name itself, and nothing leaves it until the name is heard.',extra='')=>`${sec('Assistant')}<div class="list fields">${sw('Money',money)}${sw('Tasks',tasks)}</div>${note('What the assistant can read and change. Changing either one clears the chat.')}
+<div class="list fields">${sw('“Hey Streak”',hey)}</div>${note(heyNote)}${extra}<div class="list fields">${sw('Read aloud',read)}</div>${note('Speaks answers and questions with your phone’s voice. Off while a screen reader is on.')}`;
+const settingsTop=`${nav('Money','Settings')}<div class="card"><b>Signed in as</b><div class="fn">you@example.com</div></div><div class="list fields">${pick('Body stats','')}${pick('Currency','SGD')}</div>
+<div class="list fields">${sw('Missed task notice',true)}</div>${note('A notification at 9:00 am after a day with tasks left undone.')}<div class="list fields">${sw('Show tasks in phone calendar',false)}</div>${note('Adds a calendar named VSTREAK. Turning this off removes it.')}`;
+const settingsEnd=`${sec('Appearance')}${seg(['System','Light','Dark'],'System')}<div class="btn ghost">Sign out</div><div class="btn danger" style="margin-top:8px">Delete account</div>`;
+const aSettings=[
+  phone('Settings: the new group (voice switches start off)',settingsTop+group(true,true,false,false)+settingsEnd,'short'),
+  phone('“Hey Streak” on, microphone refused',`${nav('Money','Settings')}${group(true,true,true,false,'Microphone is off for VSTREAK, so the name cannot be heard.','<div class="link" role="link" style="margin:-12px 4px 12px">Open Settings</div>')}`,''),
+  v('Money and Tasks both off: the assistant says so',voice(intro('Money and Tasks are off','The assistant can still chat, but cannot read or change anything. Turn them on in Settings.'),{},'',{top:true}))
+];
+const aVoiceLarge=[
+  v('Largest text: about to send',voice(you('What is due today?'),{text:words},countdown(3),{fresh:true})),
+  v('Largest text: microphone refused',voice(intro('What can I help with?',''),{mic:'off'},strip('Microphone is off for VSTREAK. Typing still works.','<span class="pill" role="button">Open Settings</span>','fnote'),{top:true})),
+  v('Largest text: notice, whole scroll',`${nav('Close','Assistant')}<div class="vbody top-aligned">${noticeBody}</div>${noticeFoot}`,'short xl'),
+  phone('Largest text: Settings group, whole scroll',`${nav('Money','Settings')}${group(true,true,false,false)}`,'short xl sheetpage')
+];
+aVoiceLarge[0].cls+=' xl';aVoiceLarge[1].cls+=' xl';
+const groups={aNotice,aMic,aWake,aRead,aSettings,aVoiceLarge,aEntry,aStart,aTalk,aStates,aLarge,screens,states,forms,other,meal,large,tScreens,tStates,tForms,tMove,tLarge};
+const titles={aNotice:'Assistant: the data notice',aMic:'Assistant: the mic',aWake:'Assistant: “Hey Streak”',aRead:'Assistant: read aloud',aSettings:'Assistant: Settings',aVoiceLarge:'Assistant voice at the largest text size',aEntry:'Assistant: opening it',aStart:'Assistant: not connected, empty, typing',aTalk:'Assistant: conversation and actions',aStates:'Assistant: working and problems',aLarge:'Assistant at the largest text size',screens:'Money screen',states:'States',forms:'Add and edit',other:'All entries, budget, currency',meal:'Price on a meal',large:'Largest text size',tScreens:'Tasks screen',tStates:'Tasks states',tForms:'Task form',tMove:'Move and settings',tLarge:'Tasks at the largest text size'};
 const moneyGroup=(m,k)=>`<h1>${titles[k]}</h1><div class="row" style="align-items:flex-start">${groups[k].map(p=>`<div><h3>${p.label}</h3><div class="phone m ${m} ${p.cls}">${p.body}</div></div>`).join('')}</div>`;
 const q=new URLSearchParams(location.search),only=q.get('theme'),show=q.get('show');
 out.innerHTML=(only?[only]:['dark','light']).map(m=>`<h1>${m==='dark'?'Dark':'Light'}</h1>`+(show?'':`<div class="row" style="align-items:flex-start">${[todayFull,tasks].map(s=>`<div class="phone ${m} ${s===tasks?'m tall':'tall'}">${s}</div>`).join('')}</div>`)+(show?show.split(','):Object.keys(groups)).map(k=>moneyGroup(m,k)).join('')).join('');
