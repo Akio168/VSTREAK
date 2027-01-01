@@ -232,7 +232,3 @@ test('ready only when the profile, the entries and the budgets have loaded', asy
   mockProfile = undefined;
   expect((await start()).module().ready).toBe(false);
 });
-
-test('while it is not connected it offers the form', () => {
-  expect(moneyAssistant.start).toMatchObject({ label: 'Add an entry', route: '/money/add' });
-});

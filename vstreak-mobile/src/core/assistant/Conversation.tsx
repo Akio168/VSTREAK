@@ -26,11 +26,12 @@ import { useReduceMotion } from '@/ui/useReduceMotion';
 import { useScreenEdges } from '@/ui/useScreenEdges';
 
 export type ConversationProps = {
-  connected: boolean;
   online: boolean;
   state: TurnState;
   tools: Tools;
   sources: AssistantSources;
+  /** The ids of the modules that are switched off. */
+  off: readonly string[];
   /** Module titles by id. */
   titles: Readonly<Record<string, string>>;
   /** False when it was not taken, so that the draft is kept. */
@@ -40,8 +41,6 @@ export type ConversationProps = {
   onCancel: (callId: string) => void;
   onUndo: (callId: string) => void;
   onRetry: () => void;
-  /** Leaves the assistant for a form. */
-  onStart: (route: string) => void;
 };
 
 // This close to the end counts as reading the newest message.
@@ -65,7 +64,9 @@ function useAnnounce(lines: { key: string; text: string }[]) {
 
 /** Everything under the assistant's header, from its props alone. */
 export function Conversation(props: ConversationProps) {
-  const { connected, online, state, tools, sources, titles } = props;
+  const { online, state, tools, sources, off, titles } = props;
+  const on = sources.filter(({ id }) => !off.includes(id));
+  const namesOf = (list: AssistantSources) => listed(list.flatMap((s) => titles[s.id] ?? []));
   const styles = useStyles();
   const edges = useScreenEdges();
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
@@ -95,7 +96,7 @@ export function Conversation(props: ConversationProps) {
       : state.failure === 'limit'
         ? 'You have reached today’s limit. Try again tomorrow.'
         : 'Couldn’t get an answer.';
-  const loadFailure = connected && !tools.ready && tools.failed ? 'Couldn’t load your data.' : null;
+  const loadFailure = !tools.ready && tools.failed ? 'Couldn’t load your data.' : null;
   const canSend = tools.ready && online;
 
   useAnnounce([
@@ -119,74 +120,59 @@ export function Conversation(props: ConversationProps) {
     return props.onSend(text);
   };
 
-  const body = () => {
-    if (!connected) {
-      return (
+  const body = () => (
+    <>
+      {!started && tools.ready ? (
         <>
-          <Intro
-            title="Not connected yet"
-            text="The assistant cannot answer until its service is set up. You can still do these yourself."
-          />
+          {on.length > 0 ? (
+            <Intro title="What can I help with?" text={`It can read and change your ${namesOf(on).toLowerCase()}.`} />
+          ) : (
+            <Intro
+              title={`${namesOf(sources)} are off`}
+              text="The assistant can still chat, but cannot read or change anything. Turn them on in Settings."
+            />
+          )}
           <Suggestions
-            items={sources.map(({ assistant: { start } }) => ({
-              icon: start.icon,
-              title: start.label,
-              onPress: () => props.onStart(start.route),
-            }))}
+            disabled={!canSend}
+            items={on.flatMap(({ assistant }) =>
+              assistant.suggestions.map((text) => ({ icon: assistant.icon, title: text, onPress: () => void send(text) })),
+            )}
           />
         </>
-      );
-    }
-    return (
-      <>
-        {!started && tools.ready ? (
-          <>
-            <Intro
-              title="What can I help with?"
-              text={`It can read and change your ${listed(sources.flatMap((s) => titles[s.id] ?? [])).toLowerCase()}.`}
-            />
-            <Suggestions
-              disabled={!canSend}
-              items={sources.flatMap(({ assistant }) =>
-                assistant.suggestions.map((text) => ({ icon: assistant.start.icon, title: text, onPress: () => void send(text) })),
-              )}
-            />
-          </>
-        ) : null}
-        {items.map((item) => {
-          if (item.kind === 'person') return <MessageBubble key={item.key} from="person" text={item.text} />;
-          if (item.kind === 'answer') {
-            return <MessageBubble key={item.key} from="assistant" text={item.text} used={item.used} />;
-          }
-          if (item.kind === 'ask') {
-            return (
-              <AskCard
-                key={item.key}
-                {...item.question}
-                disabled={item.stale}
-                onConfirm={() => props.onConfirm(item.callId)}
-                onCancel={() => props.onCancel(item.callId)}
-              />
-            );
-          }
+      ) : null}
+      {items.map((item) => {
+        if (item.kind === 'person') return <MessageBubble key={item.key} from="person" text={item.text} />;
+        if (item.kind === 'answer') {
+          return <MessageBubble key={item.key} from="assistant" text={item.text} used={item.used} />;
+        }
+        if (item.kind === 'ask') {
           return (
-            <ResultCard
+            <AskCard
               key={item.key}
-              card={item.card}
-              onUndo={item.undo ? () => props.onUndo(item.callId) : undefined}
-              outcome={item.outcome}
-              note={item.note}
+              {...item.question}
+              disabled={item.stale}
+              onConfirm={() => props.onConfirm(item.callId)}
+              onCancel={() => props.onCancel(item.callId)}
             />
           );
-        })}
-        {state.status === 'working' ? <Status busy text={workingText(state.messages, titlesOf)} /> : null}
-        {failure ? <Trouble text={failure} retry={state.canRetry && tools.ready ? props.onRetry : undefined} /> : null}
-        {loadFailure ? <Trouble text={loadFailure} retry={tools.retry} /> : null}
-        {!tools.ready && !tools.failed ? <Status busy text="Loading your data…" /> : null}
-        {online ? null : <Status text="You are offline. The assistant needs a connection." />}
-      </>
-    );
-  };
+        }
+        return (
+          <ResultCard
+            key={item.key}
+            card={item.card}
+            onUndo={item.undo ? () => props.onUndo(item.callId) : undefined}
+            outcome={item.outcome}
+            note={item.note}
+          />
+        );
+      })}
+      {state.status === 'working' ? <Status busy text={workingText(state.messages, titlesOf)} /> : null}
+      {failure ? <Trouble text={failure} retry={state.canRetry && tools.ready ? props.onRetry : undefined} /> : null}
+      {loadFailure ? <Trouble text={loadFailure} retry={tools.retry} /> : null}
+      {!tools.ready && !tools.failed ? <Status busy text="Loading your data…" /> : null}
+      {online ? null : <Status text="You are offline. The assistant needs a connection." />}
+    </>
+  );
 
   return (
     <SafeAreaView style={styles.root} edges={edges} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
@@ -213,18 +199,16 @@ export function Conversation(props: ConversationProps) {
         >
           {body()}
         </ScrollView>
-        {connected ? (
-          <Composer
-            value={draft}
-            onChangeText={setDraft}
-            onSend={() => {
-              if (send(draft)) setDraft('');
-            }}
-            working={state.status === 'working'}
-            onStop={props.onStop}
-            canSend={canSend}
-          />
-        ) : null}
+        <Composer
+          value={draft}
+          onChangeText={setDraft}
+          onSend={() => {
+            if (send(draft)) setDraft('');
+          }}
+          working={state.status === 'working'}
+          onStop={props.onStop}
+          canSend={canSend}
+        />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

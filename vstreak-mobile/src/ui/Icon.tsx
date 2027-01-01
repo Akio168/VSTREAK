@@ -20,6 +20,7 @@ export const icons = {
   tasks: { symbol: 'checkmark.circle', ion: 'checkmark-circle-outline' },
   assistant: { symbol: 'sparkles', ion: 'sparkles-outline' },
   send: { symbol: 'arrow.up', ion: 'arrow-up' },
+  info: { symbol: 'info.circle', ion: 'information-circle-outline' },
   stop: { symbol: 'stop.fill', ion: 'stop' },
 } as const satisfies Record<string, IconSpec>;
 

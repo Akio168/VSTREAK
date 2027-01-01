@@ -50,6 +50,6 @@ const MoneyTools: ModuleAssistant['Tools'] = ({ children }) => {
 
 export const moneyAssistant: ModuleAssistant = {
   suggestions: ['How much can I still spend this month?', 'Add 5.50 for lunch'],
-  start: { label: 'Add an entry', icon: icons.money, route: '/money/add' },
+  icon: icons.money,
   Tools: MoneyTools,
 };

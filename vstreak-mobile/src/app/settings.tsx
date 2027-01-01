@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { setAppearance, useAppearance, type AppearanceChoice } from '@/core/appearance';
+import { AssistantSettings } from '@/core/assistant/AssistantSettings';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { deleteAccount } from '@/core/auth/deleteAccount';
 import { PhoneCalendarSetting } from '@/core/calendar/PhoneCalendarSetting';
@@ -23,6 +24,11 @@ const APPEARANCES: readonly { value: AppearanceChoice; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
 ];
+
+const assistantModules = registry.assistants().map(({ id }) => ({
+  id,
+  title: registry.tabs().find((m) => m.id === id)?.title ?? id,
+}));
 
 export default function Settings() {
   const router = useRouter();
@@ -62,6 +68,7 @@ export default function Settings() {
       </List>
       <MissedNoticeSetting />
       <PhoneCalendarSetting />
+      <AssistantSettings modules={assistantModules} />
       <SectionHeader title="Appearance" />
       <SegmentedControl label="Appearance" options={APPEARANCES} value={appearance} onChange={setAppearance} />
       <Button title="Sign out" variant="ghost" onPress={() => void signOut()} />

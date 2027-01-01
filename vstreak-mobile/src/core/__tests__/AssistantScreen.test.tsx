@@ -3,14 +3,20 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { AssistantProvider, type AssistantSources } from '@/core/assistant/AssistantProvider';
 import { AssistantScreen } from '@/core/assistant/AssistantScreen';
+import { acceptNotice } from '@/core/assistant/preferences';
 import type { AssistantClient, AssistantReply, ModuleTool, ModuleTools } from '@/core/assistant/types';
 
-const mockDismissTo = jest.fn();
 jest.mock('expo-router', () => {
   const Screen = ({ options }: { options: { headerRight?: () => React.ReactNode } }) => <>{options.headerRight?.()}</>;
-  return { Stack: { Screen }, useLocalSearchParams: () => ({ from: 'money' }), useRouter: () => ({ dismissTo: mockDismissTo }) };
+  return { Stack: { Screen }, useLocalSearchParams: () => ({ from: 'money' }), useRouter: () => ({ back: jest.fn() }) };
 });
-jest.mock('@/core/auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'u1' } } }) }));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+jest.mock('@/core/supabase/client', () => ({ supabase: { functions: { invoke: jest.fn() } } }));
+jest.mock('@/core/auth/AuthProvider', () => ({
+  useAuth: () => ({ status: 'signedIn', session: { user: { id: 'u1' } } }),
+}));
 jest.mock('@/core/profile/profile', () => ({ useProfile: () => ({ data: { timezone: 'UTC' } }) }));
 
 const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
@@ -31,7 +37,7 @@ function sources(over: Partial<ModuleTools> = {}): AssistantSources {
       id: 'money',
       assistant: {
         suggestions: ['Add 5.50 for lunch'],
-        start: { label: 'Add an entry', icon: { ion: 'add' }, route: '/money/add' },
+        icon: { ion: 'add' },
         Tools: ({ children }) => <>{children({ ready: true, failed: false, retry: retryLoad, tools, ...over })}</>,
       },
     },
@@ -46,7 +52,7 @@ const says = (text: string, ...names: string[]): Answer => {
 /** Gives these answers in turn, then stays working. */
 const client = (...answers: Answer[]): AssistantClient => async () => answers.shift() ?? new Promise<Answer>(() => {});
 
-async function open(answer: AssistantClient | null, over?: Partial<ModuleTools>) {
+async function open(answer: AssistantClient, over?: Partial<ModuleTools>) {
   await render(
     <AssistantProvider sources={sources(over)} client={answer}>
       <AssistantScreen titles={{ money: 'Money' }} />
@@ -61,16 +67,9 @@ const send = async (text: string) => {
   await press('Send');
 };
 
+beforeAll(() => acceptNotice('u1'));
 beforeEach(() => jest.clearAllMocks());
 afterEach(() => onlineManager.setOnline(true));
-
-test('not connected: says so, has no field, and leaves for a form', async () => {
-  await open(null);
-  expect(screen.getByText('Not connected yet')).toBeTruthy();
-  expect(screen.queryByLabelText('Message')).toBeNull();
-  await press('Add an entry');
-  expect(mockDismissTo).toHaveBeenCalledWith('/money/add', { withAnchor: true });
-});
 
 test('empty: a suggestion sends at once, and Stop takes the place of Send', async () => {
   await open(client());

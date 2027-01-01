@@ -44,6 +44,6 @@ const TaskTools: ModuleAssistant['Tools'] = ({ children }) => {
 
 export const tasksAssistant: ModuleAssistant = {
   suggestions: ['What is due today?', 'Remind me to email my tutor at 5 pm'],
-  start: { label: 'New task', icon: icons.tasks, route: '/tasks/add' },
+  icon: icons.tasks,
   Tools: TaskTools,
 };

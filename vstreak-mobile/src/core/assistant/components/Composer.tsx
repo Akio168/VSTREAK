@@ -1,4 +1,5 @@
 import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
+import { MAX_TEXT } from '@/core/assistant/turn';
 import { Icon, icons } from '@/ui/Icon';
 import { createStyles, theme, useTheme } from '@/ui/theme';
 
@@ -31,6 +32,7 @@ export function Composer({ value, onChangeText, onSend, working, onStop, canSend
         placeholder="Message"
         placeholderTextColor={colors.textMuted}
         accessibilityLabel="Message"
+        maxLength={MAX_TEXT}
         multiline
       />
       {working ? (

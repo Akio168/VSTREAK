@@ -31,8 +31,14 @@ jest.mock('@/core/auth/AuthProvider', () => ({
 jest.mock('@/core/money/useCurrency', () => ({ useCurrency: () => 'SGD' }));
 jest.mock('@/core/auth/deleteAccount', () => ({ deleteAccount: jest.fn() }));
 jest.mock('@/core/offline/SyncIndicator', () => ({ SyncIndicator: () => null }));
+// Tested with the assistant's preferences.
+jest.mock('@/core/assistant/AssistantSettings', () => ({ AssistantSettings: () => null }));
 jest.mock('@/modules', () => ({
-  registry: { credits: () => [{ text: 'Data by Example', url: 'https://example.com' }] },
+  registry: {
+    assistants: () => [],
+    tabs: () => [],
+    credits: () => [{ text: 'Data by Example', url: 'https://example.com' }],
+  },
 }));
 
 beforeEach(() => {

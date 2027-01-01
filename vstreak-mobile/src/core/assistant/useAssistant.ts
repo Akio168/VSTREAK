@@ -4,7 +4,7 @@ import { useOnline } from '@/core/offline/useOnline';
 
 /** The conversation, and what can be done in it. The actions need `ToolSources` on screen; without it they do nothing. */
 export function useAssistant() {
-  const { turn, client, live, env } = useSession();
+  const { turn, live, env } = useSession();
   const online = useOnline();
   const state = useSyncExternalStore(turn.subscribe, turn.getState);
 
@@ -34,5 +34,5 @@ export function useAssistant() {
     [turn, live, env, online],
   );
 
-  return { state, connected: client !== null, online, ...actions };
+  return { state, online, ...actions };
 }

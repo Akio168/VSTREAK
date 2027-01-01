@@ -106,7 +106,7 @@ test('lists the parts that run in the background, by module', () => {
 });
 
 test('lists the modules the assistant can use, in tab order', () => {
-  const assistant = { suggestions: [], start: { label: 'Go', icon: { ion: 'add' }, route: '/x' }, Tools: () => null };
+  const assistant = { suggestions: [], icon: { ion: 'add' }, Tools: () => null };
   const r = createRegistry([
     base({ id: 'c', route: 'c', tabOrder: 3, assistant }),
     base({ id: 'b', route: 'b', tabOrder: 2 }),

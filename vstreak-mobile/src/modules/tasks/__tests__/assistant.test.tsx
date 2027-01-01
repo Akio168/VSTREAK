@@ -360,7 +360,3 @@ test('ready only when the profile, the tasks and the XP total have loaded', asyn
   mockProfile = undefined;
   expect((await start()).module().ready).toBe(false);
 });
-
-test('while it is not connected it offers the form', () => {
-  expect(tasksAssistant.start).toMatchObject({ label: 'New task', route: '/tasks/add' });
-});

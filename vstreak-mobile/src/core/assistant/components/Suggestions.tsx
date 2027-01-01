@@ -3,7 +3,7 @@ import { List, ListRow } from '@/ui/List';
 
 export type Suggestion = { icon: IconSpec; title: string; onPress: () => void };
 
-/** Rows to start from: things to ask, or, while not connected, things to do by hand. */
+/** Things to ask, to start from. */
 export function Suggestions({ items, disabled }: { items: readonly Suggestion[]; disabled?: boolean }) {
   return (
     <List>
