@@ -299,6 +299,13 @@ describe('Tasks screen', () => {
     expect(screen.queryByTestId(/^mark-/)).toBeNull();
   });
 
+  test('saved tasks wait for the XP, so that the flame does not push them down', async () => {
+    mockProgress = undefined;
+    await render(<TasksHome />);
+    expect(screen.getByText('Loading…')).toBeTruthy();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
   test('a failed first load offers to try again, and saved tasks are kept with a notice', async () => {
     mockState = undefined;
     mockProgress = undefined;

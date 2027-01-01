@@ -155,6 +155,8 @@ export function TasksHome() {
   };
 
   const previous = ready ? pageTo(mode, selected, -1, first) : null;
+  // The XP comes on its own. Waiting for it keeps the flame from pushing the list down under a finger.
+  const loading = !ready || (!progress && !load.failed);
 
   return (
     <>
@@ -172,7 +174,7 @@ export function TasksHome() {
           </View>
         }
       >
-        <ScreenHeader eyebrow={ready ? longDate(today) : ' '} title="Tasks" onProfile={() => open('/settings')} onAssistant={() => open('/assistant?from=tasks')} />
+        <ScreenHeader eyebrow={loading ? ' ' : longDate(today)} title="Tasks" onProfile={() => open('/settings')} onAssistant={() => open('/assistant?from=tasks')} />
         {paused > 0 ? <SyncIndicator /> : null}
         {state && (load.outdated || load.failed) ? <OutdatedNotice retry={load.retry} /> : null}
         {news ? (
@@ -184,7 +186,7 @@ export function TasksHome() {
             <LinkButton title="OK" onPress={dismiss} />
           </Card>
         ) : null}
-        {!ready ? (
+        {loading ? (
           <LoadState failed={load.failed} what="tasks" retry={load.retry} />
         ) : (
           <>
@@ -215,7 +217,7 @@ export function TasksHome() {
             </View>
           </>
         )}
-        {ready && !none ? (
+        {!loading && !none ? (
           <>
             {missed.length > 0 ? (
               <MissedList
