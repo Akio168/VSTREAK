@@ -7,12 +7,12 @@ Status: approved by the owner on 2 January 2027. Mockup: `docs/design/ink-module
 | Step | Delivers |
 |---|---|
 | 1 | The assistant answers and acts, by text |
-| 2 | Mic button and read-aloud |
+| 2 | Record lookups and lasting facts (`2027-01-02-assistant-memory-design.md`), then mic button and read-aloud |
 | 3 | "Hey Streak" while the app is open |
 | 4 | Polish of the screens, judged on real conversations |
-| 5 | Gym and Food actions (separate spec) |
+| 5 | Gym and Food actions that change data (separate spec) |
 
-Each step works on its own. Until step 5 the assistant acts on Money and Tasks only. Android first.
+Each step works on its own. Until step 5 the assistant changes only Money and Tasks. Android first.
 
 ## 2. Server
 
