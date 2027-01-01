@@ -44,7 +44,7 @@ export function Flame({ fill, size, color, core }: Props) {
               <Path testID="flame-fill" d={OUTER} fill={hot} clipPath={`url(#${clip})`} />
             </>
           ) : null}
-          <Path d={OUTER} fill="none" stroke={colors.textMuted} strokeWidth={1.4} />
+          <Path d={OUTER} fill="none" stroke={colors.textMuted} strokeWidth={1.4} strokeLinejoin="round" />
         </>
       )}
     </Svg>
