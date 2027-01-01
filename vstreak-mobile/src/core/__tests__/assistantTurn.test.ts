@@ -1,4 +1,4 @@
-import { createTurn, type TurnEnv } from '@/core/assistant/turn';
+import { createTurn, MAX_TEXT, type TurnEnv } from '@/core/assistant/turn';
 import type { AssistantClient, AssistantRequest, Card, Done, Message, ModuleTool, Prepared, ToolCall } from '@/core/assistant/types';
 
 const card = (title: string): Card => ({ icon: { ion: 'add' }, title, detail: '' });
@@ -165,14 +165,14 @@ test.each([
   expect(state().status).toBe('idle');
 });
 
-/** A write whose card gets a warning only later. */
-function warned() {
+/** A write whose card gets a warning only later: the phone's question about notifications. */
+function warned(...answers: Answer[]) {
   let warn!: (text: string | null) => void;
   const warning = new Promise<string | null>((resolve) => (warn = resolve));
-  const made = setup(calls(call('1', 'warns')));
+  const made = setup(calls(call('1', 'warns')), ...answers);
   made.addTool('warns', () => ({
     kind: 'run',
-    run: () => ({ ok: true, card: card('warns done'), data: null, undo: () => ({ ok: true }), warning }),
+    run: () => ({ ok: true, card: card('warns done'), data: { id: 't' }, undo: () => ({ ok: true }), warning }),
     ...question('warns'),
   }));
   const settled = async (text: string | null) => {
@@ -181,15 +181,48 @@ function warned() {
   };
   return { ...made, warn: settled };
 }
+const contentOf = (request: AssistantRequest, callId: string) => {
+  const result = request.messages.find((m) => m.role === 'tool' && m.callId === callId);
+  return result?.role === 'tool' ? JSON.parse(result.content) : undefined;
+};
 
-test('a warning that comes later is noted under its card', async () => {
-  const { turn, env, warn, state } = warned();
-  await turn.send('add', env);
-  expect(state()).toMatchObject({ status: 'idle', notes: {} });
+test('a result with a question still open is not sent until it is answered', async () => {
+  const { turn, env, warn, state, requests } = warned();
+  const sent = turn.send('remind me', env);
+  await settle();
+  expect(requests).toHaveLength(1);
+  expect(state()).toMatchObject({ status: 'working', cards: { '1': card('warns done') }, notes: {} });
   await warn('Notifications are off.');
-  expect(state().notes).toEqual({ '1': 'Notifications are off.' });
+  await sent;
+  expect(contentOf(requests[1], '1')).toEqual({ id: 't', warning: 'Notifications are off.' });
+  expect(state()).toMatchObject({ status: 'idle', notes: { '1': 'Notifications are off.' } });
   turn.undo('1');
   expect(state().notes).toEqual({});
+});
+
+test('nothing to warn of leaves no note and no warning', async () => {
+  const { turn, env, warn, state, requests } = warned();
+  const sent = turn.send('remind me', env);
+  await warn(null);
+  await sent;
+  expect(contentOf(requests[1], '1')).toEqual({ id: 't' });
+  expect(state().notes).toEqual({});
+});
+
+test('stopped while the question is open, nothing is sent; the next message still waits for the answer', async () => {
+  const { turn, env, warn, state, requests } = warned();
+  const first = turn.send('remind me', env);
+  await settle();
+  turn.stop();
+  expect(state().status).toBe('idle');
+  const second = turn.send('thanks', env);
+  await settle();
+  expect(requests).toHaveLength(1);
+  await warn('Notifications are off.');
+  await Promise.all([first, second]);
+  expect(requests).toHaveLength(2);
+  expect(requests[1].messages.at(-1)).toMatchObject({ role: 'user', text: 'thanks' });
+  expect(contentOf(requests[1], '1')).toMatchObject({ warning: 'Notifications are off.' });
 });
 
 test.each([
@@ -197,17 +230,71 @@ test.each([
   ['cleared', (turn: ReturnType<typeof createTurn>) => turn.reset()],
 ])('a warning for a card that was %s is dropped', async (_, leave) => {
   const { turn, env, warn, state } = warned();
-  await turn.send('add', env);
+  const sent = turn.send('remind me', env);
+  await settle();
   leave(turn);
   await warn('Notifications are off.');
+  await sent;
   expect(state().notes).toEqual({});
+  expect(JSON.stringify(state().messages)).not.toContain('Notifications are off.');
 });
 
-test('nothing to warn of leaves no note', async () => {
-  const { turn, env, warn, state } = warned();
+test('after New chat, nothing waits for an old question', async () => {
+  const { turn, env, requests } = warned();
+  void turn.send('remind me', env);
+  await settle();
+  turn.reset();
+  await turn.send('hello', env);
+  expect(requests.at(-1)?.messages).toMatchObject([{ text: 'hello' }]);
+});
+
+test('the second write of a message asks, also when it comes in a later reply', async () => {
+  const { turn, env, done, state } = setup(calls(call('1', 'low')), calls(call('2', 'read')), calls(call('3', 'low')));
+  await turn.send('add two', env);
+  expect(done).toEqual(['low']);
+  expect(state()).toMatchObject({ status: 'asking', pending: { callId: '3' } });
+});
+
+test('the next message of the person starts the count again', async () => {
+  const { turn, env, done } = setup(calls(call('1', 'low')), text('Added.'), calls(call('2', 'low')));
   await turn.send('add', env);
-  await warn(null);
-  expect(state().notes).toEqual({});
+  await turn.send('another', env);
+  expect(done).toEqual(['low', 'low']);
+});
+
+test('a write that was asked about and cancelled counts; a refused call does not', async () => {
+  const cancelled = setup(calls(call('1', 'high')), calls(call('2', 'low')));
+  await cancelled.turn.send('x', cancelled.env);
+  await cancelled.turn.cancel('1', cancelled.env);
+  expect(cancelled.state().pending).toMatchObject({ callId: '2' });
+
+  const refused = setup(calls(call('1', 'bad')), calls(call('2', 'low')));
+  await refused.turn.send('x', refused.env);
+  expect(refused.done).toEqual(['low']);
+});
+
+test('a message longer than the server takes is not sent', () => {
+  const { turn, env, state } = setup();
+  expect(turn.send('x'.repeat(MAX_TEXT + 1), env)).toBeNull();
+  expect(state().messages).toEqual([]);
+});
+
+test('a result longer than the server takes is replaced', async () => {
+  const { turn, env, requests, addTool } = setup(calls(call('1', 'huge')));
+  addTool('huge', () => ({ kind: 'read', data: 'x'.repeat(40_000) }));
+  await turn.send('x', env);
+  expect(contentOf(requests[1], '1')).toEqual({ message: 'The result is too long to send.' });
+});
+
+test('old turns are left out when the conversation is too large to send', async () => {
+  const { turn, env, requests, addTool } = setup(...Array.from({ length: 16 }, (_, i) => [calls(call(`${i}`, 'big')), text('ok')]).flat());
+  // Three bytes each.
+  addTool('big', () => ({ kind: 'read', data: '€'.repeat(13_000) }));
+  for (let i = 0; i < 16; i++) await turn.send(`m${i}`, env);
+  const last = requests.at(-1)!;
+  expect(new TextEncoder().encode(JSON.stringify(last.messages)).length).toBeLessThanOrEqual(450_000);
+  expect(last.messages[0]).toMatchObject({ role: 'user' });
+  expect(last.messages.length).toBeGreaterThan(20);
 });
 
 test('a new message while asking declines what waits', async () => {

@@ -201,13 +201,6 @@ test('allowed, there is nothing to warn of', async () => {
   expect(done).toMatchObject({ data: expect.not.objectContaining({ warning: expect.anything() }) });
 });
 
-test('switched off already, the model is told too', async () => {
-  mockPermission = 'denied';
-  mockAllows = false;
-  const { prepare } = await start();
-  expect(await carryOut(prepare('add_task', reminded))).toMatchObject({ data: { warning: OFF } });
-});
-
 test.each([
   ['add_task', { title: 'Plain' }],
   ['edit_task', { id: 'a', title: 'Call tutor' }],

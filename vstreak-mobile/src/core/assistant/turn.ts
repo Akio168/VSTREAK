@@ -21,6 +21,11 @@ const MAX_REQUESTS = 5;
 const MAX_MESSAGES = 40;
 /** With five requests this keeps one message of the person, and all that follows from it, within 40 messages. */
 const MAX_CALLS = 8;
+// What the server takes. A request over one of these would be refused, and so would every one after it.
+export const MAX_TEXT = 4_000;
+const MAX_RESULT_CHARS = 40_000;
+/** The server takes 500,000 bytes; the rest is for the tools and what is sent about the day. */
+const MAX_MESSAGE_BYTES = 450_000;
 
 export type TurnState = {
   messages: Message[];
@@ -55,10 +60,18 @@ const EMPTY: TurnState = {
   notes: {},
 };
 
+const tooLarge = (messages: Message[]) => new TextEncoder().encode(JSON.stringify(messages)).length > MAX_MESSAGE_BYTES;
+
 /** The newest messages, from one of the person, so that no result is sent without its call. */
 function latest(messages: Message[]): Message[] {
   const from = Math.max(messages.length - MAX_MESSAGES, 0);
-  return messages.slice(messages.findIndex((m, i) => i >= from && m.role === 'user'));
+  let start = messages.findIndex((m, i) => i >= from && m.role === 'user');
+  while (tooLarge(messages.slice(start))) {
+    const next = messages.findIndex((m, i) => i > start && m.role === 'user');
+    if (next < 0) break;
+    start = next;
+  }
+  return messages.slice(start);
 }
 
 function prepare(call: ToolCall, tools: ModuleTool[]): Prepared {
@@ -100,14 +113,37 @@ export function createTurn() {
   /** The calls of the last reply that come after the one that waits. */
   let queue: ToolCall[] = [];
   let everyWriteAsks = false;
+  /** The writes run or asked about since the person's last message. */
+  let writes = 0;
+  /** Questions of the phone that no result can be sent before. */
+  const held = new Set<Promise<void>>();
 
   const set = (change: Partial<TurnState>) => {
     state = { ...state, ...change };
     listeners.forEach((listener) => listener());
   };
 
-  const addResult = (callId: string, status: ToolStatus, content: unknown) =>
-    set({ messages: [...state.messages, { role: 'tool', id: newId(), callId, status, content: JSON.stringify(content ?? null) }] });
+  const addResult = (callId: string, status: ToolStatus, data: unknown) => {
+    let content = JSON.stringify(data ?? null);
+    if (content.length > MAX_RESULT_CHARS) content = JSON.stringify({ message: 'The result is too long to send.' });
+    set({ messages: [...state.messages, { role: 'tool', id: newId(), callId, status, content }] });
+  };
+
+  /** A warning that is known only after the action: it goes under the card and into the result. */
+  const warn = (callId: string, card: Card, warning: string) => {
+    const undone = state.messages.some((m) => m.role === 'tool' && m.callId === callId && m.status === 'undone');
+    // Not after New chat or Undo.
+    if (state.cards[callId] !== card || undone) return;
+    set({
+      // Never over why it could not be undone.
+      notes: state.notes[callId] ? state.notes : { ...state.notes, [callId]: warning },
+      messages: state.messages.map((m) =>
+        m.role === 'tool' && m.callId === callId
+          ? { ...m, content: JSON.stringify({ ...JSON.parse(m.content), warning }) }
+          : m,
+      ),
+    });
+  };
 
   const declineQueue = () => {
     queue.forEach((call) => addResult(call.id, 'declined', { message: 'Not done.' }));
@@ -128,12 +164,14 @@ export function createTurn() {
       undos: done.undo ? { ...state.undos, [callId]: done.undo } : state.undos,
     });
     addResult(callId, 'ok', done.data);
-    void done.warning?.then((warning) => {
-      // Not after New chat or Undo, and never over why it could not be undone.
-      const stands = state.cards[callId] === done.card && !state.notes[callId];
-      const undone = state.messages.some((m) => m.role === 'tool' && m.callId === callId && m.status === 'undone');
-      if (warning && stands && !undone) set({ notes: { ...state.notes, [callId]: warning } });
-    });
+    if (!done.warning) return;
+    const answered: Promise<void> = done.warning
+      .then((warning) => {
+        if (warning) warn(callId, done.card, warning);
+      })
+      .catch(() => undefined)
+      .finally(() => held.delete(answered));
+    held.add(answered);
   };
 
   const fail = (failure: AssistantFailure) =>
@@ -144,6 +182,7 @@ export function createTurn() {
     const prepared = prepare(call, env.getTools());
     if (prepared.kind === 'refused') return addResult(call.id, 'refused', { message: prepared.message });
     if (prepared.kind === 'read') return addResult(call.id, 'ok', prepared.data);
+    writes++;
     if (prepared.kind === 'run' && !everyWriteAsks) return finish(call.id, carryOut(prepared.run));
     const { question, card, confirm, destructive, run } = prepared;
     waiting = { call, run };
@@ -168,7 +207,7 @@ export function createTurn() {
     }
     const tools = env.getTools();
     // A refused call counts as a write: it may be one that fits once the call before it has run.
-    everyWriteAsks = toolCalls.filter((c) => prepare(c, tools).kind !== 'read').length > 1;
+    everyWriteAsks = writes + toolCalls.filter((c) => prepare(c, tools).kind !== 'read').length > 1;
     queue = [...toolCalls];
     await advance(env);
   };
@@ -180,6 +219,11 @@ export function createTurn() {
     set({ status: 'working', failure: null, canRetry: false });
     let answer: Awaited<ReturnType<AssistantClient>>;
     try {
+      if (held.size > 0) {
+        await Promise.all(held);
+        // Stopped or cleared while the phone asked.
+        if (controller.signal.aborted) return;
+      }
       const tools = env.getTools().map(({ name, description, parameters }) => ({ name, description, parameters }));
       const messages = latest(state.messages);
       answer = await env.client({ protocol: 1, messages, tools, ...env.getContext() }, controller.signal);
@@ -213,10 +257,11 @@ export function createTurn() {
     /** Null when it is not taken: it is empty, or an answer is under way. */
     send: (text: string, env: TurnEnv): Promise<void> | null => {
       const message = text.trim();
-      if (message === '' || state.status === 'working') return null;
+      if (message === '' || message.length > MAX_TEXT || state.status === 'working') return null;
       declineWaiting();
       declineQueue();
       requests = 0;
+      writes = 0;
       set({ messages: [...state.messages, { role: 'user', id: newId(), text: message }] });
       return request(env);
     },
@@ -275,6 +320,8 @@ export function createTurn() {
       waiting = null;
       queue = [];
       requests = 0;
+      writes = 0;
+      held.clear();
       set(EMPTY);
     },
   };

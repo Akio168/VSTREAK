@@ -37,8 +37,6 @@ export type TaskSourceData = {
   /** For trying an action before it is done. */
   context: () => ActionContext;
   actions: ReturnType<typeof useTaskActions>;
-  /** Whether it is known that notifications are switched off. */
-  remindersOff: boolean;
   /** Shows the phone's question, if it still may. True when reminders are allowed. */
   askReminders: () => Promise<boolean>;
 };
@@ -164,7 +162,7 @@ function taskCard(before: Task, today: string, after = before): Card {
 const onDay = (task: Task, localDate: string): Task => ({ ...task, localDate, repeatDays: null });
 
 export function taskTools(source: TaskSourceData): ModuleTool[] {
-  const { state, xp, context, actions, remindersOff, askReminders } = source;
+  const { state, xp, context, actions, askReminders } = source;
   const today = () => {
     const { now, timeZone } = context();
     return localDateString(now, timeZone);
@@ -191,8 +189,7 @@ export function taskTools(source: TaskSourceData): ModuleTool[] {
     return {
       ok: true,
       card,
-      // The next request leaves before the phone's question is answered.
-      data: reminds && remindersOff ? { ...data, warning: REMINDERS_OFF } : data,
+      data,
       ...(reminds && { warning: askReminders().then((allowed) => (allowed ? null : REMINDERS_OFF)) }),
       undo: () => {
         const undone = actions.undo(result);
