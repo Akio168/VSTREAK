@@ -328,6 +328,19 @@ describe('read aloud on', () => {
     expect(mockSpeaker.speak).not.toHaveBeenCalled();
   });
 
+  test('an answer that arrives while the phone asks for the microphone is not read into the recording', async () => {
+    let reply!: (a: Awaited<ReturnType<AssistantClient>>) => void;
+    let allow!: (p: Permission) => void;
+    mockRecognizer.ask.mockReturnValue(new Promise((resolve) => (allow = resolve)));
+    await open(() => new Promise((resolve) => (reply = resolve)));
+    await send('Hi');
+    await press('Speak');
+    await act(async () => reply({ ok: true, reply: { text: 'Added.', toolCalls: [] } }));
+    await act(async () => allow('granted'));
+    expect(mockRecognizer.start).toHaveBeenCalled();
+    silenced();
+  });
+
   test('nothing is spoken over a screen reader', async () => {
     screenReader.mockResolvedValue(true);
     await open();

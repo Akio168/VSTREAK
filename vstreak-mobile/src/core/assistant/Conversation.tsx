@@ -116,6 +116,10 @@ export function Conversation(props: ConversationProps) {
   // New chat.
   const { abort } = dictation;
   const { stop: silence } = reader;
+  // Also what started while the phone asked for the microphone.
+  useEffect(() => {
+    if (listening) silence();
+  }, [listening, silence]);
   useEffect(() => {
     if (started) return;
     abort();
