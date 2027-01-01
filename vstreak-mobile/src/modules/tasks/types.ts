@@ -36,7 +36,8 @@ export type TaskDay = {
 
 export type Occurrence = { task: Task; localDate: string; status: DayStatus | null };
 
-export type DayMark = 'none' | 'planned' | 'done' | 'missed';
+/** `won` adds to the streak, `done` is all done without adding to it. */
+export type DayMark = 'none' | 'planned' | 'done' | 'missed' | 'won';
 
 /** `localDate` is the latest missed day, `times` how many there are. */
 export type Missed = { task: Task; localDate: string; times: number };

@@ -53,6 +53,8 @@ export type Palette = {
   money: string;
   /** Done marks and ticks of tasks, and nothing else. */
   task: string;
+  /** The day streak and nothing else. */
+  streak: string;
   /** Backdrop and text of exercise demos. The same in both appearances, because the images have this backdrop. */
   demoBackground: string;
   demoText: string;
@@ -80,6 +82,7 @@ export const palettes: Record<Scheme, Palette> = {
     muscle: '#FF5A4F',
     money: '#35D07F',
     task: '#7AA2FF',
+    streak: '#FF7A2F',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#6C6C74', '#96605D', '#BF4A42', '#E8463B', '#FF7A6B'],
@@ -102,6 +105,7 @@ export const palettes: Record<Scheme, Palette> = {
     muscle: '#C4231B',
     money: '#12804A',
     task: '#2F5FC4',
+    streak: '#C2410C',
     demoBackground: '#D5EFFA',
     demoText: '#4A5A63',
     heat: ['#E5E5EA', '#FFD2CE', '#FF968E', '#F2483D', '#B80F12'],

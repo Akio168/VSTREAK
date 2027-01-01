@@ -8,7 +8,7 @@ import { Icon, icons } from '@/ui/Icon';
 import { Text } from '@/ui/Text';
 import { createStyles, theme, useTheme } from '@/ui/theme';
 
-const MARK_NAMES = { done: 'Done', planned: 'Open', missed: 'Missed' } as const;
+const MARK_NAMES = { won: 'Won', done: 'Done', planned: 'Open', missed: 'Missed' } as const;
 
 type Props = {
   mode: CalendarMode;
@@ -66,6 +66,9 @@ export function Calendar({ mode, selected, today, marks, onSelect, onPrevious, o
             const on = date === selected;
             const mark = marks[date] ?? 'none';
             const early = date < first;
+            // A round day of the week shows how it went in place of its number. A planned one keeps both.
+            const round = mode === 'week';
+            const past = round && mark !== 'none' && mark !== 'planned';
             return (
               <View key={date} style={styles.column}>
                 <Pressable
@@ -78,15 +81,18 @@ export function Calendar({ mode, selected, today, marks, onSelect, onPrevious, o
                   onPress={() => onSelect(date)}
                   style={({ pressed }) => [
                     styles.cell,
+                    round && styles.round,
                     date === today && !on && styles.today,
                     on && styles.selected,
                     (pressed || early) && styles.dim,
                   ]}
                 >
-                  <Text variant="headline" tone={on ? 'onTint' : 'default'} maxFontSizeMultiplier={1.35}>
-                    {Number(date.slice(8))}
-                  </Text>
-                  <DayMarkIcon mark={mark} selected={on} />
+                  {past ? null : (
+                    <Text variant="headline" tone={on ? 'onTint' : 'default'} maxFontSizeMultiplier={1.35}>
+                      {Number(date.slice(8))}
+                    </Text>
+                  )}
+                  {round && mark === 'none' ? null : <DayMarkIcon mark={mark} selected={on} size={past ? 18 : undefined} />}
                 </Pressable>
               </View>
             );
@@ -95,7 +101,7 @@ export function Calendar({ mode, selected, today, marks, onSelect, onPrevious, o
       ))}
       {mode === 'month' ? (
         <View style={styles.key}>
-          {(['done', 'planned', 'missed'] as const).map((mark) => (
+          {(['won', 'done', 'planned', 'missed'] as const).map((mark) => (
             <View key={mark} style={styles.keyItem}>
               <DayMarkIcon mark={mark} />
               <Text variant="caption" tone="muted" maxFontSizeMultiplier={1.6}>
@@ -127,6 +133,7 @@ const useStyles = createStyles(({ colors }) => ({
     justifyContent: 'center',
     gap: theme.spacing.xs,
   },
+  round: { height: 44, minHeight: 44, paddingVertical: 0, borderRadius: 22, backgroundColor: colors.fill, gap: 0 },
   today: { borderColor: colors.textMuted },
   selected: { backgroundColor: colors.tintFill },
   dim: { opacity: 0.4 },
